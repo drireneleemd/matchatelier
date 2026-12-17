@@ -83,7 +83,7 @@ export async function completeOnboarding(
   const grant = await issuePilotGrant(user.id);
   if (!grant.ok)
     return { grantWarning: `Profile saved, but your free pilot session could not be issued yet: ${grant.error}` };
-  redirect("/practice");
+  redirect("/dashboard");
 }
 
 export interface SettingsState { error?: string; saved?: boolean }
