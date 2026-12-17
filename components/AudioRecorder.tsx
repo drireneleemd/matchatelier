@@ -8,13 +8,14 @@ async function call(op: string, args: Record<string, unknown> = {}) {
   if (!r.ok) throw new Error(data.error);
   return data;
 }
-export function AudioRecorder({ sessionId, answerId, usedMs, onSaved }: {
-  sessionId: string; answerId: string; usedMs: number; onSaved?: () => void;
+export function AudioRecorder({ sessionId, answerId, usedMs, onSaved, onActivity }: {
+  sessionId: string; answerId: string; usedMs: number; onSaved?: () => void; onActivity?: (locked: boolean) => void;
 }) {
   const [consent, setConsent] = useState(false);
   const [ready, setReady] = useState(false);
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [stopPending, setStopPending] = useState(false);
   const [message, setMessage] = useState("");
   const [blob, setBlob] = useState<Blob | null>(null);
   const [url, setUrl] = useState("");
@@ -25,6 +26,7 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved }: {
   const attempt = useRef("");
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const localUrl = useRef("");
+  useEffect(() => { onActivity?.(recording || busy || stopPending || Boolean(blob)); }, [recording, busy, stopPending, blob, onActivity]);
   function preview(next: Blob) {
     if (localUrl.current) URL.revokeObjectURL(localUrl.current);
     localUrl.current = URL.createObjectURL(next);
@@ -63,9 +65,9 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved }: {
       rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
       rec.onstop = () => {
         if (timer.current) clearInterval(timer.current);
-        setRecording(false); preview(new Blob(chunks, { type: mime }));
+        setStopPending(true); setRecording(false); preview(new Blob(chunks, { type: mime }));
         void call("stop", { attemptId: data.attemptId }).then(s => {
-          setUsed(s.usedMs); setLeft(remainingMs(s.usedMs));
+          setStopPending(false); setUsed(s.usedMs); setLeft(remainingMs(s.usedMs));
           setMessage(s.ended ? "Recording time reached. Save this captured answer; remaining questions will be marked unreached." : "Replay, save, or re-record. Retakes count toward your 24 minutes.");
         }).catch(() => setMessage("Stop could not be confirmed. Keep this tab open and retry recovery before recording again."));
       };
@@ -101,10 +103,10 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved }: {
     <label><input aria-describedby="recording-consent-detail" type="checkbox" checked={consent} disabled={recording || busy} onChange={e => { setConsent(e.target.checked); if (!e.target.checked) { stream.current?.getTracks().forEach(t => t.stop()); setReady(false); } }} /> {RECORDING_CONSENT_LABEL}</label>
     <p>Recording time remaining: {Math.ceil(left / 1000)} seconds. No per-answer limit. Retakes count.</p>
     <button type="button" disabled={!RECORDING_CONSENT_COPY || !consent || busy || recording} onClick={checkMic}>Check microphone</button>
-    <button type="button" disabled={!consent || !ready || busy || recording || remainingMs(used) === 0} onClick={start}>{blob ? "Re-record answer" : "Record answer"}</button>
+    <button type="button" disabled={!consent || !ready || busy || recording || stopPending || remainingMs(used) === 0} onClick={start}>{blob ? "Re-record answer" : "Record answer"}</button>
     <button type="button" disabled={!recording} onClick={() => recorder.current?.stop()}>Stop recording</button>
     {url && blob ? <audio controls src={url} aria-label="Replay recorded answer" /> : null}
-    <button type="button" disabled={!blob || busy || recording} onClick={save}>Save recorded answer</button>
+    <button type="button" disabled={!blob || busy || recording || stopPending} onClick={save}>Save recorded answer</button>
     <p role="status">{message}</p>
   </section>;
 }

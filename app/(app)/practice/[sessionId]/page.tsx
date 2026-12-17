@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SessionAnswers } from "@/components/SessionAnswers";
+import { RecordedSession } from "@/components/RecordedSession";
+import { recordingState } from "@/lib/audio/state";
 import { requireUser } from "@/lib/auth/require-user";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
 import { PILOT_RECORDING_READY, PILOT_RECORDING_UNAVAILABLE_TEXT } from "@/lib/pilot";
@@ -10,12 +11,6 @@ import {
   SessionNotFoundError,
   type SessionDetail,
 } from "@/lib/sessions/types";
-import {
-  abandonSession,
-  autosaveAnswer,
-  completeSession,
-  saveAnswer,
-} from "../actions";
 
 export const metadata: Metadata = { title: "Mock Interview — MatchAtelier" };
 
@@ -70,6 +65,7 @@ export default async function Page({
   const { session, answers, questions, answeredCount } = detail;
   const total = answers.length;
   const editable = isActiveSession(session.status);
+  const audio = editable && PILOT_RECORDING_READY ? await recordingState(session.id) : null;
 
   return (
     <section aria-labelledby="session-heading">
@@ -87,20 +83,10 @@ export default async function Page({
       {editable && !PILOT_RECORDING_READY ? (
         <p role="status">{PILOT_RECORDING_UNAVAILABLE_TEXT} Existing drafts are preserved.</p>
       ) : editable ? (
-        <SessionAnswers
-          sessionId={session.id}
+        <RecordedSession sessionId={session.id} state={audio!}
           items={answers.map((answer, i) => ({
-            id: answer.id,
-            position: answer.position,
-            prompt: questions[i].promptEn,
-            body: answer.body,
-            revisionCount: answer.revisionCount,
-          }))}
-          saveAnswer={saveAnswer}
-          autosaveAnswer={autosaveAnswer}
-          completeSession={completeSession}
-          abandonSession={abandonSession}
-        />
+            id: answer.id, position: answer.position, prompt: questions[i].promptEn,
+          }))} />
       ) : (
         <>
           <div
