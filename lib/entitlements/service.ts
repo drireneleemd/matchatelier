@@ -25,6 +25,10 @@ export class EntitlementService {
     return resolveEntitlements(ownerId, grants, reservations, now);
   }
 
+  async listReservations(ownerId: string): Promise<UsageReservation[]> {
+    return this.repo.listReservations(ownerId);
+  }
+
   async reserveFullSession(
     ownerId: string,
     idempotencyKey: string,
