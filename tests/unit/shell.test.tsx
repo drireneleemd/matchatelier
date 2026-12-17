@@ -4,12 +4,24 @@ import NavLinks, { isCurrent } from "@/components/NavLinks";
 import LockedFeatureCard from "@/components/LockedFeatureCard";
 import WorkspacePlaceholder from "@/components/WorkspacePlaceholder";
 import SiteFooter from "@/components/SiteFooter";
-import { FEEDBACK_LANGUAGES, NAV_ITEMS, WORKSPACES } from "@/lib/site";
+import Dashboard from "@/components/Dashboard";
+import FeedbackPreview from "@/components/FeedbackPreview";
+import {
+  APP_NAV_ITEMS, FEEDBACK_LANGUAGES, NAV_ITEMS, WORKSPACES,
+} from "@/lib/site";
 
-describe("site shell config (B01)", () => {
-  it("nav covers home and the three workspaces", () => {
-    expect(NAV_ITEMS.map((i) => i.href)).toEqual(["/", "/practice", "/feedback", "/story", "/settings"]);
-    expect(WORKSPACES.map((w) => w.label)).toEqual(["Practice", "Feedback", "Story"]);
+describe("site shell config (mockup-aligned)", () => {
+  it("app sidebar nav matches the mockup", () => {
+    expect(APP_NAV_ITEMS.map((i) => i.label)).toEqual([
+      "Dashboard", "Mock Interview", "Feedback History", "Settings",
+    ]);
+    expect(APP_NAV_ITEMS.map((i) => i.href)).toEqual([
+      "/dashboard", "/practice", "/feedback", "/settings",
+    ]);
+    expect(NAV_ITEMS[0].href).toBe("/");
+    expect(WORKSPACES.map((w) => w.label)).toEqual([
+      "Mock Interview", "Feedback History", "Story Bank",
+    ]);
   });
   it("workspace copy has no internal milestone/roadmap labels", () => {
     for (const w of WORKSPACES) {
@@ -24,7 +36,7 @@ describe("site shell config (B01)", () => {
     expect(isCurrent("/", "/")).toBe(true);
     expect(isCurrent("/", "/practice")).toBe(false);
     expect(isCurrent("/practice", "/practice")).toBe(true);
-    expect(isCurrent("/story", "/practice")).toBe(false);
+    expect(isCurrent("/dashboard", "/practice")).toBe(false);
   });
 });
 
@@ -51,5 +63,46 @@ describe("shell components render accessibly", () => {
     const html = renderToString(<SiteFooter />);
     expect(html).toMatch(/No Match guarantee/);
     expect(html).not.toMatch(/繁體中文/);
+  });
+});
+
+describe("dashboard (mockup layout, honest pilot state)", () => {
+  const html = renderToString(<Dashboard />);
+  it("welcomes and offers the mock interview CTA", () => {
+    expect(html).toMatch(/Welcome to MatchAtelier/);
+    expect(html).toMatch(/Start Mock Interview/);
+    expect(html).toContain('href="/practice"');
+  });
+  it("stat cards show honest state, no fabricated counts", () => {
+    expect(html).toMatch(/Interview Practice/);
+    expect(html).toMatch(/Audio Analysis/);
+    expect(html).toMatch(/Story Bank/);
+    expect(html.replace(/<!-- -->/g, "")).toMatch(/0 \/ 1/);
+    expect(html).not.toMatch(/6 \/ 10|3 \/ 5/);
+    expect(html).toMatch(/role="progressbar"/);
+  });
+  it("recent sessions table has honest empty state", () => {
+    expect(html).toMatch(/Recent Sessions/);
+    expect(html).toMatch(/No sessions yet/);
+    expect(html).not.toMatch(/\bM[0-9]+\b|Coming in/);
+  });
+});
+
+describe("feedback (mockup layout, honest empty state)", () => {
+  const html = renderToString(<FeedbackPreview />);
+  it("preserves mockup structure", () => {
+    for (const text of [
+      "Interview Feedback", "Overall Summary", "Key Strengths",
+      "Question-by-Question", "Original Answer", "Coach Feedback",
+      "Suggested Replacement", "Follow-up Questions",
+      "Overall Performance", "Next Steps",
+    ]) expect(html).toContain(text);
+    expect(html).toMatch(/role="tablist"/);
+  });
+  it("shows no fabricated scores or sample feedback", () => {
+    expect(html).toMatch(/Complete your pilot session to see feedback here/);
+    expect(html).not.toMatch(/8\.1|Tell me about yourself/);
+    expect(html).toContain("disabled");
+    expect(html).not.toMatch(/\bM[0-9]+\b|Coming in/);
   });
 });

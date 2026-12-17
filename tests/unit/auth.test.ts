@@ -53,7 +53,7 @@ describe("credential + onboarding validation (B03)", () => {
 
 describe("protected routes (B03)", () => {
   it("protects workspaces and onboarding only", () => {
-    for (const p of ["/practice", "/feedback", "/story", "/onboarding", "/practice/x"])
+    for (const p of ["/dashboard", "/practice", "/feedback", "/story", "/onboarding", "/settings", "/practice/x"])
       expect(isProtectedPath(p)).toBe(true);
     for (const p of ["/", "/login", "/signup", "/practices"])
       expect(isProtectedPath(p)).toBe(false);
@@ -73,9 +73,9 @@ describe("protected routes (B03)", () => {
   });
   it("safeNextPath blocks open redirects", () => {
     expect(safeNextPath("/feedback")).toBe("/feedback");
-    expect(safeNextPath("//evil.example")).toBe("/practice");
-    expect(safeNextPath("https://evil.example")).toBe("/practice");
-    expect(safeNextPath(null)).toBe("/practice");
+    expect(safeNextPath("//evil.example")).toBe("/dashboard");
+    expect(safeNextPath("https://evil.example")).toBe("/dashboard");
+    expect(safeNextPath(null)).toBe("/dashboard");
   });
 });
 
