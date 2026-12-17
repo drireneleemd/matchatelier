@@ -76,7 +76,7 @@ async function answerAll(
 }
 
 describe("question seed/version contract", () => {
-  it("seed.sql seeds exactly the 8 contract slugs in order", () => {
+  it("seed.sql seeds exactly the 6 contract slugs in order", () => {
     const seed = readFileSync("supabase/seed.sql", "utf8");
     const slugs = [...seed.matchAll(/\('([a-z-]+)', 1,/g)].map((m) => m[1]);
     expect(slugs).toEqual([...PILOT_QUESTION_SLUGS]);
@@ -88,12 +88,12 @@ describe("question seed/version contract", () => {
     rows.push({ ...rows[1], id: "q-inactive-newer", version: 3, isActive: false });
     const resolved = resolvePilotQuestions(rows);
     expect(resolved.map((q) => q.slug)).toEqual([...PILOT_QUESTION_SLUGS]);
-    expect(resolved[7].id).toBe("q-newer");
-    expect(resolved[6].version).toBe(1);
+    expect(resolved[5].id).toBe("q-newer");
+    expect(resolved[4].version).toBe(1);
   });
 
   it("throws when a slug has no active seeded question", () => {
-    const rows = seededQuestions().slice(0, 7);
+    const rows = seededQuestions().slice(0, 5);
     expect(() => resolvePilotQuestions(rows)).toThrow(QuestionSeedError);
   });
 });
@@ -109,14 +109,14 @@ describe("session state machine", () => {
 });
 
 describe("create pilot session", () => {
-  it("creates one session with 8 snapshotted questions and reserves allowance", async () => {
+  it("creates one session with 6 snapshotted questions and reserves allowance", async () => {
     const { service, entitlements } = setup();
     const { detail, created } = await service.createPilotSession(OWNER, "k1", NOW);
     expect(created).toBe(true);
     expect(detail.session.status).toBe("in_progress");
-    expect(detail.session.questionCount).toBe(8);
-    expect(detail.answers).toHaveLength(8);
-    expect(detail.answers.map((a) => a.position)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(detail.session.questionCount).toBe(6);
+    expect(detail.answers).toHaveLength(6);
+    expect(detail.answers.map((a) => a.position)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(detail.questions.map((q) => q.slug)).toEqual([...PILOT_QUESTION_SLUGS]);
     const effective = await entitlements.getEffective(OWNER, NOW);
     expect(effective.remaining).toBe(0);
@@ -137,7 +137,7 @@ describe("create pilot session", () => {
 
   it("fails without consuming or leaving an orphan when seed is incomplete", async () => {
     const { service, sessionRepo, entitlements } = setup({
-      questions: seededQuestions().slice(0, 7),
+      questions: seededQuestions().slice(0, 5),
     });
     await expect(service.createPilotSession(OWNER, "k1", NOW)).rejects.toThrow(
       QuestionSeedError,
@@ -185,7 +185,7 @@ describe("answer, complete, abandon", () => {
     expect(reloaded.answers[0].body).toBe("Better draft");
   });
 
-  it("complete requires all 8 answers, then settles the allowance", async () => {
+  it("complete requires all 6 answers, then settles the allowance", async () => {
     const { service, entitlementRepo } = setup();
     const { detail } = await service.createPilotSession(OWNER, "k1", NOW);
     await expect(

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PILOT_SESSION_LIMIT } from "@/lib/pilot";
+import { PILOT_SESSION_LIMIT, PILOT_SESSION_SCOPE_TEXT } from "@/lib/pilot";
 import type { SessionStatus } from "@/lib/sessions/types";
 
 export interface DashboardSession {
@@ -70,6 +70,7 @@ export default function Dashboard({
         <article className="card stat-card">
           <h2><span aria-hidden="true">🎙</span> Interview Practice</h2>
           <p>Pilot sessions completed</p>
+          <p>{PILOT_SESSION_SCOPE_TEXT}</p>
           <div
             className="progress"
             role="progressbar"
@@ -90,9 +91,9 @@ export default function Dashboard({
         </article>
         <article className="card stat-card">
           <h2><span aria-hidden="true">▥</span> Audio Analysis</h2>
-          <p>Spoken-answer delivery analysis — locked</p>
+          <p>Included in your pilot: speech pace and filler-word feedback.</p>
           <div className="progress" aria-hidden="true"><span style={{ width: "0%" }} /></div>
-          <p className="stat-count">Coming soon</p>
+          <p className="stat-count">Recording setup in progress</p>
         </article>
         <article className="card stat-card">
           <h2><span aria-hidden="true">▦</span> Story Bank</h2>

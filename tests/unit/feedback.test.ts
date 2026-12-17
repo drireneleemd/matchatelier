@@ -95,11 +95,11 @@ async function setup(
 }
 
 describe("AI config / provider factory", () => {
-  it("defaults to OpenAI gpt-5.4-mini, cap $25", () => {
+  it("defaults to OpenAI gpt-5.4-mini, cap $50", () => {
     const config = getAiConfig({});
     expect(config.providerName).toBe("openai");
     expect(config.model).toBe("gpt-5.4-mini");
-    expect(config.monthlyCapUsd).toBe(25);
+    expect(config.monthlyCapUsd).toBe(50);
     expect(aiUnavailableReason(config)).toMatch(/not configured/);
     expect(createAiProvider(config).provider).toBeNull();
   });
@@ -255,14 +255,14 @@ describe("feedback generation service", () => {
     const state = await service.generateFeedback(OWNER, sessionId, NOW);
     expect(state.kind).toBe("ready");
     if (state.kind !== "ready") return;
-    expect(state.report.answers).toHaveLength(8);
+    expect(state.report.answers).toHaveLength(6);
     expect(state.report.summary.keyStrengths.length).toBeGreaterThan(0);
     expect(state.report.answers[0].feedback.scores.communication)
       .toBeGreaterThan(0);
     const session = await sessionRepo.getSession(OWNER, sessionId);
     expect(session?.status).toBe("completed");
     expect(feedbackRepo.jobs[0].status).toBe("succeeded");
-    expect(feedbackRepo.usageEntries).toHaveLength(9);
+    expect(feedbackRepo.usageEntries).toHaveLength(7);
   });
 
   it("is idempotent: regenerating returns same report, no new calls", async () => {

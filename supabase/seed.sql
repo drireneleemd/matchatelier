@@ -19,7 +19,5 @@ insert into public.question_versions (slug, version, prompt_en, category) values
   ('why-our-program', 1, 'Why are you interested in our program?', 'motivation'),
   ('strengths-weaknesses', 1, 'What are your greatest strengths and weaknesses?', 'general'),
   ('challenging-case', 1, 'Tell me about a challenging clinical case and what you learned.', 'clinical'),
-  ('team-conflict', 1, 'Describe a time you disagreed with a team member. How did you handle it?', 'teamwork'),
-  ('future-goals', 1, 'Where do you see yourself in five to ten years?', 'goals'),
-  ('questions-for-us', 1, 'What questions do you have for us?', 'general')
+  ('team-conflict', 1, 'Describe a time you disagreed with a team member. How did you handle it?', 'teamwork')
 on conflict (slug, version) do nothing;

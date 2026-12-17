@@ -4,6 +4,9 @@ import { randomUUID } from "crypto";
 import { requireUser } from "@/lib/auth/require-user";
 import {
   PILOT_FULL_SESSION_QUESTION_COUNT,
+  PILOT_RECORDING_READY,
+  PILOT_RECORDING_UNAVAILABLE_TEXT,
+  PILOT_SESSION_SCOPE_TEXT,
   UPGRADE_BLOCK_TEXT,
 } from "@/lib/pilot";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
@@ -48,8 +51,7 @@ export default async function Page({
     <section aria-labelledby="practice-heading">
       <h1 id="practice-heading">Mock Interview</h1>
       <p className="lede">
-        One full interview session of {PILOT_FULL_SESSION_QUESTION_COUNT}{" "}
-        questions, with per-answer feedback and a comprehensive summary.
+        {PILOT_SESSION_SCOPE_TEXT} Per-answer feedback and a comprehensive summary include speech pace and filler-word analysis.
       </p>
 
       {error ? <p className="form-error" role="alert">{error}</p> : null}
@@ -69,14 +71,13 @@ export default async function Page({
 
       {state?.kind === "available" ? (
         <div className="card">
-          <h2>Your free pilot session is ready</h2>
+          <h2>Your free pilot session</h2>
           <p>
-            Answer {PILOT_FULL_SESSION_QUESTION_COUNT} questions at your own
-            pace. You can leave and resume before finishing.
+            {PILOT_RECORDING_UNAVAILABLE_TEXT}
           </p>
           <form action={startSession}>
             <input type="hidden" name="idempotencyKey" value={randomUUID()} />
-            <button type="submit" className="button-cta">
+            <button type="submit" className="button-cta" disabled={!PILOT_RECORDING_READY}>
               🎙 Start Mock Interview →
             </button>
           </form>

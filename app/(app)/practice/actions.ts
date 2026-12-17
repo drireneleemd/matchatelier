@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { InsufficientAllowanceError } from "@/lib/entitlements/errors";
-import { UPGRADE_BLOCK_TEXT } from "@/lib/pilot";
+import { UPGRADE_BLOCK_TEXT, PILOT_RECORDING_READY, PILOT_RECORDING_UNAVAILABLE_TEXT } from "@/lib/pilot";
 import type { AutosaveResult } from "@/lib/autosave";
 import { createFeedbackServiceForUser } from "@/lib/feedback/factory";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
@@ -26,6 +26,7 @@ function friendlyError(err: unknown): string {
 
 /** Start (or resume) the pilot session. Idempotent per form key. */
 export async function startSession(formData: FormData) {
+  if (!PILOT_RECORDING_READY) practiceError(PILOT_RECORDING_UNAVAILABLE_TEXT);
   const ctx = await createSessionServiceForUser();
   if (!ctx) practiceError("Sessions are not configured yet on this deployment.");
   const key = String(formData.get("idempotencyKey") ?? "");
@@ -115,6 +116,7 @@ export async function autosaveAnswer(
  * not-configured state honestly.
  */
 export async function completeSession(formData: FormData) {
+  if (!PILOT_RECORDING_READY) practiceError(PILOT_RECORDING_UNAVAILABLE_TEXT);
   const sessionId = String(formData.get("sessionId") ?? "");
   const ctx = await createSessionServiceForUser();
   if (!ctx) sessionError(sessionId, "Sessions are not configured yet.");

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { SessionAnswers } from "@/components/SessionAnswers";
 import { requireUser } from "@/lib/auth/require-user";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
+import { PILOT_RECORDING_READY, PILOT_RECORDING_UNAVAILABLE_TEXT } from "@/lib/pilot";
 import { isActiveSession } from "@/lib/sessions/state";
 import {
   SessionNotFoundError,
@@ -83,7 +84,9 @@ export default async function Page({
 
       {error ? <p className="form-error" role="alert">{error}</p> : null}
 
-      {editable ? (
+      {editable && !PILOT_RECORDING_READY ? (
+        <p role="status">{PILOT_RECORDING_UNAVAILABLE_TEXT} Existing drafts are preserved.</p>
+      ) : editable ? (
         <SessionAnswers
           sessionId={session.id}
           items={answers.map((answer, i) => ({
