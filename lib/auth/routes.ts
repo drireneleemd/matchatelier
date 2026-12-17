@@ -1,5 +1,5 @@
 /** Protected-route decision logic (B03), pure and unit-tested. */
-export const PROTECTED_PATHS = ["/practice", "/feedback", "/story", "/onboarding"] as const;
+export const PROTECTED_PATHS = ["/practice", "/feedback", "/story", "/onboarding", "/settings"] as const;
 
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));

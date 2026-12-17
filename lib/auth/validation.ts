@@ -26,13 +26,23 @@ export interface OnboardingInput {
   consentRecording: boolean;
   consentMarketing: boolean;
 }
-export function validateOnboarding(input: OnboardingInput): string[] {
+export interface ProfileSettingsInput {
+  displayName: string;
+  feedbackLanguage: string;
+}
+/** Shared by onboarding and account settings (/settings). */
+export function validateProfileSettings(input: ProfileSettingsInput): string[] {
   const errors: string[] = [];
   const name = input.displayName.trim();
   if (name.length < 1) errors.push("Display name is required.");
   if (name.length > 80) errors.push("Display name must be 80 characters or fewer.");
   if (!(FEEDBACK_LANGUAGE_CODES as readonly string[]).includes(input.feedbackLanguage))
     errors.push("Choose a feedback language (English or 繁體中文).");
+  return errors;
+}
+
+export function validateOnboarding(input: OnboardingInput): string[] {
+  const errors: string[] = validateProfileSettings(input);
   if (!input.consentTerms) errors.push("You must accept the terms to continue.");
   if (!input.consentAiProcessing)
     errors.push("AI processing consent is required: your answers are sent to an AI provider to generate feedback.");
