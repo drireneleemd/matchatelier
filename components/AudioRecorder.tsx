@@ -24,12 +24,15 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved }: {
   const recorder = useRef<MediaRecorder | null>(null);
   const attempt = useRef("");
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  useEffect(() => {
-    if (!blob) return;
-    const local = URL.createObjectURL(blob); setUrl(local);
-    return () => URL.revokeObjectURL(local);
-  }, [blob]);
+  const localUrl = useRef("");
+  function preview(next: Blob) {
+    if (localUrl.current) URL.revokeObjectURL(localUrl.current);
+    localUrl.current = URL.createObjectURL(next);
+    setUrl(localUrl.current);
+    setBlob(next);
+  }
   useEffect(() => () => {
+    if (localUrl.current) URL.revokeObjectURL(localUrl.current);
     if (timer.current) clearInterval(timer.current);
     if (recorder.current?.state === "recording") recorder.current.stop();
     stream.current?.getTracks().forEach(t => t.stop());
@@ -60,7 +63,7 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved }: {
       rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
       rec.onstop = () => {
         if (timer.current) clearInterval(timer.current);
-        setRecording(false); setBlob(new Blob(chunks, { type: mime }));
+        setRecording(false); preview(new Blob(chunks, { type: mime }));
         void call("stop", { attemptId: data.attemptId }).then(s => {
           setUsed(s.usedMs); setLeft(remainingMs(s.usedMs));
           setMessage(s.ended ? "Recording time reached. Save this captured answer; remaining questions will be marked unreached." : "Replay, save, or re-record. Retakes count toward your 24 minutes.");
@@ -96,7 +99,7 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved }: {
   return <section className="card" aria-label="Record answer">
     <label><input type="checkbox" checked={consent} disabled={recording || busy} onChange={e => { setConsent(e.target.checked); if (!e.target.checked) { stream.current?.getTracks().forEach(t => t.stop()); setReady(false); } }} /> {RECORDING_CONSENT_COPY}</label>
     <p>Recording time remaining: {Math.ceil(left / 1000)} seconds. No per-answer limit. Retakes count.</p>
-    <button type="button" disabled={!consent || busy || recording} onClick={checkMic}>Check microphone</button>
+    <button type="button" disabled={!RECORDING_CONSENT_COPY || !consent || busy || recording} onClick={checkMic}>Check microphone</button>
     <button type="button" disabled={!consent || !ready || busy || recording || remainingMs(used) === 0} onClick={start}>{blob ? "Re-record answer" : "Record answer"}</button>
     <button type="button" disabled={!recording} onClick={() => recorder.current?.stop()}>Stop recording</button>
     {url && blob ? <audio controls src={url} aria-label="Replay recorded answer" /> : null}

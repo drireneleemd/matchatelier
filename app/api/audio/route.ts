@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { audioContext, ownedAttempt } from "@/lib/audio/context";
 import { AUDIO_BUCKET, RECORDING_CONSENT_VERSION, validateMedia, isExpired } from "@/lib/audio/contract";
 import { probeAudio } from "@/lib/audio/probe";
+import { PILOT_RECORDING_READY } from "@/lib/pilot";
 export const runtime = "nodejs";
 function fail() { return NextResponse.json({ error: "Audio operation failed. Retry or contact support; your saved recordings are preserved." }, { status: 400 }); }
 export async function POST(request: Request) {
@@ -18,6 +19,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
     if (body.op === "begin") {
+      if (!PILOT_RECORDING_READY) return fail(); // A0 gate remains until A1/A2 release review.
       const { db, userId } = await audioContext();
       const { data: consent } = await db.from("consents").select("granted,policy_version").eq("owner_id", userId).eq("consent_type", "recording").order("created_at", { ascending: false }).limit(1).maybeSingle();
       if (!consent?.granted || consent.policy_version !== RECORDING_CONSENT_VERSION) return fail();

@@ -1,7 +1,8 @@
 import { PILOT_MAX_RECORDED_SECONDS } from "@/lib/pilot";
 export const AUDIO_BUCKET = "interview-audio";
 export const RECORDING_CONSENT_VERSION = "recording-2026-12-17";
-export const RECORDING_CONSENT_COPY = "I agree to record my interview answers and have them transcribed and analyzed by AI for interview feedback, including speech pace and filler words. Raw recordings are deleted after 7 days. My account remains available.";
+// Exact approved copy must be recovered before release; do not silently substitute a paraphrase.
+export const RECORDING_CONSENT_COPY: string = "";
 export const AUDIO_MAX_BYTES = 25 * 1024 * 1024;
 export const AUDIO_MIMES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"] as const;
 export function remainingMs(usedMs: number) {

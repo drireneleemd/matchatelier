@@ -3,6 +3,14 @@
 # Implementation backlog B00-B24 (PRD section 19, amended 2026-12-17).
 # status: todo | in_progress | done | blocked | deferred
 tasks:
+  - id: A1
+    title: Required recording, private uploads, consent and retention (ADR-0007)
+    depends_on: [B05, B11]
+    status: in_progress  # primitives only; acceptance blockers in HANDOFF
+  - id: A2
+    title: Transcription, metrics, durable jobs and atomic budgets
+    depends_on: [A1]
+    status: blocked
   - id: B00
     title: Repository, package scripts, CI, documentation skeleton
     depends_on: []

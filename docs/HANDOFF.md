@@ -1,3 +1,21 @@
+## A1 engineering checkpoint (INCOMPLETE — do not merge/release)
+Branch engineering/a1-recording-20261217; base main 8ac979d. PR #2 merged per PM.
+Added private interview-audio schema draft (migration 000008; PM must confirm number), immutable server-issued upload paths, owner/expiry-checked playback proxy, serialized recording ledger RPCs, MediaRecorder component, ffprobe validation boundary, retryable expiry cleanup endpoint + daily cron declaration, and unit tests.
+A0 start/complete gate remains false; direct audio begin also gated. No feature enabled on live site. Vercel deployment remains PM-owned.
+
+### Outstanding A1 acceptance blockers (not deferred to A2)
+- Recover EXACT approved consent wording; repository ADR records approval, not verbatim copy. Empty constant intentionally disables mic check; no paraphrase published as approved.
+- Mount recorder in question navigation and implement pre-session mic recording/replay preflight BEFORE allowance reservation. Current component is not mounted.
+- Persist/recover local capture chunks across reload/interruption and provide explicit stale-attempt recovery UX without stopping another active tab.
+- Replace conservative server wall-time accounting with verified cumulative recorded-media accounting and persist measured durations; current ledger includes begin/stop network delay and cannot claim exact recorded time.
+- Streaming/chunked transport/browser spike: full 24-minute capture may exceed Vercel request/memory or 25 MiB bucket constraints; ffprobe must be bundled/configured and support actual MediaRecorder WebM without duration metadata.
+- End-to-end six-question/time-cap capture completion state, keep final partial answer, unreached labels. A2 handles summary/feedback, not recorder correctness.
+- Harden finalize concurrency/idempotency so stale retries cannot select an earlier take after a later take; bind validated media digest/duration to finalization.
+- Retention: anchor expiry to actual immutable Storage upload creation, not attempt start; audit+settlement atomicity, orphan scan, stale signed-upload token handling and cleanup/backlog alarms. Daily cron means deletion occurs on next sweep, not exactly at seven days; playback expires independently.
+- Actual Supabase migration/RLS/two-user/concurrency tests and real-browser mic-denial/reload/mid-answer-cap/upload smoke.
+Local dependency/test/build execution not performed. CI status must be inspected on exact final head; primitive/mock tests are not browser or DB proof. No production migration, provider call, or deploy performed.
+A2 remains unstarted (transcription/metrics/durable jobs/budget reservations).
+
 ## PR #2 CI correction checkpoint
 PR #1 is merged to main (5be6137); PR #2 targets main. Updated tests/unit/stories.test.tsx to assert included pace/filler feedback, recording setup pending, and absence of the obsolete locked-audio label. No runtime, migration or deployment changes. Previous PR CI run 50183655357 failed at this stale assertion; new-head CI pending at commit creation. Local tests not run. PM retains merge/deployment ownership.
 
