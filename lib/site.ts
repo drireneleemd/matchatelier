@@ -1,8 +1,9 @@
 /** Site shell configuration. Single source for nav + workspaces.
  * User-facing copy only — no internal roadmap/milestone labels (CEO
- * feedback 2026-12-17). */
+ * feedback 2026-12-17). App nav mirrors the CEO-approved mockup:
+ * Dashboard, Mock Interview, Feedback History, Settings. */
 
-export interface NavItem { href: string; label: string }
+export interface NavItem { href: string; label: string; icon: string }
 export interface Workspace {
   href: string; label: string; tagline: string; emptyState: string;
 }
@@ -10,27 +11,33 @@ export interface Workspace {
 export const SITE_NAME = "MatchAtelier";
 export const SITE_TAGLINE = "AI residency match interview coach";
 
+/** Signed-in app sidebar navigation (mockup-aligned). */
+export const APP_NAV_ITEMS: NavItem[] = [
+  { href: "/dashboard", label: "Dashboard", icon: "⌂" },
+  { href: "/practice", label: "Mock Interview", icon: "🎙" },
+  { href: "/feedback", label: "Feedback History", icon: "▥" },
+  { href: "/settings", label: "Settings", icon: "⚙" },
+];
+
+/** Public header/footer navigation. */
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Home" },
-  { href: "/practice", label: "Practice" },
-  { href: "/feedback", label: "Feedback" },
-  { href: "/story", label: "Story" },
-  { href: "/settings", label: "Settings" },
+  { href: "/", label: "Home", icon: "⌂" },
+  ...APP_NAV_ITEMS,
 ];
 
 export const WORKSPACES: Workspace[] = [
   {
-    href: "/practice", label: "Practice",
+    href: "/practice", label: "Mock Interview",
     tagline: "Answer residency interview questions in a full session, at your pace.",
     emptyState: "Your practice sessions will appear here.",
   },
   {
-    href: "/feedback", label: "Feedback",
+    href: "/feedback", label: "Feedback History",
     tagline: "Per-answer feedback plus a comprehensive summary of your session.",
     emptyState: "Feedback from your sessions will appear here.",
   },
   {
-    href: "/story", label: "Story",
+    href: "/story", label: "Story Bank",
     tagline: "Build your story bank so answers stay specific, honest, and yours.",
     emptyState: "Your stories will appear here.",
   },
