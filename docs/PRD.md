@@ -1,41 +1,21 @@
-# MatchAtelier PRD — summary and amendments
+# MatchAtelier PRD — current summary
+Authoritative current amendments: docs/DECISIONS/ADR-0006-pilot-access-and-roles.md.
+Earlier full PRD is historical where these decisions conflict.
 
-Full PRD v1.0 (24 sections, 12 milestones, tasks B00–B24), authored with
-ChatGPT: https://chatgpt.com/space/page_519d844218b4819196b10b7b78d2b53c
+## Product
+Prepare a story, practice residency interview answers, receive specific evidence-linked coaching, revise and track progress. English UI/questions/suggested sentences; feedback explanations follow Settings. No fabricated facts, Match guarantees/probabilities, or hidden live interview help.
 
-This file is the in-repo summary. Where it conflicts with the full PRD, the
-CEO amendments below win.
+## Current pilot scope
+Invite-only testers willing to give feedback receive one free eight-question text session, per-question feedback, comprehensive summary and one saved editable story. No survey enforcement or clawbacks.
+Show full dashboard; audio recording/delivery analysis locked/coming soon, not required. Human feedback paid but locked, not purchasable. Additional stories locked. Story AI coaching and evidence links are outside this bounded save/edit slice.
+Accounts remain regardless of paid conversion. No patient-information warning.
+Taiwanese event is future marketing only. Pilot recruitment is ten testers via PM-managed survey/invite process; domain deferred.
+Budget approximately US$50/month; vendor-neutral AI adapter, OpenAI first, configured monthly application cap US$25. Configuration is not proof of a concurrency-safe hard spending ceiling.
 
-## Product in one line
+## Ownership
+Irene directs as director/CEO. Sunny manages as PM, integrates, runs verification and deploys. ChatGPT engineers and writes code. Director approval controls product, pricing and privacy decisions.
 
-Prepare story → answer interview questions → evidence-linked feedback →
-revise/retry → observe progress. Three workspaces: Practice, Feedback, Story.
-English UI/questions/suggested sentences; explanations in the user's selected
-feedback language (initially English + Traditional Chinese). No Match
-guarantee or probability, no fabricated facts, no hidden live help.
-
-## CEO amendments (approved 2026-12-17)
-
-1. **Pilot = one full interview session** (CEO decision 2026-12-17 12:20 ET,
-   superseding the earlier same-day 3-question/itemized-only spec). Each
-   test user gets one full session with the entire feature set visible,
-   including comprehensive/summary feedback. After that one session, show
-   the upgrade block. A full session is **8 questions** (CEO decision
-   2026-12-17 14:43 ET; `PILOT_FULL_SESSION_QUESTION_COUNT` in
-   `lib/pilot.ts`).
-2. **Taiwanese event is future marketing, not an MVP feature.** Invitation
-   codes / event access / organizer tooling are out of the MVP path.
-3. **Generic questions are fine** (e.g. common residency interview questions);
-   the appeal is the feedback, not proprietary questions. No large reviewed
-   question bank is a launch blocker.
-4. **Human feedback is a paid feature, locked in the MVP** (visible as
-   locked/coming, not purchasable or usable yet) — including for pilot
-   testers (CEO decision 2026-12-17 14:43 ET).
-5. **Budget ~US$50/month.** Choose hosting/domain/AI by price within that.
-6. **Ownership:** Irene is CEO; Sunny is PM overseeing ChatGPT (director).
-   Repo on Irene's GitHub; deploy on Vercel or similar by price.
-
-## Still unapproved (decide before affected release)
-
-Prices, paid allowances, retention periods, launch jurisdiction, tax/refund
-terms, AI provider/model, per-user/global AI budgets, privacy policy text.
+## Still unresolved
+Paid prices and allowances, content/revision/log/backup retention periods, deletion/export implementation and privacy-policy text; jurisdiction/tax/refund terms before paid launch.
+Reliability work remains: durable job execution/recovery, atomic spending reservations, delivery-time settlement, AI quality evaluation.
+No prices or paid allowances are authorized by the Story implementation.
