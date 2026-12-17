@@ -37,7 +37,7 @@ function Inner() {
     const { error: err } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (err) setError(err.message);
-    else router.push("/practice");
+    else router.push("/dashboard");
   }
 
   return (
