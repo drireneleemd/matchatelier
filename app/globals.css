@@ -70,3 +70,17 @@ button:disabled { background: #9ca3af; cursor: not-allowed; }
   .lang-toggle { margin-left: 0; }
   main { padding-top: 1.5rem; }
 }
+
+.auth-form { max-width: 26rem; display: grid; gap: 0.6rem; }
+.auth-form label { font-weight: 600; }
+.auth-form input[type="email"], .auth-form input[type="password"],
+.auth-form input[type="text"], .auth-form select {
+  padding: 0.6rem; font: inherit; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--surface); color: var(--ink);
+}
+.auth-form fieldset { border: 1px solid var(--border); border-radius: 8px;
+  display: grid; gap: 0.5rem; padding: 1rem; }
+.auth-form .checkbox { font-weight: 400; display: flex; gap: 0.5rem; align-items: start; }
+.form-error { color: #b91c1c; font-weight: 600; }
+.form-notice { color: var(--accent); font-weight: 600; }
+.auth-links { color: var(--muted); }

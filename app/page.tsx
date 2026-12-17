@@ -33,7 +33,7 @@ export default function HomePage() {
           teaser. {UPGRADE_BLOCK_TEXT}
         </p>
         <p>
-          <Link href="/practice" className="button-link">See Practice</Link>
+          <Link href="/signup" className="button-link">Create free account</Link>
         </p>
       </section>
 
