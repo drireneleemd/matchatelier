@@ -1,10 +1,51 @@
 import Link from "next/link";
 import { PILOT_SESSION_LIMIT } from "@/lib/pilot";
+import type { SessionStatus } from "@/lib/sessions/types";
 
-/** Dashboard matching the CEO-approved mockup, with honest pilot
- * state: no sessions completed yet, audio/story not live. No
- * fabricated counts. */
-export default function Dashboard() {
+export interface DashboardSession {
+  id: string;
+  status: SessionStatus;
+  questionCount: number | null;
+  createdAt: string;
+}
+
+const STATUS_TEXT: Record<SessionStatus, string> = {
+  draft: "Not started",
+  in_progress: "In progress — resume to finish your answers",
+  submitted: "Finished — feedback is being prepared",
+  analyzing: "Feedback is being prepared",
+  completed: "Feedback ready",
+  failed: "Feedback could not be prepared",
+  abandoned: "Abandoned",
+};
+
+function formatDate(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleDateString("en-US", {
+        month: "short", day: "numeric", year: "numeric",
+      });
+}
+
+/** Dashboard matching the CEO-approved mockup. Interview Practice and
+ * Recent Sessions read real sessions (B05); with no data they show
+ * the honest empty state. No fabricated counts or takeaways. */
+export default function Dashboard({
+  sessions = [],
+  loadError = null,
+}: {
+  sessions?: DashboardSession[];
+  loadError?: string | null;
+}) {
+  const completed = sessions.filter((s) =>
+    ["submitted", "analyzing", "completed"].includes(s.status),
+  ).length;
+  const shownCompleted = Math.min(completed, PILOT_SESSION_LIMIT);
+  const hasActive = sessions.some((s) =>
+    ["draft", "in_progress"].includes(s.status),
+  );
+
   return (
     <>
       <section aria-labelledby="dashboard-heading">
@@ -16,7 +57,7 @@ export default function Dashboard() {
         </p>
         <p>
           <Link href="/practice" className="button-link button-cta">
-            🎙 Start Mock Interview →
+            🎙 {hasActive ? "Resume Mock Interview" : "Start Mock Interview"} →
           </Link>
         </p>
       </section>
@@ -31,11 +72,17 @@ export default function Dashboard() {
             aria-label="Pilot sessions completed"
             aria-valuemin={0}
             aria-valuemax={PILOT_SESSION_LIMIT}
-            aria-valuenow={0}
+            aria-valuenow={shownCompleted}
           >
-            <span style={{ width: "0%" }} />
+            <span
+              style={{
+                width: `${(shownCompleted / PILOT_SESSION_LIMIT) * 100}%`,
+              }}
+            />
           </div>
-          <p className="stat-count">0 / {PILOT_SESSION_LIMIT}</p>
+          <p className="stat-count">
+            {shownCompleted} / {PILOT_SESSION_LIMIT}
+          </p>
         </article>
         <article className="card stat-card">
           <h2><span aria-hidden="true">▥</span> Audio Analysis</h2>
@@ -56,24 +103,46 @@ export default function Dashboard() {
           <h2 id="recent-heading">◷ Recent Sessions</h2>
           <Link href="/feedback">View All History →</Link>
         </div>
-        <table className="sessions-table">
-          <thead>
-            <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Session Type</th>
-              <th scope="col">Questions</th>
-              <th scope="col">Key Takeaways</th>
-              <th scope="col"><span className="visually-hidden">Feedback</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colSpan={5} role="status">
-                No sessions yet — start your pilot session to see it here.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        {loadError ? (
+          <p role="status">{loadError}</p>
+        ) : (
+          <table className="sessions-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Session Type</th>
+                <th scope="col">Questions</th>
+                <th scope="col">Key Takeaways</th>
+                <th scope="col"><span className="visually-hidden">Feedback</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {sessions.length === 0 ? (
+                <tr>
+                  <td colSpan={5} role="status">
+                    No sessions yet — start your pilot session to see it here.
+                  </td>
+                </tr>
+              ) : (
+                sessions.map((s) => (
+                  <tr key={s.id}>
+                    <td>{formatDate(s.createdAt)}</td>
+                    <td>🎙 Full Mock Interview</td>
+                    <td>{s.questionCount ?? "—"}</td>
+                    <td>{STATUS_TEXT[s.status]}</td>
+                    <td>
+                      {s.status === "in_progress" || s.status === "draft" ? (
+                        <Link href={`/practice/${s.id}`}>Resume →</Link>
+                      ) : s.status === "abandoned" ? null : (
+                        <Link href="/feedback">View Feedback →</Link>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        )}
       </section>
     </>
   );
