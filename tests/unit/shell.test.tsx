@@ -106,3 +106,34 @@ describe("feedback (mockup layout, honest empty state)", () => {
     expect(html).not.toMatch(/\bM[0-9]+\b|Coming in/);
   });
 });
+
+describe("dashboard with real sessions (B05)", () => {
+  it("shows real recent sessions and completed pilot count", () => {
+    const html = renderToString(
+      <Dashboard
+        sessions={[
+          {
+            id: "s1", status: "in_progress", questionCount: 8,
+            createdAt: "2026-12-17T12:00:00Z",
+          },
+        ]}
+      />,
+    );
+    expect(html).toMatch(/Resume Mock Interview/);
+    expect(html).toContain('href="/practice/s1"');
+    expect(html).toMatch(/In progress/);
+    expect(html).not.toMatch(/No sessions yet/);
+    const done = renderToString(
+      <Dashboard
+        sessions={[
+          {
+            id: "s2", status: "submitted", questionCount: 8,
+            createdAt: "2026-12-17T12:00:00Z",
+          },
+        ]}
+      />,
+    );
+    expect(done.replace(/<!-- -->/g, "")).toMatch(/1 \/ 1/);
+    expect(done).toMatch(/View Feedback/);
+  });
+});
