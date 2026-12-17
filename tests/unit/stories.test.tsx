@@ -11,11 +11,13 @@ describe("pilot story validation", () => {
     expect(validateStory("title", "x".repeat(12001))).toBeTruthy();
     expect(validateStory("title", "An honest experience.")).toBeNull();
   });
-  it("shows the full dashboard with one saved story and locked audio", () => {
+  it("shows the full dashboard with one saved story and included audio awaiting recording setup", () => {
     const html = renderToString(<Dashboard storyCount={1} storyAllowed />);
     expect(html).toContain("1 / 1");
     expect(html).toContain('href="/story"');
-    expect(html).toContain("delivery analysis — locked");
+    expect(html).toContain("Included in your pilot: speech pace and filler-word feedback.");
+    expect(html).toContain("Recording setup in progress");
+    expect(html).not.toMatch(/delivery analysis.*locked/i);
     expect(html).toContain("Recent Sessions");
   });
   it("does not display a fake zero when Story data cannot load", () => {

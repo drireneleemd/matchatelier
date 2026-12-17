@@ -1,9 +1,11 @@
+> Current authority: ADR-0007-recorded-pilot.md. Recording REQUIRED; up to 6 questions OR 24 recorded minutes, whichever comes first; no per-answer deadline. Raw audio 7 days; keep accounts; $1/session AI ceiling and $50/month app AI ceiling. A0 blocks interview start/completion until A1/A2. Sunny owns PR #1 and migration 000007.
+
 # Pilot tester control (invite-only)
 
 CEO decision 2026-12-17: pilot testers are recruited via a survey in
 Irene's Facebook group; the form stops collecting after **10
 responses**. Selected testers are added to Supabase `pilot_invites`;
-only those emails receive the pilot grant (one full 8-question
+only those emails receive the pilot grant (one full 6-question
 session + AI feedback). Public signup stays open — an account alone
 spends nothing; the scarce pilot session/AI budget is gated.
 

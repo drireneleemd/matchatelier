@@ -4,7 +4,7 @@
  * - AI_PROVIDER: "openai" (default) | "fake" (tests/dev only)
  * - AI_MODEL: default "gpt-5.4-mini"
  * - OPENAI_API_KEY: server-only secret, never client-visible
- * - AI_MONTHLY_CAP_USD: hard global cap, default 25
+ * - AI_MONTHLY_CAP_USD: configured cap, default 50; atomic enforcement pending A2
  * - AI_SESSION_TOKEN_BUDGET: per-session token ceiling, default 60000
  * - AI_MAX_OUTPUT_TOKENS: per-call output ceiling, default 1400
  */
@@ -33,7 +33,7 @@ export function getAiConfig(
       env.AI_MODEL?.trim() ||
       (providerName === "fake" ? "fake" : "gpt-5.4-mini"),
     apiKey: env.OPENAI_API_KEY?.trim() || null,
-    monthlyCapUsd: positiveNumber(env.AI_MONTHLY_CAP_USD, 25),
+    monthlyCapUsd: Math.min(positiveNumber(env.AI_MONTHLY_CAP_USD, 50), 50),
     sessionTokenBudget: Math.floor(
       positiveNumber(env.AI_SESSION_TOKEN_BUDGET, 60_000),
     ),

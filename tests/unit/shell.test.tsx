@@ -132,7 +132,7 @@ describe("dashboard with real sessions (B05)", () => {
       <Dashboard
         sessions={[
           {
-            id: "s1", status: "in_progress", questionCount: 8,
+            id: "s1", status: "in_progress", questionCount: 6,
             createdAt: "2026-12-17T12:00:00Z",
           },
         ]}
@@ -146,7 +146,7 @@ describe("dashboard with real sessions (B05)", () => {
       <Dashboard
         sessions={[
           {
-            id: "s2", status: "submitted", questionCount: 8,
+            id: "s2", status: "submitted", questionCount: 6,
             createdAt: "2026-12-17T12:00:00Z",
           },
         ]}

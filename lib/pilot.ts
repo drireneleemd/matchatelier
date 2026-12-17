@@ -3,7 +3,7 @@
  *
  * CEO decisions 2026-12-17 (12:20 ET, superseding the earlier same-day
  * pilot spec of 3 questions, itemized-only feedback, no summary; and
- * 14:43 ET): each test user gets ONE full interview session of 8
+ * 14:43 ET): each test user gets ONE full interview session of 6
  * questions with the entire feature set visible, including
  * comprehensive/summary feedback. Human feedback stays locked,
  * including for pilot testers. After that one session, the upgrade
@@ -14,7 +14,7 @@
 export const PILOT_SESSION_LIMIT = 1;
 
 /** Questions in one "full session" (CEO decision 2026-12-17 14:43 ET). */
-export const PILOT_FULL_SESSION_QUESTION_COUNT = 8;
+export const PILOT_FULL_SESSION_QUESTION_COUNT = 6;
 
 /** Pilot includes comprehensive/summary feedback, not itemized-only. */
 export const PILOT_INCLUDES_SUMMARY_FEEDBACK = true;
@@ -30,3 +30,13 @@ export const HUMAN_FEEDBACK_LOCKED_IN_MVP = true;
 
 export const UPGRADE_BLOCK_TEXT =
   "You've completed your free full interview session. Upgrade for more sessions and continued coaching.";
+
+// ADR-0007: A0 contract; enforcement in A1/A2 before launch.
+export const PILOT_MAX_RECORDED_SECONDS = 1440;
+export const PILOT_PER_ANSWER_LIMIT_SECONDS: number | null = null;
+export const PILOT_RAW_AUDIO_RETENTION_DAYS = 7;
+export const PILOT_SESSION_COST_CEILING_USD = 1;
+export const PILOT_MONTHLY_COST_CEILING_USD = 50;
+export const PILOT_RECORDING_READY = false;
+export const PILOT_SESSION_SCOPE_TEXT = "One full recorded interview session: up to 6 questions or 24 recorded minutes, whichever comes first. No per-answer time limit; each answer can use the remaining session recording time.";
+export const PILOT_RECORDING_UNAVAILABLE_TEXT = "Recording is required and is not available on this deployment yet. Your allowance is unchanged. Your Story Bank remains available.";

@@ -1,3 +1,5 @@
+> Current authority: ADR-0007-recorded-pilot.md. Recording REQUIRED; up to 6 questions OR 24 recorded minutes, whichever comes first; no per-answer deadline. Raw audio 7 days; keep accounts; $1/session AI ceiling and $50/month app AI ceiling. A0 blocks interview start/completion until A1/A2. Sunny owns PR #1 and migration 000007.
+
 # AI feedback engine (B07/B08)
 
 Decision: ADR-0005 (OpenAI first, vendor-neutral).
@@ -26,7 +28,7 @@ Decision: ADR-0005 (OpenAI first, vendor-neutral).
 
 Finishing a session (or Retry on the feedback page) creates the
 job row durably, then processes inline in that request
-(`maxDuration = 300` on the invoking routes): 8 per-answer calls +
+(`maxDuration = 300` on the invoking routes): up to 6 per-answer calls +
 1 summary call, sequential. A crash leaves a visible
 running/failed job; regeneration is idempotent per session (one
 report, job key `analyze-session:<id>:v1`, retries add attempts).
@@ -34,7 +36,7 @@ Move to a durable worker when volume/latency requires (B15 spike).
 
 ## Cost controls
 
-- `AI_MONTHLY_CAP_USD` (default 25): global cap, pre-checked
+- `AI_MONTHLY_CAP_USD` (default 50): global cap, pre-checked
   before each generation against month-to-date `ai_usage` cost;
   exceeded = honest paused state, answers saved, session stays
   retryable.

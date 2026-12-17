@@ -4,7 +4,7 @@ import { QuestionSeedError, type QuestionVersion } from "./types";
 /**
  * Question seed/version contract (B05).
  *
- * A full pilot session is exactly these 8 generic questions, in this
+ * A pilot session selects up to these 6 generic questions, in this
  * order (CEO decision 2026-12-17: generic questions, appeal is the
  * feedback). supabase/seed.sql seeds one active version per slug;
  * a unit test pins seed order to this list so they cannot drift.
@@ -20,8 +20,6 @@ export const PILOT_QUESTION_SLUGS = [
   "strengths-weaknesses",
   "challenging-case",
   "team-conflict",
-  "future-goals",
-  "questions-for-us",
 ] as const;
 
 /**

@@ -25,7 +25,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
 export const WORKSPACES: Workspace[] = [
   {
     href: "/practice", label: "Mock Interview",
-    tagline: "Answer residency interview questions in a full session, at your pace.",
+    tagline: "Record up to 6 answers or 24 recorded minutes, whichever comes first; no per-answer time limit.",
     emptyState: "Your practice sessions will appear here.",
   },
   {
