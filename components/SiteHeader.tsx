@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import NavLinks from "@/components/NavLinks";
-import { FEEDBACK_LANGUAGES, SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 
 export default function SiteHeader() {
   const pathname = usePathname() ?? "/";
@@ -16,17 +16,9 @@ export default function SiteHeader() {
         <nav aria-label="Primary">
           <NavLinks pathname={pathname} />
         </nav>
-        <Link href="/login" className="nav-link">Sign in</Link>
-        <div className="lang-toggle">
-          <label htmlFor="feedback-language">Feedback language</label>
-          <select id="feedback-language" disabled aria-describedby="lang-note">
-            {FEEDBACK_LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>{l.label}</option>
-            ))}
-          </select>
-          <span id="lang-note" className="visually-hidden">
-            Feedback language is chosen at onboarding.
-          </span>
+        <div className="header-actions">
+          <Link href="/login" className="nav-link">Sign in</Link>
+          <Link href="/signup" className="button-link">Get started</Link>
         </div>
       </div>
     </header>

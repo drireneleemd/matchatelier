@@ -7,8 +7,8 @@ export default function SiteFooter() {
       <div className="container footer-inner">
         <p>
           <strong>{SITE_NAME}</strong> — practice residency interviews, get
-          feedback in English or 繁體中文, and refine your story. No Match
-          guarantee; coaching only.
+          specific feedback, and refine your story. No Match guarantee;
+          coaching only.
         </p>
         <nav aria-label="Footer">
           <ul className="nav-list">
