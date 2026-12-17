@@ -1,23 +1,28 @@
 # Build state
 
-Updated: 2026-12-17 (B04 done, local).
+Updated: 2026-12-17 (B03 done, local).
 
-- Current milestone: M0 done; B01 app shell, B02 schema, B04
-  entitlement resolver complete. Next: B03 auth/onboarding (needs
-  Supabase project or local Supabase CLI).
-- B04 verified locally 2026-12-17: lint, typecheck, test:unit 34/34
-  (10 new entitlement tests), build, verify:checkpoint all pass.
-  lib/entitlements/ = pure resolver + repository interface +
-  in-memory impl + server-only service; pilot = 1 full session,
-  entire features, human feedback locked; reserve/settle/release
-  with idempotency and append-only ledger. SQL RPCs in migration
-  20261217000003, UNAPPLIED (no live DB). See docs/ENTITLEMENTS.md,
-  ADR-0004.
-- B02: 17 tables, RLS on all, owner_id + composite FKs,
-  server-managed tables select-own only; migrations not applied.
-- CEO decision 2026-12-17 14:43 ET: full session = 8 questions;
-  human feedback stays locked incl. pilot testers (ADR-0002
-  Amendment B). Seed bank verified: 8 generic questions.
-- Blockers: Supabase project creation (CEO/PM: account, preview vs
-  production projects, region) before B03 / applying migrations;
-  GitHub remote/domain/hosting still CEO/PM.
+- Current milestone: M1 in progress. B00–B04 done (B03 auth/
+  onboarding, B04 entitlements). Next: B05 session CRUD (needs live
+  Supabase env + migrations applied by PM; see docs/AUTH.md).
+- B03 verified locally 2026-12-17: lint, typecheck, test:unit
+  45/45 (11 new auth tests), build WITHOUT env vars, runtime check
+  (landing 200; /practice 307 → /login?error=auth-not-configured;
+  login shows honest not-configured state), verify:checkpoint.
+  @supabase/supabase-js 2.120.1 + @supabase/ssr 0.12.7 exact-pinned.
+  Flows: signup+email verification, login, sign-out, password
+  recovery, /auth/callback (bare profile on first login),
+  onboarding (name, en/zh-Hant, required terms+AI consents,
+  optional recording/marketing), idempotent pilot grant issuance
+  (service role; migration 20261217000004 unique partial index).
+  Protected /practice /feedback /story /onboarding via proxy.ts +
+  server guard. See docs/AUTH.md for PM config checklist.
+- Supabase project exists (qeiogegzwptmiwimjizd, free, us-east-1);
+  migrations being applied separately. Vercel env vars not set yet.
+- CEO decisions: pilot = one full 8-question session, entire
+  features incl. summary; human feedback locked incl. pilot;
+  event = future marketing; all accounts under drireneleemd;
+  domain deferred. Repo: github.com/drireneleemd/matchatelier
+  (private, B00–B04 pushed, CI green).
+- Blockers: PM applies migrations/seed + sets Supabase auth URLs
+  and Vercel env vars (docs/AUTH.md), then live auth smoke test.

@@ -16,7 +16,7 @@ tasks:
   - id: B03
     title: Auth verification/recovery and onboarding
     depends_on: [B01, B02]
-    status: todo
+    status: done
   - id: B04
     title: Server entitlement resolver and atomic usage ledger
     depends_on: [B02]
