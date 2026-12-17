@@ -34,9 +34,13 @@ function formatDate(iso: string): string {
 export default function Dashboard({
   sessions = [],
   loadError = null,
+  storyCount = null,
+  storyAllowed = false,
 }: {
   sessions?: DashboardSession[];
   loadError?: string | null;
+  storyCount?: number | null;
+  storyAllowed?: boolean;
 }) {
   const completed = sessions.filter((s) =>
     ["submitted", "analyzing", "completed"].includes(s.status),
@@ -86,15 +90,16 @@ export default function Dashboard({
         </article>
         <article className="card stat-card">
           <h2><span aria-hidden="true">▥</span> Audio Analysis</h2>
-          <p>Sessions with audio insights</p>
+          <p>Spoken-answer delivery analysis — locked</p>
           <div className="progress" aria-hidden="true"><span style={{ width: "0%" }} /></div>
           <p className="stat-count">Coming soon</p>
         </article>
         <article className="card stat-card">
           <h2><span aria-hidden="true">▦</span> Story Bank</h2>
-          <p>Core themes with example stories</p>
-          <div className="progress" aria-hidden="true"><span style={{ width: "0%" }} /></div>
-          <p className="stat-count">Coming soon</p>
+          <p>Save and refine your own experience</p>
+          <p className="stat-count">{storyCount === null ? "Unavailable" : `${storyCount} / 1`}</p>
+          <Link href="/story">{storyAllowed ? "Open Story Bank →" : "View Story Bank →"}</Link>
+          <p>{storyAllowed ? "One saved story included" : "Invited pilot access required"}</p>
         </article>
       </section>
 

@@ -18,7 +18,7 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { user } = await requireUser("/practice");
+  await requireUser("/practice");
   const params = await searchParams;
   const error = typeof params.error === "string" ? params.error : null;
   const finished = params.finished === "1";
@@ -35,7 +35,7 @@ export default async function Page({
       state = await ctx.service.getPilotState(ctx.userId);
       if (state.kind === "no_grant") {
         // Invited after signup? Claim + issue now, then re-read.
-        const grant = await issuePilotGrant(ctx.userId, user.email);
+        const grant = await issuePilotGrant();
         if (grant.ok) state = await ctx.service.getPilotState(ctx.userId);
       }
     } catch (err) {

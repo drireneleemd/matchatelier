@@ -48,7 +48,7 @@ tasks:
   - id: B11
     title: Story CRUD, revisions, confirmed evidence links
     depends_on: [B03]
-    status: todo
+    status: in_progress  # pilot save/edit implemented; CI/DB verification and evidence links pending
   - id: B12
     title: Advanced Story coaching and contextual chat
     depends_on: [B10, B11]

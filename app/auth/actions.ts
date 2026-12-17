@@ -28,8 +28,15 @@ export type IssuePilotGrantResult =
  * PILOT_OPEN=true. Idempotent. Honest failure when
  * SUPABASE_SERVICE_ROLE_KEY is absent. */
 export async function issuePilotGrant(
-  ownerId: string, email: string | null | undefined,
 ): Promise<IssuePilotGrantResult> {
+  // Never trust action arguments for a service-role write.
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "Accounts are not configured." };
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user || !user.email || !user.email_confirmed_at)
+    return { ok: false, error: "Sign in with a verified email to access the pilot." };
+  const ownerId = user.id;
+  const email = user.email;
   const service = createServiceClient();
   if (!service)
     return { ok: false, error: "Pilot grant service is not configured (missing SUPABASE_SERVICE_ROLE_KEY)." };
@@ -113,7 +120,7 @@ export async function completeOnboarding(
   );
   if (consentError) return { error: `Could not save consents: ${consentError.message}` };
 
-  const grant = await issuePilotGrant(user.id, user.email);
+  const grant = await issuePilotGrant();
   if (!grant.ok && grant.inviteOnly)
     return { pilotNotice: "Your account is ready. The pilot is invite-only right now — if you were selected, make sure you signed up with the email you were invited with. Pilot spots are offered through our survey; watch for the next round." };
   if (!grant.ok)
