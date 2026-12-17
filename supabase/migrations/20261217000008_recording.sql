@@ -84,7 +84,9 @@ begin
  select * into r from public.recording_sessions where session_id=a.session_id for update;
  select * into a from public.audio_attempts where id=p_attempt for update;
  if a.status='uploaded' then return jsonb_build_object('ended',r.end_reason is not null); end if;
- if p_measured_ms is null or p_measured_ms<=0 or p_measured_ms>1442000 or p_digest is null or p_digest !~ '^[a-f0-9]{64} then raise exception 'Recording unavailable'; end if;
+ if p_measured_ms is null or p_measured_ms<=0 or p_measured_ms>1442000 or p_digest is null or p_digest !~ '^[a-f0-9]{64}$' then raise exception 'Invalid media inspection'; end if;
+ if r.active_attempt is distinct from a.id then raise exception 'Attempt is not active'; end if;
+ if a.status<>'stopped' or a.expires_at<=clock_timestamp() then raise exception 'Recording unavailable'; end if;
  select created_at into uploaded from storage.objects where bucket_id='interview-audio' and name=a.object_path;
  if uploaded is null or uploaded+interval '7 days'<=clock_timestamp() then raise exception 'Upload missing or expired'; end if;
  charged:=least(p_measured_ms,1440000-r.used_ms);
@@ -101,21 +103,6 @@ begin
  update public.recording_sessions set end_reason=coalesce(end_reason,'question_cap'),captured_at=coalesce(captured_at,clock_timestamp()) where session_id=a.session_id;
  end if;
  return jsonb_build_object('usedMs',r.used_ms,'ended',r.end_reason is not null or count_answers>=6);
-end $$;
-revoke all on function public.audio_begin(uuid,uuid,uuid,text),public.audio_stop(uuid,uuid),public.audio_finalize(uuid,uuid,bigint,text) from public,anon,authenticated;
-grant execute on function public.audio_begin(uuid,uuid,uuid,text),public.audio_stop(uuid,uuid),public.audio_finalize(uuid,uuid,bigint,text) to service_role;
- then raise exception 'Invalid media inspection'; end if;
- if r.active_attempt is distinct from a.id then raise exception 'Attempt is not active'; end if;
- if a.status<>'stopped' or a.expires_at<=clock_timestamp() then raise exception 'Recording unavailable'; end if;
- if not exists(select 1 from storage.objects where bucket_id='interview-audio' and name=a.object_path) then raise exception 'Upload missing'; end if;
- update public.audio_attempts set selected=false where session_id=a.session_id and answer_id=a.answer_id;
- update public.audio_attempts set status='uploaded',selected=true,uploaded_at=clock_timestamp(),
- expires_at=least(expires_at,clock_timestamp()+interval '7 days') where id=a.id;
- select count(distinct answer_id) into count_answers from public.audio_attempts where session_id=a.session_id and selected and status='uploaded';
- if count_answers>=6 then
- update public.recording_sessions set end_reason=coalesce(end_reason,'question_cap'),captured_at=coalesce(captured_at,clock_timestamp()) where session_id=a.session_id;
- end if;
- return jsonb_build_object('ended',r.end_reason is not null or count_answers>=6);
 end $$;
 revoke all on function public.audio_begin(uuid,uuid,uuid,text),public.audio_stop(uuid,uuid),public.audio_finalize(uuid,uuid,bigint,text) from public,anon,authenticated;
 grant execute on function public.audio_begin(uuid,uuid,uuid,text),public.audio_stop(uuid,uuid),public.audio_finalize(uuid,uuid,bigint,text) to service_role;
