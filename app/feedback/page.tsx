@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import WorkspacePlaceholder from "@/components/WorkspacePlaceholder";
 import { WORKSPACES } from "@/lib/site";
+import { requireUser } from "@/lib/auth/require-user";
 
 const workspace = WORKSPACES.find((w) => w.href === "/feedback")!;
 
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   description: workspace.tagline,
 };
 
-export default function Page() {
+export default async function Page() {
+  await requireUser("/feedback");
   return <WorkspacePlaceholder workspace={workspace} />;
 }
