@@ -20,6 +20,8 @@ create table public.audio_attempts (
   started_at timestamptz not null default now(),
   stopped_at timestamptz,
   duration_ms bigint,
+  media_sha256 text,
+  charged_ms bigint,
   status text not null default 'recording' check (status in ('recording','stopped','uploaded','deleted')),
   expires_at timestamptz not null default now() + interval '7 days',
   uploaded_at timestamptz,
@@ -69,23 +71,41 @@ begin
  select * into r from public.recording_sessions where session_id=a.session_id and owner_id=p_owner for update;
  select * into a from public.audio_attempts where id=p_attempt for update;
  if a.status<>'recording' then return jsonb_build_object('usedMs',r.used_ms,'ended',r.end_reason is not null); end if;
- d:=least(1440000-r.used_ms,greatest(0,ceil(extract(epoch from(n-a.started_at))*1000)::bigint));
- update public.audio_attempts set stopped_at=n,duration_ms=d,status='stopped' where id=a.id;
- update public.recording_sessions set used_ms=used_ms+d,active_attempt=null,
- end_reason=case when used_ms+d>=1440000 then 'time_cap' else end_reason end,
- captured_at=case when used_ms+d>=1440000 then n else captured_at end
- where session_id=a.session_id returning * into r;
+ -- Stop is transport state only. Keep the active slot until verified settlement.
+ update public.audio_attempts set stopped_at=n,status='stopped' where id=a.id;
  return jsonb_build_object('usedMs',r.used_ms,'ended',r.end_reason is not null);
 end $$;
-create or replace function public.audio_finalize(p_owner uuid,p_attempt uuid)
+create or replace function public.audio_finalize(p_owner uuid,p_attempt uuid,p_measured_ms bigint,p_digest text)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare a public.audio_attempts; r public.recording_sessions; count_answers integer;
+declare a public.audio_attempts; r public.recording_sessions; count_answers integer; uploaded timestamptz; charged bigint;
 begin
  select * into a from public.audio_attempts where id=p_attempt and owner_id=p_owner;
  if not found then raise exception 'Recording unavailable'; end if;
  select * into r from public.recording_sessions where session_id=a.session_id for update;
  select * into a from public.audio_attempts where id=p_attempt for update;
  if a.status='uploaded' then return jsonb_build_object('ended',r.end_reason is not null); end if;
+ if p_measured_ms is null or p_measured_ms<=0 or p_measured_ms>1442000 or p_digest is null or p_digest !~ '^[a-f0-9]{64} then raise exception 'Recording unavailable'; end if;
+ select created_at into uploaded from storage.objects where bucket_id='interview-audio' and name=a.object_path;
+ if uploaded is null or uploaded+interval '7 days'<=clock_timestamp() then raise exception 'Upload missing or expired'; end if;
+ charged:=least(p_measured_ms,1440000-r.used_ms);
+ update public.recording_sessions set used_ms=used_ms+charged,active_attempt=null,
+ end_reason=case when used_ms+charged>=1440000 then 'time_cap' else end_reason end,
+ captured_at=case when used_ms+charged>=1440000 then clock_timestamp() else captured_at end
+ where session_id=a.session_id returning * into r;
+ update public.audio_attempts set selected=false where session_id=a.session_id and answer_id=a.answer_id;
+ update public.audio_attempts set status='uploaded',selected=true,uploaded_at=uploaded,
+ duration_ms=p_measured_ms,media_sha256=p_digest,charged_ms=charged,
+ expires_at=uploaded+interval '7 days' where id=a.id;
+ select count(distinct answer_id) into count_answers from public.audio_attempts where session_id=a.session_id and selected and status='uploaded';
+ if count_answers>=6 then
+ update public.recording_sessions set end_reason=coalesce(end_reason,'question_cap'),captured_at=coalesce(captured_at,clock_timestamp()) where session_id=a.session_id;
+ end if;
+ return jsonb_build_object('usedMs',r.used_ms,'ended',r.end_reason is not null or count_answers>=6);
+end $$;
+revoke all on function public.audio_begin(uuid,uuid,uuid,text),public.audio_stop(uuid,uuid),public.audio_finalize(uuid,uuid,bigint,text) from public,anon,authenticated;
+grant execute on function public.audio_begin(uuid,uuid,uuid,text),public.audio_stop(uuid,uuid),public.audio_finalize(uuid,uuid,bigint,text) to service_role;
+ then raise exception 'Invalid media inspection'; end if;
+ if r.active_attempt is distinct from a.id then raise exception 'Attempt is not active'; end if;
  if a.status<>'stopped' or a.expires_at<=clock_timestamp() then raise exception 'Recording unavailable'; end if;
  if not exists(select 1 from storage.objects where bucket_id='interview-audio' and name=a.object_path) then raise exception 'Upload missing'; end if;
  update public.audio_attempts set selected=false where session_id=a.session_id and answer_id=a.answer_id;
@@ -97,5 +117,5 @@ begin
  end if;
  return jsonb_build_object('ended',r.end_reason is not null or count_answers>=6);
 end $$;
-revoke all on function public.audio_begin(uuid,uuid,uuid,text),public.audio_stop(uuid,uuid),public.audio_finalize(uuid,uuid) from public,anon,authenticated;
-grant execute on function public.audio_begin(uuid,uuid,uuid,text),public.audio_stop(uuid,uuid),public.audio_finalize(uuid,uuid) to service_role;
+revoke all on function public.audio_begin(uuid,uuid,uuid,text),public.audio_stop(uuid,uuid),public.audio_finalize(uuid,uuid,bigint,text) from public,anon,authenticated;
+grant execute on function public.audio_begin(uuid,uuid,uuid,text),public.audio_stop(uuid,uuid),public.audio_finalize(uuid,uuid,bigint,text) to service_role;

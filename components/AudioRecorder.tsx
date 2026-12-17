@@ -56,6 +56,13 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved, onActivity
     setBusy(true);
     try {
       if (!ready || !consent || !stream.current?.getAudioTracks().some(t => t.readyState === "live")) throw new Error("Check your microphone again.");
+      // Settle every take before replacing its local bytes; retakes never refund time.
+      if (blob) {
+        const settled = await save();
+        if (!settled) return;
+        setMessage("Previous take saved and counted. Check remaining time, then record again.");
+        return;
+      }
       const mime = AUDIO_MIMES.find(m => MediaRecorder.isTypeSupported(m));
       if (!mime) throw new Error("This browser's audio format is unsupported.");
       const rec = new MediaRecorder(stream.current!, { mimeType: mime, audioBitsPerSecond: 64000 });
@@ -93,9 +100,10 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved, onActivity
       const { error } = await client.storage.from(AUDIO_BUCKET).uploadToSignedUrl(ticket.path, ticket.token, blob, { contentType: blob.type });
       // A previous response may be lost: finalization verifies the existing object.
       if (error && !/already exists|duplicate/i.test(error.message)) throw error;
-      await call("finalize", { attemptId: attempt.current });
-      setBlob(null); setMessage("Answer saved privately. Feedback will be available after the analysis pipeline is enabled."); onSaved?.();
-    } catch (e) { setMessage(e instanceof Error ? e.message : "Upload failed. Keep this tab open to retry."); }
+      const settled = await call("finalize", { attemptId: attempt.current });
+      if (typeof settled.usedMs === "number") { setUsed(settled.usedMs); setLeft(remainingMs(settled.usedMs)); }
+      setBlob(null); setMessage("Answer saved privately. Feedback will be available after the analysis pipeline is enabled."); onSaved?.(); return true;
+    } catch (e) { setMessage(e instanceof Error ? e.message : "Upload failed. Keep this tab open to retry."); return false; }
     finally { setBusy(false); }
   }
   return <section className="card" aria-label="Record answer">

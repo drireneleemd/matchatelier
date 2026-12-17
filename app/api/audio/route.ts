@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { audioContext, ownedAttempt } from "@/lib/audio/context";
 import { AUDIO_BUCKET, RECORDING_CONSENT_VERSION, validateMedia, isExpired } from "@/lib/audio/contract";
-import { probeAudio } from "@/lib/audio/probe";
+import { inspectAudio } from "@/lib/audio/probe";
 import { PILOT_RECORDING_READY } from "@/lib/pilot";
 export const runtime = "nodejs";
 function fail() { return NextResponse.json({ error: "Audio operation failed. Retry or contact support; your saved recordings are preserved." }, { status: 400 }); }
@@ -50,10 +50,8 @@ export async function POST(request: Request) {
       const { data: blob, error: downloadError } = await db.storage.from(AUDIO_BUCKET).download(attempt.object_path);
       if (downloadError || !blob) return fail();
       validateMedia(blob.size, attempt.mime);
-      const measuredMs = await probeAudio(blob);
-      // Conservative server ledger: never accept media longer than the capture reservation.
-      if (measuredMs > Number(attempt.duration_ms) + 1000) return fail();
-      const { data, error } = await db.rpc("audio_finalize", { p_owner: userId, p_attempt: attempt.id });
+      const inspection = await inspectAudio(blob);
+      const { data, error } = await db.rpc("audio_finalize", { p_owner: userId, p_attempt: attempt.id, p_measured_ms: inspection.measuredMs, p_digest: inspection.digest });
       return error ? fail() : NextResponse.json(data);
     }
     return fail();
