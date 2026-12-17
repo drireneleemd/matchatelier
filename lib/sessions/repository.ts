@@ -49,13 +49,21 @@ export interface SessionRepository {
   ): Promise<Session>;
   listAnswers(ownerId: string, sessionId: string): Promise<SessionAnswer[]>;
   listQuestionsByIds(ids: string[]): Promise<QuestionVersion[]>;
-  /** Append a revision; returns the answer with its latest body. */
+  /**
+   * Append a revision; returns the answer with its latest body.
+   * When `expectedRevisionCount` is given and the current revision
+   * count differs (another tab saved), throws AnswerConflictError
+   * unless the body already matches the latest revision (idempotent
+   * retry after a lost response). Saving an unchanged body is a
+   * no-op: no duplicate revision row.
+   */
   saveAnswerRevision(input: {
     ownerId: string;
     sessionId: string;
     answerId: string;
     body: string;
     now: Date;
+    expectedRevisionCount?: number;
   }): Promise<SessionAnswer>;
 }
 

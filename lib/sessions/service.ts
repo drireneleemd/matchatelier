@@ -151,6 +151,7 @@ export class SessionService {
     answerId: string,
     body: string,
     now: Date = new Date(),
+    expectedRevisionCount?: number,
   ): Promise<SessionAnswer> {
     const session = await this.requireSession(ownerId, sessionId);
     if (!isActiveSession(session.status)) {
@@ -164,7 +165,7 @@ export class SessionService {
       );
     }
     return this.repo.saveAnswerRevision({
-      ownerId, sessionId, answerId, body, now,
+      ownerId, sessionId, answerId, body, now, expectedRevisionCount,
     });
   }
 

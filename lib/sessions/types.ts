@@ -87,6 +87,25 @@ export class QuestionSeedError extends Error {
   }
 }
 
+/**
+ * A save based on a stale revision (another tab saved first). The
+ * newer server version is carried so the UI can offer a choice
+ * instead of silently clobbering it (B06).
+ */
+export class AnswerConflictError extends Error {
+  readonly code = "answer_conflict";
+  constructor(
+    readonly answerId: string,
+    readonly latestBody: string,
+    readonly revisionCount: number,
+  ) {
+    super(
+      "This answer was updated in another tab. Review the newer version before saving.",
+    );
+    this.name = "AnswerConflictError";
+  }
+}
+
 export class IncompleteSessionError extends Error {
   readonly code = "session_incomplete";
   constructor(answered: number, total: number) {

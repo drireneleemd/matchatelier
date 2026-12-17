@@ -3,11 +3,12 @@ import {
   type SessionRepository,
 } from "./repository";
 import { isActiveSession } from "./state";
-import type {
-  QuestionVersion,
-  Session,
-  SessionAnswer,
-  SessionStatus,
+import {
+  AnswerConflictError,
+  type QuestionVersion,
+  type Session,
+  type SessionAnswer,
+  type SessionStatus,
 } from "./types";
 
 let seq = 0;
@@ -148,6 +149,7 @@ export class InMemorySessionRepository implements SessionRepository {
     answerId: string;
     body: string;
     now: Date;
+    expectedRevisionCount?: number;
   }): Promise<SessionAnswer> {
     const answer = this.answers.find(
       (a) =>
@@ -156,8 +158,17 @@ export class InMemorySessionRepository implements SessionRepository {
         a.sessionId === input.sessionId,
     );
     if (!answer) throw new Error(`Answer ${input.answerId} not found`);
+    if (input.body === answer.body) return { ...answer };
+    if (
+      input.expectedRevisionCount !== undefined &&
+      input.expectedRevisionCount !== answer.revisionCount
+    ) {
+      throw new AnswerConflictError(
+        answer.id, answer.body, answer.revisionCount,
+      );
+    }
     answer.body = input.body;
     answer.revisionCount += 1;
-    return answer;
+    return { ...answer };
   }
 }

@@ -3,11 +3,12 @@ import {
   DuplicateSessionKeyError,
   type SessionRepository,
 } from "./repository";
-import type {
-  QuestionVersion,
-  Session,
-  SessionAnswer,
-  SessionStatus,
+import {
+  AnswerConflictError,
+  type QuestionVersion,
+  type Session,
+  type SessionAnswer,
+  type SessionStatus,
 } from "./types";
 
 /**
@@ -230,13 +231,25 @@ export class SupabaseSessionRepository implements SessionRepository {
     sessionId: string;
     answerId: string;
     body: string;
+    expectedRevisionCount?: number;
   }): Promise<SessionAnswer> {
     // Verify the answer belongs to this session/owner (RLS + filter),
-    // then append the next revision; retry once on a revision race.
+    // then append the next revision. A stale expectedRevisionCount
+    // (another tab saved first) is a conflict, never a clobber; an
+    // unchanged body appends no duplicate revision.
     for (let attempt = 0; attempt < 2; attempt++) {
       const answers = await this.listAnswers(input.ownerId, input.sessionId);
       const answer = answers.find((a) => a.id === input.answerId);
       if (!answer) throw new Error(`Answer ${input.answerId} not found`);
+      if (input.body === answer.body) return answer;
+      if (
+        input.expectedRevisionCount !== undefined &&
+        input.expectedRevisionCount !== answer.revisionCount
+      ) {
+        throw new AnswerConflictError(
+          answer.id, answer.body, answer.revisionCount,
+        );
+      }
       const { error } = await this.supabase.from("answer_revisions").insert({
         owner_id: input.ownerId,
         answer_id: input.answerId,
@@ -250,7 +263,19 @@ export class SupabaseSessionRepository implements SessionRepository {
           revisionCount: answer.revisionCount + 1,
         };
       }
-      if (error.code !== "23505" || attempt === 1) {
+      if (error.code !== "23505") throw new Error(error.message);
+      // Revision race: someone inserted between our read and write.
+      // With an expected revision this is a conflict (next loop
+      // re-reads and throws it); without one, retry once.
+      if (attempt === 1) {
+        const fresh = (await this.listAnswers(input.ownerId, input.sessionId))
+          .find((a) => a.id === input.answerId);
+        if (fresh && fresh.body === input.body) return fresh;
+        if (fresh && input.expectedRevisionCount !== undefined) {
+          throw new AnswerConflictError(
+            fresh.id, fresh.body, fresh.revisionCount,
+          );
+        }
         throw new Error(error.message);
       }
     }
