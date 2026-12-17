@@ -195,3 +195,21 @@ main.container { padding-top: 2.5rem; padding-bottom: 3.5rem; }
   main.container { padding-top: 1.5rem; }
   .sessions-table th:nth-child(4), .sessions-table td:nth-child(4) { display: none; }
 }
+
+/* Mock interview session (B05) */
+.action-row {
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+.question-list {
+  list-style: none; margin: 1.5rem 0; padding: 0;
+  display: grid; gap: 1rem;
+}
+.question-card h2 { font-size: 1.1rem; }
+.answer-form { display: grid; gap: 0.5rem; }
+.answer-form label { font-weight: 600; }
+.answer-form textarea {
+  width: 100%; font: inherit; color: var(--ink);
+  border: 1px solid var(--border); border-radius: 9px;
+  padding: 0.7rem 0.85rem; background: var(--surface); resize: vertical;
+}
