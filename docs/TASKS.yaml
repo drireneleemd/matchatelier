@@ -101,3 +101,5 @@ tasks:
     title: Launch checklist and bounded pilot review
     depends_on: [B23]
     status: todo
+  # UI fix 2026-12-17 (CEO feedback): milestone labels + landing
+  # bilingual claims removed; feedback language in /settings.

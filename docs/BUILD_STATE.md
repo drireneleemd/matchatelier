@@ -26,3 +26,13 @@ Updated: 2026-12-17 (B03 done, local).
   (private, B00–B04 pushed, CI green).
 - Blockers: PM applies migrations/seed + sets Supabase auth URLs
   and Vercel env vars (docs/AUTH.md), then live auth smoke test.
+
+- UI fix 2026-12-17 (CEO feedback): removed all milestone/internal
+  labels from user-facing UI (no M2/M3, "Coming in...", "Locked in
+  MVP"); workspace pages use neutral copy ("Your practice sessions
+  will appear here."); landing/footer/metadata make no bilingual
+  claim (bilingual illustrated later via mockup UI); header has
+  Sign in + Get started, no language selector; feedback language
+  lives in onboarding + new protected /settings account page
+  (display name + feedback language, saved to profiles via RLS).
+  Verified: lint, typecheck, test:unit 47/47, build, checkpoint.

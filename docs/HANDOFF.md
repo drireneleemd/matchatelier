@@ -19,3 +19,13 @@ Updated: 2026-12-17 (B03 done, local).
 - Restart procedure: read AGENTS.md, docs/BUILD_STATE.md,
   docs/TASKS.yaml, this file; run `git status`;
   run `npm ci && npm run verify:checkpoint`.
+
+- UI fix 2026-12-17 (CEO feedback): removed all milestone/internal
+  labels from user-facing UI (no M2/M3, "Coming in...", "Locked in
+  MVP"); workspace pages use neutral copy ("Your practice sessions
+  will appear here."); landing/footer/metadata make no bilingual
+  claim (bilingual illustrated later via mockup UI); header has
+  Sign in + Get started, no language selector; feedback language
+  lives in onboarding + new protected /settings account page
+  (display name + feedback language, saved to profiles via RLS).
+  Verified: lint, typecheck, test:unit 47/47, build, checkpoint.
