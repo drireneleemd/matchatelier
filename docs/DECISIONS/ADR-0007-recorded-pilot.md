@@ -26,3 +26,10 @@ Durable resumable jobs with leases/checkpoints, bounded retry and idempotency. A
 Original transcript and measured duration retained with model/version. Approximate WPM = transcript words * 60 / recorded seconds; aggregate using total words / total seconds, not mean answer rates. Count fillers on original transcript, not edited text; disclose transcription omissions and contextual ambiguity ('like'). Zero detected is not zero spoken. No fabricated acoustic metrics.
 Replace legacy all-answers completion with sixth answer OR duration-cap completion before enabling recording. Settle entitlement on successful report delivery; retain recoverability after failure.
 Release gates: final CI, browser audio/upload/transcription/full feedback smoke, ownership isolation, retention deletion demonstration, concurrent-budget tests and representative measured cost report including retry margin. Flag director if $1 cannot fit. Remove A0 readiness gate only after these pass.
+
+## Approved recording consent (PM relay, 2026-12-17; verbatim)
+I understand this session records my voice. My recordings are stored privately, used to transcribe my answers and generate feedback, and raw audio is deleted after 7 days. I can replay or re-record each answer before submitting.
+
+Checkbox label: "I agree to recording for this session."
+
+This resolves the missing-wording blocker only; A1/A2 release gates are unchanged.

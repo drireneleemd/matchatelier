@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { AUDIO_BUCKET, AUDIO_MIMES, RECORDING_CONSENT_COPY, RECORDING_CONSENT_VERSION, remainingMs } from "@/lib/audio/contract";
+import { AUDIO_BUCKET, AUDIO_MIMES, RECORDING_CONSENT_COPY, RECORDING_CONSENT_LABEL, RECORDING_CONSENT_VERSION, remainingMs } from "@/lib/audio/contract";
 async function call(op: string, args: Record<string, unknown> = {}) {
   const r = await fetch("/api/audio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op, ...args }) });
   const data = await r.json();
@@ -97,7 +97,8 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved }: {
     finally { setBusy(false); }
   }
   return <section className="card" aria-label="Record answer">
-    <label><input type="checkbox" checked={consent} disabled={recording || busy} onChange={e => { setConsent(e.target.checked); if (!e.target.checked) { stream.current?.getTracks().forEach(t => t.stop()); setReady(false); } }} /> {RECORDING_CONSENT_COPY}</label>
+    <p id="recording-consent-detail">{RECORDING_CONSENT_COPY}</p>
+    <label><input aria-describedby="recording-consent-detail" type="checkbox" checked={consent} disabled={recording || busy} onChange={e => { setConsent(e.target.checked); if (!e.target.checked) { stream.current?.getTracks().forEach(t => t.stop()); setReady(false); } }} /> {RECORDING_CONSENT_LABEL}</label>
     <p>Recording time remaining: {Math.ceil(left / 1000)} seconds. No per-answer limit. Retakes count.</p>
     <button type="button" disabled={!RECORDING_CONSENT_COPY || !consent || busy || recording} onClick={checkMic}>Check microphone</button>
     <button type="button" disabled={!consent || !ready || busy || recording || remainingMs(used) === 0} onClick={start}>{blob ? "Re-record answer" : "Record answer"}</button>

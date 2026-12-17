@@ -6,7 +6,7 @@ tasks:
   - id: A1
     title: Required recording, private uploads, consent and retention (ADR-0007)
     depends_on: [B05, B11]
-    status: in_progress  # primitives only; acceptance blockers in HANDOFF
+    status: in_progress  # approved consent restored; remaining acceptance blockers in HANDOFF
   - id: A2
     title: Transcription, metrics, durable jobs and atomic budgets
     depends_on: [A1]

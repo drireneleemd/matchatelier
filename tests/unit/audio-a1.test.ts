@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { remainingMs, validateMedia, isExpired, AUDIO_MAX_BYTES, RECORDING_CONSENT_COPY } from "@/lib/audio/contract";
+import { remainingMs, validateMedia, isExpired, AUDIO_MAX_BYTES, RECORDING_CONSENT_COPY, RECORDING_CONSENT_LABEL } from "@/lib/audio/contract";
 import { deleteExpiredAudio, type RetentionStore } from "@/lib/audio/retention";
 describe("A1 audio boundaries", () => {
   it("has only a cumulative 24 minute limit", () => {
@@ -25,8 +25,9 @@ describe("A1 audio boundaries", () => {
     expect(isExpired("bad")).toBe(true);
     expect(isExpired("2026-12-18T00:00:00Z", Date.parse("2026-12-17T00:00:00Z"))).toBe(false);
   });
-  it("does not present invented copy as director approved", () => {
-    expect(RECORDING_CONSENT_COPY).toBe("");
+  it("preserves director-approved consent and label verbatim", () => {
+    expect(RECORDING_CONSENT_COPY).toBe("I understand this session records my voice. My recordings are stored privately, used to transcribe my answers and generate feedback, and raw audio is deleted after 7 days. I can replay or re-record each answer before submitting.");
+    expect(RECORDING_CONSENT_LABEL).toBe("I agree to recording for this session.");
   });
 });
 describe("retention worker", () => {

@@ -1,3 +1,6 @@
+## A1 consent continuation checkpoint
+PM supplied approved copy and checkbox label verbatim; stored in ADR-0007 and UI constants with exact-match regression assertions. Missing-consent-copy blocker resolved. Remaining A1 acceptance work is NOT complete; recorder/navigation, pre-reservation preflight, media-time accounting/recovery/cap, upload-anchored retention/orphans and live verification remain outstanding. PR #3 stays draft/unmerged, A0 gate stays closed, A2 untouched. No production migration/deploy/provider call. Final-head CI pending.
+
 ## A1 CI correction
 Run 50186357794: lint/typecheck passed; 145/146 unit tests passed; schema inventory omitted two newly approved A1 tables. Extend inventory/owner/RLS assertions to recording_sessions and audio_attempts (do not remove checks). Final-head CI pending. A1 remains incomplete; all blockers below still apply.
 
@@ -7,7 +10,7 @@ Added private interview-audio schema draft (migration 000008; PM must confirm nu
 A0 start/complete gate remains false; direct audio begin also gated. No feature enabled on live site. Vercel deployment remains PM-owned.
 
 ### Outstanding A1 acceptance blockers (not deferred to A2)
-- Recover EXACT approved consent wording; repository ADR records approval, not verbatim copy. Empty constant intentionally disables mic check; no paraphrase published as approved.
+- RESOLVED: exact approved recording consent and label supplied by PM; recorded verbatim in ADR-0007 and UI.
 - Mount recorder in question navigation and implement pre-session mic recording/replay preflight BEFORE allowance reservation. Current component is not mounted.
 - Persist/recover local capture chunks across reload/interruption and provide explicit stale-attempt recovery UX without stopping another active tab.
 - Replace conservative server wall-time accounting with verified cumulative recorded-media accounting and persist measured durations; current ledger includes begin/stop network delay and cannot claim exact recorded time.
