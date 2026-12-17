@@ -88,7 +88,7 @@ export default async function Page({
         <div className="card">
           <h2>Session in progress</h2>
           <p>
-            {state.answeredCount} of {PILOT_FULL_SESSION_QUESTION_COUNT}{" "}
+            {state.answeredCount} of {state.session.questionCount ?? PILOT_FULL_SESSION_QUESTION_COUNT}{" "}
             questions answered.
           </p>
           <div
@@ -96,12 +96,12 @@ export default async function Page({
             role="progressbar"
             aria-label="Questions answered"
             aria-valuemin={0}
-            aria-valuemax={PILOT_FULL_SESSION_QUESTION_COUNT}
+            aria-valuemax={state.session.questionCount ?? PILOT_FULL_SESSION_QUESTION_COUNT}
             aria-valuenow={state.answeredCount}
           >
             <span
               style={{
-                width: `${(state.answeredCount / PILOT_FULL_SESSION_QUESTION_COUNT) * 100}%`,
+                width: `${(state.answeredCount / (state.session.questionCount || PILOT_FULL_SESSION_QUESTION_COUNT)) * 100}%`,
               }}
             />
           </div>

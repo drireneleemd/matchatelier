@@ -23,7 +23,7 @@ tasks:
     depends_on: [B02]
     status: done
   - id: B05
-    title: Question seed/version contract and session CRUD (one full pilot session, 8 questions)
+    title: Question seed/version contract and session CRUD (one full pilot session, 6 questions)
     depends_on: [B03, B04]
     status: done
   - id: B06
