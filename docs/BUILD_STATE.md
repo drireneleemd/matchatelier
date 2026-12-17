@@ -1,3 +1,10 @@
+# Current engineering checkpoint — 2026-12-17
+
+Roles: Irene directs/CEO; Sunny manages/PM, integrates and deploys; ChatGPT engineers and writes code.
+Authorization patch: issuePilotGrant accepts no identity arguments; authenticated verified identity is read with getUser before any service-role work. Nine action-boundary regression tests added. Tests NOT executed in this environment at this checkpoint; PM/CI verification required. No production migration/deployment performed. Story pilot task follows on this branch.
+
+## Prior build history (historical verification, not this patch)
+
 # Build state
 
 Updated: 2026-12-17 (B07+B08 done, local).

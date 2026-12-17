@@ -1,3 +1,11 @@
+# Current handoff — authorization patch
+
+Branch: engineering/pilot-auth-story-20261217. Base: d02890355d40afa6a0af1e3dc84f7d673f795ddf.
+Connector branch creation succeeded; engineering uses a separate branch, never main.
+Patch removes client-controlled owner/email from pilot grant action; verifies getUser and email confirmation before privileged writes. Added tests/unit/pilot-grant-action.test.ts (9 cases). Tests not yet run here. PM: npm ci; lint; typecheck; test:unit; build; verify:checkpoint. No migration for auth patch. Next: one-story pilot implementation + decision/docs reconciliation.
+
+## Historical handoff (superseded where conflicting)
+
 # Handoff
 
 Updated: 2026-12-17 (B06 done, local).
