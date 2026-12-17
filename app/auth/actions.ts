@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { consentRecords, validateOnboarding } from "@/lib/auth/validation";
+import { consentRecords, validateOnboarding, validateProfileSettings } from "@/lib/auth/validation";
 import {
   ensurePilotGrant, type PilotGrantRepository, type PilotGrantRow,
 } from "@/lib/auth/pilot-grant";
@@ -84,4 +84,32 @@ export async function completeOnboarding(
   if (!grant.ok)
     return { grantWarning: `Profile saved, but your free pilot session could not be issued yet: ${grant.error}` };
   redirect("/practice");
+}
+
+export interface SettingsState { error?: string; saved?: boolean }
+
+/** Update personal account settings (display name + feedback language).
+ * Own profile row only, enforced by RLS. */
+export async function updateSettings(
+  _prev: SettingsState, formData: FormData,
+): Promise<SettingsState> {
+  const input = {
+    displayName: String(formData.get("displayName") ?? ""),
+    feedbackLanguage: String(formData.get("feedbackLanguage") ?? ""),
+  };
+  const errors = validateProfileSettings(input);
+  if (errors.length) return { error: errors.join(" ") };
+
+  const supabase = await createClient();
+  if (!supabase) return { error: "Accounts are not configured yet on this deployment." };
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login?next=/settings");
+
+  const { error } = await supabase.from("profiles").upsert({
+    id: user.id,
+    display_name: input.displayName.trim(),
+    feedback_language: input.feedbackLanguage,
+  });
+  if (error) return { error: `Could not save settings: ${error.message}` };
+  return { saved: true };
 }
