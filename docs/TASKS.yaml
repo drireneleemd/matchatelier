@@ -1,0 +1,103 @@
+# Implementation backlog B00-B24 (PRD section 19, amended 2026-12-17).
+# status: todo | in_progress | done | blocked | deferred
+tasks:
+  - id: B00
+    title: Repository, package scripts, CI, documentation skeleton
+    depends_on: []
+    status: done
+  - id: B01
+    title: App shell, routes, accessible shared components
+    depends_on: [B00]
+    status: done
+  - id: B02
+    title: Schema/migrations, fixtures, owner-policy tests
+    depends_on: [B00]
+    status: done
+  - id: B03
+    title: Auth verification/recovery and onboarding
+    depends_on: [B01, B02]
+    status: todo
+  - id: B04
+    title: Server entitlement resolver and atomic usage ledger
+    depends_on: [B02]
+    status: done
+  - id: B05
+    title: Question seed/version contract and session CRUD (one full pilot session, 8 questions)
+    depends_on: [B03, B04]
+    status: todo
+  - id: B06
+    title: Answer autosave, revisioning, refresh recovery
+    depends_on: [B05]
+    status: todo
+  - id: B07
+    title: Job state machine and provider adapter contract
+    depends_on: [B04, B06]
+    status: todo
+  - id: B08
+    title: Real text analysis, validation, provenance checks (per-answer + summary feedback)
+    depends_on: [B07]
+    status: todo
+  - id: B09
+    title: Per-answer and summary reports, upgrade block after one free full session, retry comparison
+    depends_on: [B08]
+    status: todo
+  - id: B10
+    title: AI evaluation fixtures and reviewer workflow
+    depends_on: [B08, B09]
+    status: todo
+  - id: B11
+    title: Story CRUD, revisions, confirmed evidence links
+    depends_on: [B03]
+    status: todo
+  - id: B12
+    title: Advanced Story coaching and contextual chat
+    depends_on: [B10, B11]
+    status: todo
+  - id: B13
+    title: Campaign grants, invitation redemption, time zones (event access)
+    depends_on: [B04]
+    status: deferred  # future marketing, not MVP (ADR-0002)
+  - id: B14
+    title: Admin content/configuration and audit trail
+    depends_on: [B05]
+    status: todo
+  - id: B15
+    title: Audio/browser spike and worker-runner decision
+    depends_on: [B07]
+    status: todo
+  - id: B16
+    title: Private upload, recording, playback, deletion
+    depends_on: [B15]
+    status: todo
+  - id: B17
+    title: Transcription confirmation and audio analysis jobs
+    depends_on: [B08, B16]
+    status: todo
+  - id: B18
+    title: Local preflight and delivery observations
+    depends_on: [B16, B17]
+    status: todo
+  - id: B19
+    title: Hosted checkout and webhook inbox/reconciliation
+    depends_on: [B04]
+    status: todo
+  - id: B20
+    title: Billing lifecycle, portal, allowance integration
+    depends_on: [B19]
+    status: todo
+  - id: B21
+    title: Export, deletion, retention jobs, consent enforcement
+    depends_on: [B09, B11, B16]
+    status: todo
+  - id: B22
+    title: Notifications and privacy-safe analytics
+    depends_on: [B09]
+    status: todo
+  - id: B23
+    title: Restore, load, cost, accessibility, rollback drills
+    depends_on: [B21, B22]
+    status: todo
+  - id: B24
+    title: Launch checklist and bounded pilot review
+    depends_on: [B23]
+    status: todo
