@@ -12,6 +12,7 @@ const requiredFiles = [
   "supabase/migrations/20261217000002_rls_policies.sql", "supabase/seed.sql",
   "supabase/migrations/20261217000003_entitlement_functions.sql",
   "docs/ENTITLEMENTS.md", "docs/DECISIONS/ADR-0004-entitlement-ledger.md",
+  "docs/AUTH.md", "supabase/migrations/20261217000004_pilot_grant_unique.sql",
 ];
 const requiredScripts = [
   "lint", "typecheck", "test:unit", "test:integration",
