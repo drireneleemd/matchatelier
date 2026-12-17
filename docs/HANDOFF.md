@@ -1,3 +1,6 @@
+## A1 local mic preflight checkpoint
+Added RecordingPreflight to /practice: approved consent before getUserMedia, local test record/replay, explicit heard-voice confirmation and Start disabled until successful test. Test audio is not uploaded; no session/reservation action runs on mic denial. Start action requires consent version and preflight acknowledgement before createPilotSession (client acknowledgement is not cryptographic hardware proof). Public A0 gate remains false. Added STATIC regression tests; real-browser verification and remaining A1 recorder/navigation/media ledger/recovery/retention work are still outstanding. PR #3 draft/unmerged; no live DB/deploy; A2 untouched. Final-head CI pending.
+
 ## A1 consent continuation checkpoint
 PM supplied approved copy and checkbox label verbatim; stored in ADR-0007 and UI constants with exact-match regression assertions. Missing-consent-copy blocker resolved. Remaining A1 acceptance work is NOT complete; recorder/navigation, pre-reservation preflight, media-time accounting/recovery/cap, upload-anchored retention/orphans and live verification remain outstanding. PR #3 stays draft/unmerged, A0 gate stays closed, A2 untouched. No production migration/deploy/provider call. Final-head CI pending.
 

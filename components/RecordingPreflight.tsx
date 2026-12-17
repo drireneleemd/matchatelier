@@ -1,0 +1,83 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { AUDIO_MIMES, RECORDING_CONSENT_COPY, RECORDING_CONSENT_LABEL, RECORDING_CONSENT_VERSION } from "@/lib/audio/contract";
+
+/** Local-only mic test: no upload or allowance reservation until explicit Start. */
+export function RecordingPreflight({ idempotencyKey, enabled, startSession }: {
+  idempotencyKey: string; enabled: boolean; startSession: (data: FormData) => Promise<void>;
+}) {
+  const [consent, setConsent] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [url, setUrl] = useState("");
+  const [heard, setHeard] = useState(false);
+  const [message, setMessage] = useState("");
+  const rec = useRef<MediaRecorder | null>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const preview = useRef("");
+  const cancelled = useRef(false);
+  const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function cleanup() {
+    if (timeout.current) clearTimeout(timeout.current);
+    stream.current?.getTracks().forEach(track => track.stop());
+  }
+  function reset() {
+    cancelled.current = true;
+    if (rec.current?.state === "recording") rec.current.stop();
+    cleanup();
+    if (preview.current) URL.revokeObjectURL(preview.current);
+    preview.current = "";
+    setUrl(""); setHeard(false); setRecording(false);
+  }
+  useEffect(() => () => {
+    cancelled.current = true;
+    if (rec.current?.state === "recording") rec.current.stop();
+    cleanup();
+    if (preview.current) URL.revokeObjectURL(preview.current);
+  }, []);
+  async function testMic() {
+    if (!consent || busy) return;
+    reset(); cancelled.current = false; setBusy(true);
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined")
+        throw new Error("Unsupported recording browser.");
+      const mime = AUDIO_MIMES.find(value => MediaRecorder.isTypeSupported(value));
+      if (!mime) throw new Error("Unsupported audio format.");
+      stream.current = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      if (cancelled.current) { cleanup(); return; }
+      const recorder = new MediaRecorder(stream.current, { mimeType: mime });
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+      recorder.onstop = () => {
+        cleanup(); setRecording(false);
+        if (cancelled.current) return;
+        const blob = new Blob(chunks, { type: mime });
+        if (!blob.size) { setMessage("No audio captured. Retry the microphone test."); return; }
+        preview.current = URL.createObjectURL(blob); setUrl(preview.current);
+        setMessage("Play the test, then confirm you can hear your voice. Test audio stays in this tab and is not uploaded.");
+      };
+      recorder.onerror = () => { reset(); setMessage("Microphone test failed. Retry; your allowance is unchanged."); };
+      rec.current = recorder; recorder.start(); setRecording(true);
+      setMessage("Say a few words, then stop the microphone test.");
+      timeout.current = setTimeout(() => { if (recorder.state === "recording") recorder.stop(); }, 10000);
+    } catch {
+      cleanup(); setMessage("Microphone unavailable. Enable microphone access or use a supported browser and retry. Your allowance is unchanged. Story Bank remains available; there is no text-only interview fallback.");
+    } finally { setBusy(false); }
+  }
+  return <form action={startSession}>
+    <p id="preflight-consent">{RECORDING_CONSENT_COPY}</p>
+    <label><input type="checkbox" name="recordingConsent" value="yes" checked={consent}
+      disabled={busy} aria-describedby="preflight-consent"
+      onChange={event => { reset(); setConsent(event.target.checked); }} /> {RECORDING_CONSENT_LABEL}</label>
+    <input type="hidden" name="consentVersion" value={RECORDING_CONSENT_VERSION} />
+    <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
+    <button type="button" disabled={!enabled || !consent || busy || recording} onClick={testMic}>Test microphone</button>
+    <button type="button" disabled={!recording} onClick={() => rec.current?.stop()}>Stop microphone test</button>
+    {url ? <audio controls src={url} aria-label="Replay microphone test" /> : null}
+    <label><input type="checkbox" name="micPreflight" value="passed" checked={heard}
+      disabled={!url || recording || !consent}
+      onChange={event => setHeard(event.target.checked)} /> I played the test and can hear my voice.</label>
+    <button type="submit" className="button-cta" disabled={!enabled || !consent || !heard || busy || recording}>Start Mock Interview →</button>
+    <p role="status">{message}</p>
+  </form>;
+}

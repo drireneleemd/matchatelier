@@ -1,5 +1,6 @@
 "use server";
 
+import { RECORDING_CONSENT_VERSION } from "@/lib/audio/contract";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { InsufficientAllowanceError } from "@/lib/entitlements/errors";
@@ -27,6 +28,9 @@ function friendlyError(err: unknown): string {
 /** Start (or resume) the pilot session. Idempotent per form key. */
 export async function startSession(formData: FormData) {
   if (!PILOT_RECORDING_READY) practiceError(PILOT_RECORDING_UNAVAILABLE_TEXT);
+  if (formData.get("recordingConsent") !== "yes" || formData.get("consentVersion") !== RECORDING_CONSENT_VERSION || formData.get("micPreflight") !== "passed") {
+    practiceError("Agree to recording and complete the microphone recording/replay test before starting. Your allowance is unchanged.");
+  }
   const ctx = await createSessionServiceForUser();
   if (!ctx) practiceError("Sessions are not configured yet on this deployment.");
   const key = String(formData.get("idempotencyKey") ?? "");
