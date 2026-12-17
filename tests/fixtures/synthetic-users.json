@@ -1,0 +1,11 @@
+{
+  "note": "Synthetic fixtures only. UUIDs are fake; create matching auth users only in local/preview Supabase, never production.",
+  "users": [
+    { "id": "00000000-0000-4000-8000-000000000001", "display_name": "Synthetic Applicant A", "feedback_language": "zh-Hant" },
+    { "id": "00000000-0000-4000-8000-000000000002", "display_name": "Synthetic Applicant B", "feedback_language": "en" }
+  ],
+  "pilot_grant": {
+    "plan_id": "pilot_free", "source": "pilot", "session_allowance": 1,
+    "features": { "entire_features": true, "summary_feedback": true, "human_feedback": false }
+  }
+}
