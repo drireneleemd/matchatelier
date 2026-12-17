@@ -19,11 +19,8 @@ export const APP_NAV_ITEMS: NavItem[] = [
   { href: "/settings", label: "Settings", icon: "⚙" },
 ];
 
-/** Public header/footer navigation. */
-export const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Home", icon: "⌂" },
-  ...APP_NAV_ITEMS,
-];
+/** Public header/footer carry no app tabs (CEO 2026-12-17): brand +
+ * Sign in + Get started only; app nav exists only after login. */
 
 export const WORKSPACES: Workspace[] = [
   {
