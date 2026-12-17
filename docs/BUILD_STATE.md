@@ -118,3 +118,18 @@ Updated: 2026-12-17 (B07+B08 done, local).
   no-env build (16 routes), verify:checkpoint, runtime landing
   200 + /feedback,/feedback/[id] 307 to login unconfigured.
   NOT yet verified against live Supabase or real OpenAI (no key).
+
+- Pilot gating + public nav fix 2026-12-17 (CEO feedback): public
+  header/footer have NO app tabs (brand + Sign in + Get started
+  only; Dashboard/Mock Interview/Feedback History/Settings exist
+  only after login in the sidebar). Invite-only pilot: survey in
+  CEO's FB group caps at 10 responses, selected emails added to
+  new pilot_invites table (migration 20261217000006, RLS on, no
+  client policies, service-role only); onboarding + Mock Interview
+  page issue the pilot grant only to invited/claimed emails
+  (claim idempotent) unless PILOT_OPEN=true (default false).
+  Non-invited users keep their account and see honest invite-only
+  state (no fake waitlist link). Admin SQL in docs/PILOT.md.
+  PM: apply migration 000006 with 000001–000005 + seed.
+  Verified: lint, typecheck, test:unit 109/109 (8 new gating +
+  header/footer tests), build, verify:checkpoint.

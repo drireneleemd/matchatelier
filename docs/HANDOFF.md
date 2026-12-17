@@ -78,3 +78,9 @@ Updated: 2026-12-17 (B06 done, local).
   incl. OPENAI_API_KEY (secure entry) + optional AI_* vars, then
   live smoke: signup→onboarding→session→finish→feedback ready
   (en + zh-Hant), retry path, cap message. Then B09.
+
+- Pilot gating 2026-12-17: public header/footer stripped of app
+  tabs; pilot grant invite-only via pilot_invites (migration
+  000006 — PM apply with the rest) + PILOT_OPEN env (default
+  false). CEO adds selected survey emails per docs/PILOT.md
+  (survey caps at 10). Non-invited = account + invite-only state.
