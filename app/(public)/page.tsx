@@ -1,10 +1,6 @@
 import Link from "next/link";
 import LockedFeatureCard from "@/components/LockedFeatureCard";
 import { WORKSPACES } from "@/lib/site";
-import {
-  PILOT_FULL_SESSION_QUESTION_COUNT,
-  UPGRADE_BLOCK_TEXT,
-} from "@/lib/pilot";
 
 export default function HomePage() {
   return (
@@ -16,24 +12,6 @@ export default function HomePage() {
           MatchAtelier helps residency applicants practice interview
           questions and get specific, evidence-linked feedback on every
           answer.
-        </p>
-      </section>
-
-      <section className="pilot-banner" aria-labelledby="pilot-heading">
-        <h2 id="pilot-heading">Pilot: one full session, entire features</h2>
-        <p>
-          Test users get{" "}
-          <strong>
-            one full interview session ({PILOT_FULL_SESSION_QUESTION_COUNT}{" "}
-            questions)
-          </strong>{" "}
-          with the
-          entire feature set visible, including per-answer feedback and a
-          comprehensive summary — so you can judge the whole product, not a
-          teaser. {UPGRADE_BLOCK_TEXT}
-        </p>
-        <p>
-          <Link href="/signup" className="button-link">Create free account</Link>
         </p>
       </section>
 
