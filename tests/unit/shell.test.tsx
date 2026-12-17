@@ -8,14 +8,17 @@ import { FEEDBACK_LANGUAGES, NAV_ITEMS, WORKSPACES } from "@/lib/site";
 
 describe("site shell config (B01)", () => {
   it("nav covers home and the three workspaces", () => {
-    expect(NAV_ITEMS.map((i) => i.href)).toEqual(["/", "/practice", "/feedback", "/story"]);
+    expect(NAV_ITEMS.map((i) => i.href)).toEqual(["/", "/practice", "/feedback", "/story", "/settings"]);
     expect(WORKSPACES.map((w) => w.label)).toEqual(["Practice", "Feedback", "Story"]);
   });
-  it("workspaces carry honest milestone status, no fake availability", () => {
-    for (const w of WORKSPACES) expect(w.status).toMatch(/Coming in M[23]/);
+  it("workspace copy has no internal milestone/roadmap labels", () => {
+    for (const w of WORKSPACES) {
+      expect(`${w.tagline} ${w.emptyState}`).not.toMatch(/\bM[0-9]+\b|Coming in|milestone/i);
+      expect(w.emptyState).toMatch(/will appear here/);
+    }
   });
   it("feedback languages are English and Traditional Chinese", () => {
-    expect(FEEDBACK_LANGUAGES.map((l) => l.code)).toEqual(["en", "zh-TW"]);
+    expect(FEEDBACK_LANGUAGES.map((l) => l.code)).toEqual(["en", "zh-Hant"]);
   });
   it("isCurrent marks only the active route", () => {
     expect(isCurrent("/", "/")).toBe(true);
@@ -33,16 +36,20 @@ describe("shell components render accessibly", () => {
   });
   it("human feedback card is locked and disabled", () => {
     const html = renderToString(<LockedFeatureCard />);
-    expect(html).toMatch(/Locked in MVP/);
+    expect(html).toMatch(/Paid feature/);
+    expect(html).not.toMatch(/MVP/);
     expect(html).toContain("disabled");
   });
-  it("workspace placeholder is honest about coming later", () => {
+  it("workspace placeholder uses neutral product copy, no milestones", () => {
     const html = renderToString(<WorkspacePlaceholder workspace={WORKSPACES[0]} />);
-    expect(html).toMatch(/Coming in M2/);
+    expect(html).not.toMatch(/\bM[0-9]+\b|Coming in/);
+    expect(html).toMatch(/Your practice sessions will appear here/);
     expect(html).toMatch(/one full interview session/);
     expect(html).toMatch(/comprehensive summary feedback/);
   });
-  it("footer states no Match guarantee", () => {
-    expect(renderToString(<SiteFooter />)).toMatch(/No Match guarantee/);
+  it("footer states no Match guarantee and makes no bilingual claim", () => {
+    const html = renderToString(<SiteFooter />);
+    expect(html).toMatch(/No Match guarantee/);
+    expect(html).not.toMatch(/繁體中文/);
   });
 });

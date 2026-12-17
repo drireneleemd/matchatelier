@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getPublicSupabaseConfig, isAuthConfigured } from "@/lib/auth/config";
 import {
-  consentRecords, validateCredentials, validateOnboarding,
+  consentRecords, validateCredentials, validateOnboarding, validateProfileSettings,
   type OnboardingInput,
 } from "@/lib/auth/validation";
 import { decideRouteAccess, isProtectedPath, safeNextPath } from "@/lib/auth/routes";
@@ -100,5 +100,17 @@ describe("pilot grant issuance (B03)", () => {
     const other = await ensurePilotGrant(repo, "user-2");
     expect(other.created).toBe(true);
     expect(repo.rows).toHaveLength(2);
+  });
+});
+
+describe("account settings (CEO UI fix 2026-12-17)", () => {
+  it("validates display name + feedback language for /settings", () => {
+    expect(validateProfileSettings({ displayName: "Irene", feedbackLanguage: "zh-Hant" })).toEqual([]);
+    expect(validateProfileSettings({ displayName: " ", feedbackLanguage: "fr" })).toHaveLength(2);
+  });
+  it("/settings is a protected path", () => {
+    expect(isProtectedPath("/settings")).toBe(true);
+    expect(decideRouteAccess("/settings", { configured: true, authenticated: false }))
+      .toEqual({ action: "redirect", to: "/login?next=%2Fsettings" });
   });
 });
