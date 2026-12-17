@@ -9,6 +9,7 @@ import {
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
 import type { PilotState } from "@/lib/sessions/types";
 import { abandonSession, startSession } from "./actions";
+import { issuePilotGrant } from "@/app/auth/actions";
 
 export const metadata: Metadata = { title: "Mock Interview — MatchAtelier" };
 
@@ -17,7 +18,7 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireUser("/practice");
+  const { user } = await requireUser("/practice");
   const params = await searchParams;
   const error = typeof params.error === "string" ? params.error : null;
   const finished = params.finished === "1";
@@ -32,6 +33,11 @@ export default async function Page({
   } else {
     try {
       state = await ctx.service.getPilotState(ctx.userId);
+      if (state.kind === "no_grant") {
+        // Invited after signup? Claim + issue now, then re-read.
+        const grant = await issuePilotGrant(ctx.userId, user.email);
+        if (grant.ok) state = await ctx.service.getPilotState(ctx.userId);
+      }
     } catch (err) {
       loadError =
         err instanceof Error ? err.message : "Could not load your sessions.";
@@ -128,10 +134,13 @@ export default async function Page({
 
       {state?.kind === "no_grant" ? (
         <div className="card">
-          <h2>Your pilot session is not ready yet</h2>
+          <h2>The pilot is invite-only right now</h2>
           <p role="status">
-            We could not find a pilot session on your account. Finish
-            onboarding, or check back shortly if you just signed up.
+            Your account is ready, but pilot sessions are currently
+            offered to a small group of invited testers. If you were
+            selected, make sure you signed up with the email you were
+            invited with, then finish onboarding. Pilot spots are
+            offered through our survey — watch for the next round.
           </p>
           <p>
             <Link href="/onboarding">Go to onboarding →</Link>
