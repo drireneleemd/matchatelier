@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
-import NavLinks, { isCurrent } from "@/components/NavLinks";
+import { isCurrent } from "@/components/NavLinks";
+import SiteHeader from "@/components/SiteHeader";
 import LockedFeatureCard from "@/components/LockedFeatureCard";
 import WorkspacePlaceholder from "@/components/WorkspacePlaceholder";
 import SiteFooter from "@/components/SiteFooter";
 import Dashboard from "@/components/Dashboard";
 import FeedbackPreview from "@/components/FeedbackPreview";
 import {
-  APP_NAV_ITEMS, FEEDBACK_LANGUAGES, NAV_ITEMS, WORKSPACES,
+  APP_NAV_ITEMS, FEEDBACK_LANGUAGES, WORKSPACES,
 } from "@/lib/site";
 
 describe("site shell config (mockup-aligned)", () => {
@@ -18,7 +19,6 @@ describe("site shell config (mockup-aligned)", () => {
     expect(APP_NAV_ITEMS.map((i) => i.href)).toEqual([
       "/dashboard", "/practice", "/feedback", "/settings",
     ]);
-    expect(NAV_ITEMS[0].href).toBe("/");
     expect(WORKSPACES.map((w) => w.label)).toEqual([
       "Mock Interview", "Feedback History", "Story Bank",
     ]);
@@ -41,10 +41,20 @@ describe("site shell config (mockup-aligned)", () => {
 });
 
 describe("shell components render accessibly", () => {
-  it("nav sets aria-current on the active page only", () => {
-    const html = renderToString(<NavLinks pathname="/feedback" />);
-    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(html).toContain('href="/feedback"');
+  it("public header has brand + Sign in + Get started, no app tabs", () => {
+    const html = renderToString(<SiteHeader />);
+    expect(html).toContain("MatchAtelier");
+    expect(html).toContain('href="/login"');
+    expect(html).toContain('href="/signup"');
+    for (const tab of ["Dashboard", "Mock Interview", "Feedback History", "Story", "Settings", "Home"])
+      expect(html).not.toContain(`>${tab}<`);
+    for (const href of ["/dashboard", "/practice", "/feedback", "/story", "/settings"])
+      expect(html).not.toContain(`href="${href}"`);
+  });
+  it("public footer has no app tabs", () => {
+    const html = renderToString(<SiteFooter />);
+    for (const href of ["/dashboard", "/practice", "/feedback", "/story", "/settings"])
+      expect(html).not.toContain(`href="${href}"`);
   });
   it("human feedback card is locked and disabled", () => {
     const html = renderToString(<LockedFeatureCard />);
