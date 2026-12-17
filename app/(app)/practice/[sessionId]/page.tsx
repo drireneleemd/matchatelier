@@ -18,6 +18,9 @@ import {
 
 export const metadata: Metadata = { title: "Mock Interview — MatchAtelier" };
 
+// Finishing generates feedback inline in the request (MVP).
+export const maxDuration = 300;
+
 const STATUS_TEXT: Record<string, string> = {
   draft: "Not started",
   in_progress: "In progress",
