@@ -1,3 +1,5 @@
+> Current authority: ADR-0007-recorded-pilot.md. Recording REQUIRED; up to 6 questions OR 24 recorded minutes, whichever comes first; no per-answer deadline. Raw audio 7 days; keep accounts; $1/session AI ceiling and $50/month app AI ceiling. A0 blocks interview start/completion until A1/A2. Sunny owns PR #1 and migration 000007.
+
 # Build state — engineering checkpoint 2026-12-17
 Branch: engineering/pilot-auth-story-20261217. Base: d02890355d40afa6a0af1e3dc84f7d673f795ddf.
 Roles: Irene director/CEO; Sunny PM; ChatGPT engineer.
