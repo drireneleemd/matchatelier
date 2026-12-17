@@ -1,16 +1,143 @@
 import type { Metadata } from "next";
-import WorkspacePlaceholder from "@/components/WorkspacePlaceholder";
-import { WORKSPACES } from "@/lib/site";
+import Link from "next/link";
+import { randomUUID } from "crypto";
 import { requireUser } from "@/lib/auth/require-user";
+import {
+  PILOT_FULL_SESSION_QUESTION_COUNT,
+  UPGRADE_BLOCK_TEXT,
+} from "@/lib/pilot";
+import { createSessionServiceForUser } from "@/lib/sessions/factory";
+import type { PilotState } from "@/lib/sessions/types";
+import { abandonSession, startSession } from "./actions";
 
-const workspace = WORKSPACES.find((w) => w.href === "/practice")!;
+export const metadata: Metadata = { title: "Mock Interview — MatchAtelier" };
 
-export const metadata: Metadata = {
-  title: `${workspace.label} — MatchAtelier`,
-  description: workspace.tagline,
-};
-
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireUser("/practice");
-  return <WorkspacePlaceholder workspace={workspace} />;
+  const params = await searchParams;
+  const error = typeof params.error === "string" ? params.error : null;
+  const finished = params.finished === "1";
+  const abandoned = params.abandoned === "1";
+
+  let state: PilotState | null = null;
+  let loadError: string | null = null;
+  const ctx = await createSessionServiceForUser();
+  if (!ctx) {
+    loadError =
+      "Sessions are not configured yet on this deployment. Please check back soon.";
+  } else {
+    try {
+      state = await ctx.service.getPilotState(ctx.userId);
+    } catch (err) {
+      loadError =
+        err instanceof Error ? err.message : "Could not load your sessions.";
+    }
+  }
+
+  return (
+    <section aria-labelledby="practice-heading">
+      <h1 id="practice-heading">Mock Interview</h1>
+      <p className="lede">
+        One full interview session of {PILOT_FULL_SESSION_QUESTION_COUNT}{" "}
+        questions, with per-answer feedback and a comprehensive summary.
+      </p>
+
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      {finished ? (
+        <p className="form-notice" role="status">
+          Session finished. Your feedback will appear under Feedback History.
+        </p>
+      ) : null}
+      {abandoned ? (
+        <p className="form-notice" role="status">
+          Session abandoned. Your free pilot session is available again.
+        </p>
+      ) : null}
+      {loadError ? (
+        <div className="card"><p role="status">{loadError}</p></div>
+      ) : null}
+
+      {state?.kind === "available" ? (
+        <div className="card">
+          <h2>Your free pilot session is ready</h2>
+          <p>
+            Answer {PILOT_FULL_SESSION_QUESTION_COUNT} questions at your own
+            pace. You can leave and resume before finishing.
+          </p>
+          <form action={startSession}>
+            <input type="hidden" name="idempotencyKey" value={randomUUID()} />
+            <button type="submit" className="button-cta">
+              🎙 Start Mock Interview →
+            </button>
+          </form>
+        </div>
+      ) : null}
+
+      {state?.kind === "in_progress" ? (
+        <div className="card">
+          <h2>Session in progress</h2>
+          <p>
+            {state.answeredCount} of {PILOT_FULL_SESSION_QUESTION_COUNT}{" "}
+            questions answered.
+          </p>
+          <div
+            className="progress"
+            role="progressbar"
+            aria-label="Questions answered"
+            aria-valuemin={0}
+            aria-valuemax={PILOT_FULL_SESSION_QUESTION_COUNT}
+            aria-valuenow={state.answeredCount}
+          >
+            <span
+              style={{
+                width: `${(state.answeredCount / PILOT_FULL_SESSION_QUESTION_COUNT) * 100}%`,
+              }}
+            />
+          </div>
+          <p className="action-row">
+            <Link
+              href={`/practice/${state.session.id}`}
+              className="button-link button-cta"
+            >
+              Resume session →
+            </Link>
+          </p>
+          <form action={abandonSession}>
+            <input type="hidden" name="sessionId" value={state.session.id} />
+            <button type="submit" className="button-secondary">
+              Abandon session
+            </button>
+          </form>
+          <p>Abandoning restores your free pilot session.</p>
+        </div>
+      ) : null}
+
+      {state?.kind === "used" ? (
+        <div className="card">
+          <h2>Pilot session complete</h2>
+          <p role="status">{UPGRADE_BLOCK_TEXT}</p>
+          <p>
+            <Link href="/feedback">View your feedback →</Link>
+          </p>
+        </div>
+      ) : null}
+
+      {state?.kind === "no_grant" ? (
+        <div className="card">
+          <h2>Your pilot session is not ready yet</h2>
+          <p role="status">
+            We could not find a pilot session on your account. Finish
+            onboarding, or check back shortly if you just signed up.
+          </p>
+          <p>
+            <Link href="/onboarding">Go to onboarding →</Link>
+          </p>
+        </div>
+      ) : null}
+    </section>
+  );
 }
