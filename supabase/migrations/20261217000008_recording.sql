@@ -32,8 +32,8 @@ alter table public.recording_sessions enable row level security;
 alter table public.audio_attempts enable row level security;
 revoke all on public.recording_sessions, public.audio_attempts from anon, authenticated;
 grant select on public.recording_sessions, public.audio_attempts to authenticated;
-create policy recording_read on public.recording_sessions for select to authenticated using(owner_id=auth.uid());
-create policy audio_metadata_read on public.audio_attempts for select to authenticated using(owner_id=auth.uid());
+create policy recording_read on public.recording_sessions for select to authenticated using(owner_id = auth.uid());
+create policy audio_metadata_read on public.audio_attempts for select to authenticated using(owner_id = auth.uid());
 
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values ('interview-audio','interview-audio',false,26214400,array['audio/webm','audio/mp4'])

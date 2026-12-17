@@ -1,3 +1,6 @@
+## A1 CI correction
+Run 50186357794: lint/typecheck passed; 145/146 unit tests passed; schema inventory omitted two newly approved A1 tables. Extend inventory/owner/RLS assertions to recording_sessions and audio_attempts (do not remove checks). Final-head CI pending. A1 remains incomplete; all blockers below still apply.
+
 ## A1 engineering checkpoint (INCOMPLETE — do not merge/release)
 Branch engineering/a1-recording-20261217; base main 8ac979d. PR #2 merged per PM.
 Added private interview-audio schema draft (migration 000008; PM must confirm number), immutable server-issued upload paths, owner/expiry-checked playback proxy, serialized recording ledger RPCs, MediaRecorder component, ffprobe validation boundary, retryable expiry cleanup endpoint + daily cron declaration, and unit tests.
