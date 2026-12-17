@@ -55,3 +55,5 @@ PM applies migrations 000001–000006 + seed and auth/env wiring; isolated stagi
 CI lint/typecheck/unit/build/checkpoint must pass on final head. Verify two-user isolation and parallel Story saves with authenticated clients.
 Director-approved account retention does not settle content retention/deletion. No automatic cleanup added.
 Session settlement is still on submission, not on feedback delivery. Durable jobs, atomic budget cap and feedback evaluation remain next engineering priorities.
+
+A1 packet-validation checkpoint: see docs/A1_ACCEPTANCE.md. A1 is still in_progress; not acceptance-complete. Live tests deferred, other engineering blockers remain. Final-head CI must be checked; PR #3 stays draft/unmerged.

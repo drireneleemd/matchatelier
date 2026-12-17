@@ -115,3 +115,5 @@ tasks:
     status: todo
   # UI fix 2026-12-17 (CEO feedback): milestone labels + landing
   # bilingual claims removed; feedback language in /settings.
+
+# A1 packet-validation checkpoint: see docs/A1_ACCEPTANCE.md. A1 is still in_progress; not acceptance-complete. Live tests deferred, other engineering blockers remain. Final-head CI must be checked; PR #3 stays draft/unmerged.
