@@ -1,3 +1,4 @@
+# PR #2 CI fix: update stale locked-audio assertion; new-head CI pending. PR #1 merged; no migration/deploy changes.
 # A0 audio scope: see ADR-0007; A1/A2 pending after PR #1 integration.
 # Implementation backlog B00-B24 (PRD section 19, amended 2026-12-17).
 # status: todo | in_progress | done | blocked | deferred

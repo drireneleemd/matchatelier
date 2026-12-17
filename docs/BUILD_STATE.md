@@ -1,3 +1,6 @@
+## PR #2 CI correction checkpoint
+PR #1 is merged to main (5be6137); PR #2 targets main. Updated tests/unit/stories.test.tsx to assert included pace/filler feedback, recording setup pending, and absence of the obsolete locked-audio label. No runtime, migration or deployment changes. Previous PR CI run 50183655357 failed at this stale assertion; new-head CI pending at commit creation. Local tests not run. PM retains merge/deployment ownership.
+
 > Current authority: ADR-0007-recorded-pilot.md. Recording REQUIRED; up to 6 questions OR 24 recorded minutes, whichever comes first; no per-answer deadline. Raw audio 7 days; keep accounts; $1/session AI ceiling and $50/month app AI ceiling. A0 blocks interview start/completion until A1/A2. Sunny owns PR #1 and migration 000007.
 
 # Build state — engineering checkpoint 2026-12-17
