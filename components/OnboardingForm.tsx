@@ -41,6 +41,12 @@ export default function OnboardingForm() {
       </fieldset>
       {state.error && <p role="alert" className="form-error">{state.error}</p>}
       {state.grantWarning && <p role="status" className="form-notice">{state.grantWarning}</p>}
+      {state.pilotNotice && (
+        <p role="status" className="form-notice">
+          {state.pilotNotice}{" "}
+          <a href="/dashboard">Continue to your dashboard →</a>
+        </p>
+      )}
       <button type="submit" disabled={pending}>
         {pending ? "Saving…" : "Save and start"}
       </button>

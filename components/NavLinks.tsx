@@ -1,24 +1,5 @@
-import Link from "next/link";
-import { NAV_ITEMS } from "@/lib/site";
-
+/** Active-route helper for the signed-in sidebar (AppShell). Public
+ * pages have no app nav (CEO 2026-12-17). */
 export function isCurrent(href: string, pathname: string): boolean {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
-}
-
-export default function NavLinks({ pathname }: { pathname: string }) {
-  return (
-    <ul className="nav-list">
-      {NAV_ITEMS.map((item) => (
-        <li key={item.href}>
-          <Link
-            href={item.href}
-            className="nav-link"
-            aria-current={isCurrent(item.href, pathname) ? "page" : undefined}
-          >
-            {item.label}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
 }

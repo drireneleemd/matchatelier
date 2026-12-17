@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { NAV_ITEMS, SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 
+/** Public footer: no app tabs (those exist only after login). */
 export default function SiteFooter() {
   return (
     <footer className="site-footer">
@@ -10,15 +10,6 @@ export default function SiteFooter() {
           specific feedback, and refine your story. No Match guarantee;
           coaching only.
         </p>
-        <nav aria-label="Footer">
-          <ul className="nav-list">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="nav-link">{item.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </div>
     </footer>
   );
