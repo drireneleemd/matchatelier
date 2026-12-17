@@ -29,3 +29,10 @@ Updated: 2026-12-17 (B03 done, local).
   lives in onboarding + new protected /settings account page
   (display name + feedback language, saved to profiles via RLS).
   Verified: lint, typecheck, test:unit 47/47, build, checkpoint.
+
+- Mockup alignment 2026-12-17: UI now matches CEO ChatGPT mockups
+  (navy/teal, sidebar app shell, /dashboard, feedback layout
+  skeleton with honest empty states; brand MatchAtelier). Routes
+  moved into app/(public) and app/(app) groups; URLs unchanged
+  except new /dashboard. Next unchanged: PM Supabase config +
+  smoke test, then B05.

@@ -36,3 +36,18 @@ Updated: 2026-12-17 (B03 done, local).
   lives in onboarding + new protected /settings account page
   (display name + feedback language, saved to profiles via RLS).
   Verified: lint, typecheck, test:unit 47/47, build, checkpoint.
+
+- Mockup alignment 2026-12-17 (CEO provided ChatGPT mockups):
+  navy sidebar + teal design language; route groups (public) top
+  header vs (app) sidebar shell (Dashboard / Mock Interview /
+  Feedback History / Settings + disabled Upgrade to Pro card, no
+  fake checkout); new protected /dashboard (welcome, Start Mock
+  Interview CTA, Interview Practice 0/1 pilot + Audio Analysis /
+  Story Bank "Coming soon" stat cards, Recent Sessions honest
+  empty state); /feedback rebuilt as mockup layout skeleton
+  (summary, key strengths, tabs, question/answer/coaching columns,
+  score ring "—/10", next steps) with honest empty state, no
+  fabricated scores/data; post-auth landing is /dashboard.
+  Verified: lint, typecheck, test:unit 52/52, build (14 routes),
+  verify:checkpoint, runtime landing 200 + /dashboard,/feedback
+  307 to login when unauthenticated/unconfigured.
