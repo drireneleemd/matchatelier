@@ -133,3 +133,11 @@ Updated: 2026-12-17 (B07+B08 done, local).
   PM: apply migration 000006 with 000001–000005 + seed.
   Verified: lint, typecheck, test:unit 109/109 (8 new gating +
   header/footer tests), build, verify:checkpoint.
+
+- Landing pilot card removed 2026-12-17 (CEO feedback): landing
+  no longer advertises the pilot / "Create free account" (pilot is
+  invite-only via survey); hero, workspace cards, human-feedback
+  locked teaser, Sign in/Get started header kept. Human-feedback
+  card copy no longer mentions the pilot. Landing test pins no
+  pilot/free-account copy. Verified: lint, typecheck,
+  test:unit 110/110, build, verify:checkpoint.

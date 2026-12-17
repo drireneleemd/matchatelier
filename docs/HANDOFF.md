@@ -84,3 +84,6 @@ Updated: 2026-12-17 (B06 done, local).
   000006 — PM apply with the rest) + PILOT_OPEN env (default
   false). CEO adds selected survey emails per docs/PILOT.md
   (survey caps at 10). Non-invited = account + invite-only state.
+
+- Landing pilot card removed 2026-12-17 (CEO): no pilot offer /
+  create-free-account card on landing (invite-only via survey).
