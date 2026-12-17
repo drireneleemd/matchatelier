@@ -1,11 +1,11 @@
 /** Protected-route decision logic (B03), pure and unit-tested. */
-export const PROTECTED_PATHS = ["/practice", "/feedback", "/story", "/onboarding", "/settings"] as const;
+export const PROTECTED_PATHS = ["/dashboard", "/practice", "/feedback", "/story", "/onboarding", "/settings"] as const;
 
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 /** Only allow internal relative redirect targets (no open redirect). */
-export function safeNextPath(next: string | null | undefined, fallback = "/practice"): string {
+export function safeNextPath(next: string | null | undefined, fallback = "/dashboard"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//")) return fallback;
   return next;
 }
