@@ -16,6 +16,7 @@ export default function SiteHeader() {
         <nav aria-label="Primary">
           <NavLinks pathname={pathname} />
         </nav>
+        <Link href="/login" className="nav-link">Sign in</Link>
         <div className="lang-toggle">
           <label htmlFor="feedback-language">Feedback language</label>
           <select id="feedback-language" disabled aria-describedby="lang-note">
@@ -24,7 +25,7 @@ export default function SiteHeader() {
             ))}
           </select>
           <span id="lang-note" className="visually-hidden">
-            Language selection arrives with accounts in M1.
+            Feedback language is chosen at onboarding.
           </span>
         </div>
       </div>
