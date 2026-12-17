@@ -14,8 +14,8 @@ export default function HomePage() {
         <h1 id="hero-heading">Refine your answers. Keep your story yours.</h1>
         <p className="lede">
           MatchAtelier helps residency applicants practice interview
-          questions and get specific, evidence-linked feedback — explanations
-          in English or 繁體中文, suggested sentences in English.
+          questions and get specific, evidence-linked feedback on every
+          answer.
         </p>
       </section>
 
@@ -44,7 +44,6 @@ export default function HomePage() {
             <article key={w.href} className="card">
               <h3><Link href={w.href}>{w.label}</Link></h3>
               <p>{w.tagline}</p>
-              <p className="status-note">{w.status}</p>
             </article>
           ))}
         </div>

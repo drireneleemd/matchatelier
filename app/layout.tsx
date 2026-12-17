@@ -8,7 +8,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: `${SITE_NAME} — ${SITE_TAGLINE}`,
   description:
-    "Practice residency match interviews and get feedback in English or Traditional Chinese. Pilot users get one full session with the entire feature set.",
+    "Practice residency match interviews and get specific, evidence-linked feedback. Pilot users get one full session with the entire feature set.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
