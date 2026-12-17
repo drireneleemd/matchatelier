@@ -5,11 +5,8 @@ import type { SessionStatus } from "./types";
  *
  * draft → in_progress → submitted → analyzing → completed
  *                     ↘ abandoned (releases the entitlement reservation)
- * submitted/analyzing → failed (terminal processing failure; the
- * reservation release/settle decision belongs to the analysis tasks).
- *
- * B05 drives draft/in_progress/submitted/abandoned only; analyzing,
- * completed and failed are reserved for the analysis pipeline.
+ * submitted/analyzing → failed (processing failure; B07/B08 retry
+ * moves failed → analyzing, the allowance stays settled).
  */
 export const SESSION_TRANSITIONS: Record<SessionStatus, SessionStatus[]> = {
   draft: ["in_progress", "abandoned"],
@@ -17,7 +14,7 @@ export const SESSION_TRANSITIONS: Record<SessionStatus, SessionStatus[]> = {
   submitted: ["analyzing", "failed"],
   analyzing: ["completed", "failed"],
   completed: [],
-  failed: [],
+  failed: ["analyzing"],
   abandoned: [],
 };
 
