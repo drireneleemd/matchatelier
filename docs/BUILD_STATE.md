@@ -1,9 +1,10 @@
 # Build state
 
-Updated: 2026-12-17 (B06 done, local).
+Updated: 2026-12-17 (B07+B08 done, local).
 
-- Current milestone: M1 in progress. B00–B06 done (local; needs live Supabase env + migrations
-  000001–000005 applied by PM; see docs/AUTH.md). Next: B07.
+- Current milestone: M1 in progress. B00–B08 done (local; needs live Supabase env + migrations
+  000001–000005 applied by PM; see docs/AUTH.md; real AI needs
+  OPENAI_API_KEY in Vercel env, see docs/AI.md). Next: B09.
 - B03 verified locally 2026-12-17: lint, typecheck, test:unit
   45/45 (11 new auth tests), build WITHOUT env vars, runtime check
   (landing 200; /practice 307 → /login?error=auth-not-configured;
@@ -90,3 +91,30 @@ Updated: 2026-12-17 (B06 done, local).
   84/84 (12 controller + 5 revision/conflict tests), no-env build,
   verify:checkpoint, runtime landing 200 + /practice/[id] 307 to
   login when unconfigured. NOT yet verified against live Supabase.
+
+- B07+B08 done 2026-12-17 (local): vendor-neutral AI feedback
+  engine (ADR-0005: OpenAI first, swap-able). lib/ai AiProvider
+  contract (analyzeAnswer/summarizeSession, structured JSON
+  schemas + validation + guardrails: no fabricated facts, no
+  Match guarantee/probability en/繁中), OpenAI implementation
+  (default gpt-5.4-mini, AI_PROVIDER/AI_MODEL env, OPENAI_API_KEY
+  server-only, honest not-configured state), fake provider for
+  tests/dev. lib/feedback job service on jobs/job_attempts/
+  reports/answer_feedback: durable job row first, inline
+  processing in finish/retry request (MVP, documented in
+  docs/AI.md), idempotent per session (one report), retry adds
+  attempts, failed→analyzing. Per-answer feedback (worked/
+  improve/suggested English replacement/follow-ups/5 mockup
+  score categories) + summary/strengths/next steps; language
+  from Settings. Cost controls: AI_MONTHLY_CAP_USD default 25
+  pre-checked vs audit_events ai_usage ledger, per-session token
+  budget, per-call max output; usage logged, content never.
+  /feedback + /feedback/[sessionId] render real report in mockup
+  layout; processing/failed-retry/not-configured/cap states
+  honest. Finish now generates feedback and lands on feedback
+  page. Verified: lint, typecheck, test:unit 100/100 (16 new:
+  config/factory, schema/guardrails, OpenAI mocked fetch,
+  generation/idempotency/language/cap/failure-retry/cross-owner),
+  no-env build (16 routes), verify:checkpoint, runtime landing
+  200 + /feedback,/feedback/[id] 307 to login unconfigured.
+  NOT yet verified against live Supabase or real OpenAI (no key).

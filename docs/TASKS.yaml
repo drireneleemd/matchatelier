@@ -32,11 +32,11 @@ tasks:
   - id: B07
     title: Job state machine and provider adapter contract
     depends_on: [B04, B06]
-    status: todo
+    status: done
   - id: B08
     title: Real text analysis, validation, provenance checks (per-answer + summary feedback)
     depends_on: [B07]
-    status: todo
+    status: done
   - id: B09
     title: Per-answer and summary reports, upgrade block after one free full session, retry comparison
     depends_on: [B08]

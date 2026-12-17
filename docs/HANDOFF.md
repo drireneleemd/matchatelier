@@ -69,3 +69,12 @@ Updated: 2026-12-17 (B06 done, local).
   84/84, no-env build, verify:checkpoint, runtime smoke. Next:
   PM Supabase config + live smoke test (incl. two-tab conflict),
   then B07 job/provider adapter (AI provider decision needed).
+
+- B07+B08 done 2026-12-17 (local): vendor-neutral AI feedback
+  (ADR-0005 OpenAI first gpt-5.4-mini, swap-able; docs/AI.md).
+  Job/report service, idempotent generation, retry, monthly cap
+  $25 default, Settings language, guardrails. PM next: apply
+  migrations 000001–000005 + seed, Supabase auth URLs, Vercel env
+  incl. OPENAI_API_KEY (secure entry) + optional AI_* vars, then
+  live smoke: signup→onboarding→session→finish→feedback ready
+  (en + zh-Hant), retry path, cap message. Then B09.
