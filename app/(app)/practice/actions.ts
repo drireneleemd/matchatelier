@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { InsufficientAllowanceError } from "@/lib/entitlements/errors";
 import { UPGRADE_BLOCK_TEXT } from "@/lib/pilot";
+import type { AutosaveResult } from "@/lib/autosave";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
+import { AnswerConflictError } from "@/lib/sessions/types";
 
 function practiceError(message: string): never {
   redirect(`/practice?error=${encodeURIComponent(message)}`);
@@ -38,20 +40,71 @@ export async function startSession(formData: FormData) {
   redirect(`/practice/${sessionId}`);
 }
 
-/** Save one answer (explicit save; autosave is a later task). */
+/**
+ * Explicit save (fallback; also the no-JS path). Carries the revision
+ * the form was rendered with so a stale tab cannot clobber a newer
+ * save from another tab.
+ */
 export async function saveAnswer(formData: FormData) {
   const sessionId = String(formData.get("sessionId") ?? "");
   const answerId = String(formData.get("answerId") ?? "");
   const body = String(formData.get("body") ?? "");
+  const baseRevision = Number(formData.get("baseRevision"));
   const ctx = await createSessionServiceForUser();
   if (!ctx) sessionError(sessionId, "Sessions are not configured yet.");
   try {
-    await ctx.service.saveAnswer(ctx.userId, sessionId, answerId, body);
+    await ctx.service.saveAnswer(
+      ctx.userId, sessionId, answerId, body, new Date(),
+      Number.isInteger(baseRevision) && baseRevision >= 0
+        ? baseRevision
+        : undefined,
+    );
   } catch (err) {
     sessionError(sessionId, friendlyError(err));
   }
   revalidatePath(`/practice/${sessionId}`);
   redirect(`/practice/${sessionId}?saved=${encodeURIComponent(answerId)}`);
+}
+
+/**
+ * Autosave one answer (B06). Returns a result instead of redirecting;
+ * a stale baseRevision yields a conflict result with the newer
+ * server version, never a silent overwrite.
+ */
+export async function autosaveAnswer(
+  sessionId: string,
+  answerId: string,
+  body: string,
+  baseRevision: number,
+): Promise<AutosaveResult> {
+  const ctx = await createSessionServiceForUser();
+  if (!ctx) {
+    return { ok: false, message: "Sessions are not configured yet." };
+  }
+  if (
+    typeof body !== "string" ||
+    !Number.isInteger(baseRevision) ||
+    baseRevision < 0
+  ) {
+    return { ok: false, message: "Invalid save request." };
+  }
+  try {
+    const saved = await ctx.service.saveAnswer(
+      ctx.userId, sessionId, answerId, body, new Date(), baseRevision,
+    );
+    return { ok: true, body: saved.body, revisionCount: saved.revisionCount };
+  } catch (err) {
+    if (err instanceof AnswerConflictError) {
+      return {
+        ok: false,
+        conflict: true,
+        latestBody: err.latestBody,
+        revisionCount: err.revisionCount,
+        message: err.message,
+      };
+    }
+    return { ok: false, message: friendlyError(err) };
+  }
 }
 
 /** Finish: requires all answers; settles the pilot allowance. */
