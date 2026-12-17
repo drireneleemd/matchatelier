@@ -1,6 +1,6 @@
 # Handoff
 
-Updated: 2026-12-17 (B05 done, local).
+Updated: 2026-12-17 (B06 done, local).
 
 - Branch: main. Remote: github.com/drireneleemd/matchatelier
   (private; B00–B04 pushed via web upload, CI green; connector
@@ -58,3 +58,14 @@ Updated: 2026-12-17 (B05 done, local).
   no-env build (15 routes), verify:checkpoint, runtime landing
   200 + /practice,/practice/[id],/dashboard 307 to login when
   unconfigured. NOT yet verified against live Supabase.
+
+- B06 done 2026-12-17 (local): autosave (800ms debounce, status
+  indicator, flush on blur/hide/finish/abandon, retry, localStorage
+  draft refresh recovery) + conflict-safe revisions (baseRevision
+  check, AnswerConflictError, Use-saved/Keep-mine UI, no duplicate
+  revision for unchanged body, idempotent lost-response retry).
+  Explicit Save kept as fallback incl. no-JS. Finish still 8/8,
+  abandon restores pilot. Verified: lint, typecheck, test:unit
+  84/84, no-env build, verify:checkpoint, runtime smoke. Next:
+  PM Supabase config + live smoke test (incl. two-tab conflict),
+  then B07 job/provider adapter (AI provider decision needed).

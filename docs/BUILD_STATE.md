@@ -1,10 +1,9 @@
 # Build state
 
-Updated: 2026-12-17 (B05 done, local).
+Updated: 2026-12-17 (B06 done, local).
 
-- Current milestone: M1 in progress. B00–B05 done (B05 session
-  CRUD local; needs live Supabase env + migrations 000001–000005
-  applied by PM; see docs/AUTH.md). Next: B06 autosave.
+- Current milestone: M1 in progress. B00–B06 done (local; needs live Supabase env + migrations
+  000001–000005 applied by PM; see docs/AUTH.md). Next: B07.
 - B03 verified locally 2026-12-17: lint, typecheck, test:unit
   45/45 (11 new auth tests), build WITHOUT env vars, runtime check
   (landing 200; /practice 307 → /login?error=auth-not-configured;
@@ -73,3 +72,21 @@ Updated: 2026-12-17 (B05 done, local).
   no-env build (15 routes), verify:checkpoint, runtime landing
   200 + /practice,/practice/[id],/dashboard 307 to login when
   unconfigured. NOT yet verified against live Supabase.
+
+- B06 done 2026-12-17 (local): answer autosave + revisioning.
+  lib/autosave.ts AutosaveController (800ms debounce, Saving…/
+  Saved/Unsaved/failed-Retry states, flush on blur/hide/unmount/
+  finish/abandon, edits during in-flight save re-saved). Each
+  settled save with changed content appends one answer_revisions
+  row; unchanged body appends none; lost-response retry is
+  idempotent. Conflict-safe: saves carry baseRevision, stale tab
+  gets AnswerConflictError + UI notice with newer version and
+  Use-saved/Keep-mine choice, never silent clobber (explicit Save
+  form carries baseRevision too, no-JS fallback intact).
+  localStorage draft backup restores unsaved text after refresh
+  (stale-base draft surfaces as conflict). Finish flushes all,
+  blocks on unsaved/conflict, still requires 8/8; abandon flushes
+  then restores pilot. Verified: lint, typecheck, test:unit
+  84/84 (12 controller + 5 revision/conflict tests), no-env build,
+  verify:checkpoint, runtime landing 200 + /practice/[id] 307 to
+  login when unconfigured. NOT yet verified against live Supabase.

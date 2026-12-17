@@ -28,7 +28,7 @@ tasks:
   - id: B06
     title: Answer autosave, revisioning, refresh recovery
     depends_on: [B05]
-    status: todo
+    status: done
   - id: B07
     title: Job state machine and provider adapter contract
     depends_on: [B04, B06]
