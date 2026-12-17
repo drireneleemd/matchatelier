@@ -12,6 +12,7 @@ import {
 import { SessionService } from "@/lib/sessions/service";
 import { canTransition } from "@/lib/sessions/state";
 import {
+  AnswerConflictError,
   IncompleteSessionError,
   InvalidSessionTransitionError,
   QuestionSeedError,
@@ -245,5 +246,78 @@ describe("pilot state", () => {
   it("reports no_grant when no pilot grant was issued", async () => {
     const { service } = setup({ grant: false });
     expect(await service.getPilotState(OWNER)).toEqual({ kind: "no_grant" });
+  });
+});
+
+describe("autosave revisions and conflicts (B06)", () => {
+  it("each settled save with changed content appends one revision", async () => {
+    const { service } = setup();
+    const { detail } = await service.createPilotSession(OWNER, "k1", NOW);
+    const first = detail.answers[0];
+    const one = await service.saveAnswer(
+      OWNER, detail.session.id, first.id, "Draft", NOW, 0,
+    );
+    expect(one.revisionCount).toBe(1);
+    const two = await service.saveAnswer(
+      OWNER, detail.session.id, first.id, "Draft, improved", NOW, 1,
+    );
+    expect(two.revisionCount).toBe(2);
+    const reloaded = await service.getSessionDetail(OWNER, detail.session.id);
+    expect(reloaded.answers[0].body).toBe("Draft, improved");
+    expect(reloaded.answers[0].revisionCount).toBe(2);
+  });
+
+  it("saving an unchanged body appends no duplicate revision", async () => {
+    const { service } = setup();
+    const { detail } = await service.createPilotSession(OWNER, "k1", NOW);
+    const first = detail.answers[0];
+    await service.saveAnswer(OWNER, detail.session.id, first.id, "Same", NOW, 0);
+    const again = await service.saveAnswer(
+      OWNER, detail.session.id, first.id, "Same", NOW, 1,
+    );
+    expect(again.revisionCount).toBe(1);
+  });
+
+  it("a stale-tab save conflicts instead of clobbering the newer revision", async () => {
+    const { service } = setup();
+    const { detail } = await service.createPilotSession(OWNER, "k1", NOW);
+    const first = detail.answers[0];
+    await service.saveAnswer(
+      OWNER, detail.session.id, first.id, "Tab A version", NOW, 0,
+    );
+    const stale = service.saveAnswer(
+      OWNER, detail.session.id, first.id, "Tab B stale version", NOW, 0,
+    );
+    await expect(stale).rejects.toThrow(AnswerConflictError);
+    await expect(stale).rejects.toMatchObject({
+      latestBody: "Tab A version",
+      revisionCount: 1,
+    });
+    const reloaded = await service.getSessionDetail(OWNER, detail.session.id);
+    expect(reloaded.answers[0].body).toBe("Tab A version");
+    expect(reloaded.answers[0].revisionCount).toBe(1);
+  });
+
+  it("retrying a save whose response was lost is idempotent", async () => {
+    const { service } = setup();
+    const { detail } = await service.createPilotSession(OWNER, "k1", NOW);
+    const first = detail.answers[0];
+    await service.saveAnswer(OWNER, detail.session.id, first.id, "Saved", NOW, 0);
+    // Same body, stale base (client never saw the success response).
+    const retry = await service.saveAnswer(
+      OWNER, detail.session.id, first.id, "Saved", NOW, 0,
+    );
+    expect(retry.revisionCount).toBe(1);
+    expect(retry.body).toBe("Saved");
+  });
+
+  it("autosave cannot write another owner's answer", async () => {
+    const { service } = setup();
+    const { detail } = await service.createPilotSession(OWNER, "k1", NOW);
+    await expect(
+      service.saveAnswer(
+        "user-2", detail.session.id, detail.answers[0].id, "hijack", NOW, 0,
+      ),
+    ).rejects.toThrow(SessionNotFoundError);
   });
 });
