@@ -6,6 +6,7 @@ import LockedFeatureCard from "@/components/LockedFeatureCard";
 import WorkspacePlaceholder from "@/components/WorkspacePlaceholder";
 import SiteFooter from "@/components/SiteFooter";
 import Dashboard from "@/components/Dashboard";
+import HomePage from "@/app/(public)/page";
 import FeedbackPreview from "@/components/FeedbackPreview";
 import {
   APP_NAV_ITEMS, FEEDBACK_LANGUAGES, WORKSPACES,
@@ -55,6 +56,14 @@ describe("shell components render accessibly", () => {
     const html = renderToString(<SiteFooter />);
     for (const href of ["/dashboard", "/practice", "/feedback", "/story", "/settings"])
       expect(html).not.toContain(`href="${href}"`);
+  });
+  it("landing has no pilot/free-account card (invite-only via survey)", () => {
+    const html = renderToString(<HomePage />);
+    expect(html).toMatch(/Refine your answers/);
+    expect(html).toMatch(/Three workspaces/);
+    expect(html).toMatch(/Human feedback/);
+    expect(html).not.toMatch(/pilot/i);
+    expect(html).not.toMatch(/Create free account/i);
   });
   it("human feedback card is locked and disabled", () => {
     const html = renderToString(<LockedFeatureCard />);
