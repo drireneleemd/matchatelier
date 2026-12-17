@@ -7,6 +7,10 @@ import { consentRecords, validateOnboarding, validateProfileSettings } from "@/l
 import {
   ensurePilotGrant, type PilotGrantRepository, type PilotGrantRow,
 } from "@/lib/auth/pilot-grant";
+import {
+  evaluatePilotAccess, normalizeEmail, pilotOpenFromEnv,
+  type PilotInviteRepository, type PilotInviteRow,
+} from "@/lib/auth/pilot-invites";
 
 export async function signOut() {
   const supabase = await createClient();
@@ -14,10 +18,18 @@ export async function signOut() {
   redirect("/");
 }
 
-/** Issue the one-session pilot grant via service role. Idempotent.
- * Honest failure when SUPABASE_SERVICE_ROLE_KEY is absent. */
-export async function issuePilotGrant(ownerId: string):
-  Promise<{ ok: true; created: boolean } | { ok: false; error: string }> {
+export type IssuePilotGrantResult =
+  | { ok: true; created: boolean }
+  | { ok: false; inviteOnly: true }
+  | { ok: false; inviteOnly?: false; error: string };
+
+/** Issue the one-session pilot grant via service role, invite-only
+ * (CEO 2026-12-17): only emails in pilot_invites, unless
+ * PILOT_OPEN=true. Idempotent. Honest failure when
+ * SUPABASE_SERVICE_ROLE_KEY is absent. */
+export async function issuePilotGrant(
+  ownerId: string, email: string | null | undefined,
+): Promise<IssuePilotGrantResult> {
   const service = createServiceClient();
   if (!service)
     return { ok: false, error: "Pilot grant service is not configured (missing SUPABASE_SERVICE_ROLE_KEY)." };
@@ -37,7 +49,28 @@ export async function issuePilotGrant(ownerId: string):
       return data as PilotGrantRow;
     },
   };
+  const inviteRepo: PilotInviteRepository = {
+    async findInviteByEmail(e) {
+      const { data, error } = await service.from("pilot_invites")
+        .select("id,email,status,claimed_by")
+        .eq("email", normalizeEmail(e)).maybeSingle();
+      if (error) throw new Error(error.message);
+      return (data as PilotInviteRow | null) ?? null;
+    },
+    async claimInvite(id, oid) {
+      const { data, error } = await service.from("pilot_invites")
+        .update({ status: "claimed", claimed_by: oid, claimed_at: new Date().toISOString() })
+        .eq("id", id).eq("status", "invited")
+        .select("id,email,status,claimed_by").maybeSingle();
+      if (error) throw new Error(error.message);
+      return (data as PilotInviteRow | null) ?? null;
+    },
+  };
   try {
+    const access = await evaluatePilotAccess(inviteRepo, {
+      email, ownerId, pilotOpen: pilotOpenFromEnv(process.env.PILOT_OPEN),
+    });
+    if (!access.allowed) return { ok: false, inviteOnly: true };
     const { created } = await ensurePilotGrant(repo, ownerId);
     return { ok: true, created };
   } catch (err) {
@@ -45,7 +78,7 @@ export async function issuePilotGrant(ownerId: string):
   }
 }
 
-export interface OnboardingState { error?: string; grantWarning?: string }
+export interface OnboardingState { error?: string; grantWarning?: string; pilotNotice?: string }
 
 /** Complete onboarding: profile upsert + consent records (own rows via
  * RLS) + pilot grant issuance (service role). */
@@ -80,7 +113,9 @@ export async function completeOnboarding(
   );
   if (consentError) return { error: `Could not save consents: ${consentError.message}` };
 
-  const grant = await issuePilotGrant(user.id);
+  const grant = await issuePilotGrant(user.id, user.email);
+  if (!grant.ok && grant.inviteOnly)
+    return { pilotNotice: "Your account is ready. The pilot is invite-only right now — if you were selected, make sure you signed up with the email you were invited with. Pilot spots are offered through our survey; watch for the next round." };
   if (!grant.ok)
     return { grantWarning: `Profile saved, but your free pilot session could not be issued yet: ${grant.error}` };
   redirect("/dashboard");
