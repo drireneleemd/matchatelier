@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { InsufficientAllowanceError } from "@/lib/entitlements/errors";
 import { UPGRADE_BLOCK_TEXT } from "@/lib/pilot";
 import type { AutosaveResult } from "@/lib/autosave";
+import { createFeedbackServiceForUser } from "@/lib/feedback/factory";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
 import { AnswerConflictError } from "@/lib/sessions/types";
 
@@ -107,7 +108,12 @@ export async function autosaveAnswer(
   }
 }
 
-/** Finish: requires all answers; settles the pilot allowance. */
+/**
+ * Finish: requires all answers; settles the pilot allowance, then
+ * generates feedback inline (B07/B08 MVP execution model) and lands
+ * on the feedback page, which shows ready/processing/failed/
+ * not-configured state honestly.
+ */
 export async function completeSession(formData: FormData) {
   const sessionId = String(formData.get("sessionId") ?? "");
   const ctx = await createSessionServiceForUser();
@@ -117,9 +123,16 @@ export async function completeSession(formData: FormData) {
   } catch (err) {
     sessionError(sessionId, friendlyError(err));
   }
+  const feedbackCtx = await createFeedbackServiceForUser();
+  if (feedbackCtx) {
+    await feedbackCtx.service
+      .generateFeedback(feedbackCtx.userId, sessionId)
+      .catch(() => {});
+  }
   revalidatePath("/practice");
   revalidatePath("/dashboard");
-  redirect("/practice?finished=1");
+  revalidatePath("/feedback");
+  redirect(`/feedback/${encodeURIComponent(sessionId)}`);
 }
 
 /** Abandon: releases the allowance so the pilot session is restored. */
