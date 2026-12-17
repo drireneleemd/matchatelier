@@ -165,6 +165,8 @@ main.container { padding-top: 2.5rem; padding-bottom: 3.5rem; }
 .score-ring span { color: var(--muted); }
 .score-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
 .score-list li { display: flex; justify-content: space-between; gap: 0.5rem; }
+.feedback-answers { display: grid; gap: 1rem; }
+.answer-scores { color: var(--muted); font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
 /* Auth/settings forms */
 .auth-form { max-width: 26rem; display: grid; gap: 0.6rem; }
