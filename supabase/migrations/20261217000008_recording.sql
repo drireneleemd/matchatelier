@@ -64,7 +64,7 @@ begin
 end $$;
 create or replace function public.audio_stop(p_owner uuid,p_attempt uuid)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare a public.audio_attempts; r public.recording_sessions; d bigint; n timestamptz:=clock_timestamp();
+declare a public.audio_attempts; r public.recording_sessions; n timestamptz:=clock_timestamp();
 begin
  select * into a from public.audio_attempts where id=p_attempt and owner_id=p_owner;
  if not found then raise exception 'Recording unavailable'; end if;
@@ -83,7 +83,10 @@ begin
  if not found then raise exception 'Recording unavailable'; end if;
  select * into r from public.recording_sessions where session_id=a.session_id for update;
  select * into a from public.audio_attempts where id=p_attempt for update;
- if a.status='uploaded' then return jsonb_build_object('ended',r.end_reason is not null); end if;
+ if a.status='uploaded' then
+   if a.duration_ms is distinct from p_measured_ms or a.media_sha256 is distinct from p_digest then raise exception 'Inspection mismatch'; end if;
+   return jsonb_build_object('usedMs',r.used_ms,'ended',r.end_reason is not null);
+ end if;
  if p_measured_ms is null or p_measured_ms<=0 or p_measured_ms>1442000 or p_digest is null or p_digest !~ '^[a-f0-9]{64}$' then raise exception 'Invalid media inspection'; end if;
  if r.active_attempt is distinct from a.id then raise exception 'Attempt is not active'; end if;
  if a.status<>'stopped' or a.expires_at<=clock_timestamp() then raise exception 'Recording unavailable'; end if;

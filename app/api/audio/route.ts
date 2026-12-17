@@ -45,7 +45,11 @@ export async function POST(request: Request) {
       return error ? fail() : NextResponse.json({ path: data.path, token: data.token });
     }
     if (body.op === "finalize") {
-      if (attempt.status === "uploaded") return NextResponse.json({ ok: true });
+      if (attempt.status === "uploaded") {
+        const { data, error } = await db.rpc("audio_finalize", { p_owner: userId, p_attempt: attempt.id,
+          p_measured_ms: attempt.duration_ms, p_digest: attempt.media_sha256 });
+        return error ? fail() : NextResponse.json(data);
+      }
       if (attempt.status !== "stopped") return fail();
       const { data: blob, error: downloadError } = await db.storage.from(AUDIO_BUCKET).download(attempt.object_path);
       if (downloadError || !blob) return fail();

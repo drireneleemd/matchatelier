@@ -1,3 +1,6 @@
+## Current settlement checkpoint (supersedes earlier wall-time/expiry statements)
+Verified media duration and SHA-256 now flow through locked SQL settlement; stop no longer charges wall time; finalized expiry anchored to immutable upload creation. Retry uses persisted inspection. CI 50187617266 passed only the earlier packet checkpoint; final-head CI pending. Recovery/cap persistence/orphans/concurrency and release validation are NOT complete. See docs/A1_ACCEPTANCE.md. PR #3 stays draft/unmerged.
+
 ## A1 recorded navigation checkpoint (still incomplete)
 Mounted RecordedSession instead of text SessionAnswers behind unchanged closed A0 gate. Owner-filtered server state provides saved-answer IDs only; replay uses private proxy. Question navigation locks during recording/upload/unsaved capture. Recorder blocks save/retake while stop acknowledgement is pending. Static wiring regressions added; not browser proof. Consent/preflight implemented in preceding commits. Outstanding: authoritative media-time ledger, IndexedDB recovery and safe stale-attempt UX, mid-answer save at cap, upload-anchored retention/orphans and live DB/browser tests. Current active-attempt guard intentionally fails closed instead of silently stopping another tab. A2 untouched; PR #3 remains draft/unmerged. Final CI pending.
 
