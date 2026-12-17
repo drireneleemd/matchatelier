@@ -134,7 +134,7 @@ export default function Dashboard({
                       {s.status === "in_progress" || s.status === "draft" ? (
                         <Link href={`/practice/${s.id}`}>Resume →</Link>
                       ) : s.status === "abandoned" ? null : (
-                        <Link href="/feedback">View Feedback →</Link>
+                        <Link href={`/feedback/${s.id}`}>View Feedback →</Link>
                       )}
                     </td>
                   </tr>

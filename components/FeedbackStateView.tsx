@@ -1,0 +1,61 @@
+import Link from "next/link";
+import { generateFeedback } from "@/app/(app)/feedback/actions";
+import type { FeedbackState } from "@/lib/feedback/types";
+import FeedbackPreview from "./FeedbackPreview";
+import FeedbackReport from "./FeedbackReport";
+
+/** Renders a session's feedback state honestly (B07/B08). */
+export default function FeedbackStateView({
+  sessionId,
+  state,
+}: {
+  sessionId: string;
+  state: FeedbackState;
+}) {
+  if (state.kind === "ready") return <FeedbackReport report={state.report} />;
+  if (state.kind === "not_started") return <FeedbackPreview />;
+
+  const retryable = state.kind === "failed";
+  return (
+    <>
+      <p className="breadcrumb">Mock Interview › Interview Feedback</p>
+      <h1>Interview Feedback</h1>
+      <section className="card" aria-live="polite">
+        {state.kind === "processing" ? (
+          <>
+            <h2>Preparing your feedback…</h2>
+            <p>
+              This usually takes under a minute. Refresh this page to
+              check again.
+            </p>
+            <p>
+              <Link href={`/feedback/${sessionId}`}>Refresh →</Link>
+            </p>
+          </>
+        ) : (
+          <>
+            <h2>
+              {state.kind === "cap_exceeded"
+                ? "Feedback paused"
+                : state.kind === "not_configured"
+                  ? "Feedback not available yet"
+                  : "Feedback could not be prepared"}
+            </h2>
+            <p role="status">{state.message}</p>
+            {retryable ? (
+              <form action={generateFeedback}>
+                <input type="hidden" name="sessionId" value={sessionId} />
+                <button type="submit" className="button-cta">
+                  Retry feedback
+                </button>
+              </form>
+            ) : null}
+            <p>
+              <Link href="/dashboard">Back to dashboard →</Link>
+            </p>
+          </>
+        )}
+      </section>
+    </>
+  );
+}

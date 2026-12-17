@@ -1,0 +1,136 @@
+import Link from "next/link";
+import { overallScore } from "@/lib/ai/schema";
+import { SCORE_CATEGORIES } from "@/lib/ai/types";
+import type { FeedbackReport as Report } from "@/lib/feedback/types";
+
+const TABS = ["Overall", "Question-by-Question", "Audio", "Environment"];
+
+/** Real feedback report in the CEO-approved mockup layout (B08). */
+export default function FeedbackReport({ report }: { report: Report }) {
+  const overall = overallScore(report.summary.scores);
+  return (
+    <>
+      <p className="breadcrumb">Mock Interview › Interview Feedback</p>
+      <div className="card-header-row">
+        <h1>Interview Feedback</h1>
+        <div className="header-actions">
+          <Link href="/practice" className="button-link">🎙 Practice Again</Link>
+        </div>
+      </div>
+
+      <section className="card summary-card" aria-labelledby="summary-heading">
+        <div>
+          <h2 id="summary-heading">◎ Overall Summary</h2>
+          <p>{report.summary.overallSummary}</p>
+        </div>
+        <div>
+          <h3>Key Strengths</h3>
+          <ul>
+            {report.summary.keyStrengths.map((s) => (
+              <li key={s}>✓ {s}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <div className="tabs" role="tablist" aria-label="Feedback views">
+        {TABS.map((tab, i) => (
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            aria-selected={i === 1}
+            disabled={i !== 1}
+            aria-disabled={i !== 1}
+            className={i === 1 ? "tab tab-active" : "tab"}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      <div className="feedback-grid">
+        <section className="card" aria-labelledby="questions-heading">
+          <h2 id="questions-heading">Questions ({report.answers.length})</h2>
+          <ol className="question-list">
+            {report.answers.map((a) => (
+              <li key={a.answerId}>
+                <a href={`#q-${a.position}`}>
+                  Q{a.position}. {a.questionEn}
+                </a>{" "}
+                <span aria-hidden="true">✓</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <div className="feedback-answers">
+          {report.answers.map((a) => (
+            <section
+              key={a.answerId}
+              id={`q-${a.position}`}
+              className="card"
+              aria-labelledby={`q-${a.position}-heading`}
+            >
+              <h2 id={`q-${a.position}-heading`}>
+                Q{a.position}. {a.questionEn}
+              </h2>
+              <h3>Original Answer</h3>
+              <p>{a.answerBody}</p>
+              <h3>Coach Feedback</h3>
+              <p><strong>What worked well:</strong> {a.feedback.whatWorked}</p>
+              <p>
+                <strong>What can be improved:</strong>{" "}
+                {a.feedback.whatToImprove}
+              </p>
+              <h3>Suggested Replacement</h3>
+              <p>{a.feedback.suggestedReplacementEn}</p>
+              <h3>Follow-up Questions</h3>
+              <ul>
+                {a.feedback.followUpQuestions.map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ul>
+              <p className="answer-scores">
+                {SCORE_CATEGORIES.map(({ key, label }) => (
+                  <span key={key}>
+                    {label}: {a.feedback.scores[key].toFixed(1)}{" "}
+                  </span>
+                ))}
+              </p>
+            </section>
+          ))}
+        </div>
+
+        <div className="feedback-side">
+          <section className="card" aria-labelledby="performance-heading">
+            <h2 id="performance-heading">Overall Performance</h2>
+            <div
+              className="score-ring"
+              aria-label={`Overall score ${overall.toFixed(1)} out of 10`}
+            >
+              <strong>{overall.toFixed(1)}</strong>
+              <span>/ 10</span>
+            </div>
+            <ul className="score-list">
+              {SCORE_CATEGORIES.map(({ key, label }) => (
+                <li key={key}>
+                  {label}{" "}
+                  <span>{report.summary.scores[key].toFixed(1)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="card" aria-labelledby="next-steps-heading">
+            <h2 id="next-steps-heading">Next Steps</h2>
+            <ul>
+              {report.summary.nextSteps.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}
