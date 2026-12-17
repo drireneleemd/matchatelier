@@ -1,10 +1,10 @@
 # Build state
 
-Updated: 2026-12-17 (B03 done, local).
+Updated: 2026-12-17 (B05 done, local).
 
-- Current milestone: M1 in progress. B00–B04 done (B03 auth/
-  onboarding, B04 entitlements). Next: B05 session CRUD (needs live
-  Supabase env + migrations applied by PM; see docs/AUTH.md).
+- Current milestone: M1 in progress. B00–B05 done (B05 session
+  CRUD local; needs live Supabase env + migrations 000001–000005
+  applied by PM; see docs/AUTH.md). Next: B06 autosave.
 - B03 verified locally 2026-12-17: lint, typecheck, test:unit
   45/45 (11 new auth tests), build WITHOUT env vars, runtime check
   (landing 200; /practice 307 → /login?error=auth-not-configured;
@@ -51,3 +51,25 @@ Updated: 2026-12-17 (B03 done, local).
   Verified: lint, typecheck, test:unit 52/52, build (14 routes),
   verify:checkpoint, runtime landing 200 + /dashboard,/feedback
   307 to login when unauthenticated/unconfigured.
+
+- B05 done 2026-12-17 (local): question seed/version contract
+  (lib/sessions/questions.ts pins the 8 generic slugs in order;
+  seed.sql order test-pinned; active version ids snapshotted into
+  answers at create) + session lifecycle service (create reserves
+  B04 allowance, finish/submit settles, abandon releases and
+  restores pilot; idempotent create per key + resume-active;
+  valid-state enforcement; owner-scoped everywhere). Supabase
+  wiring: RLS user client for sessions/answers/revisions,
+  service-role RPC repository for entitlements
+  (lib/entitlements/supabase.ts). Migration 20261217000005 adds
+  'abandoned' status + sessions.idempotency_key unique index —
+  PM must apply it with 000001–000004 + seed. UI: /practice real
+  pilot states (available/in-progress resume/used upgrade block/
+  no-grant), /practice/[sessionId] 8 questions with explicit
+  save-per-answer (autosave is B06) + progress + finish/abandon,
+  dashboard Interview Practice + Recent Sessions read real
+  sessions, honest unconfigured state preserved. Verified: lint,
+  typecheck, test:unit 67/67 (14 new session tests + dashboard),
+  no-env build (15 routes), verify:checkpoint, runtime landing
+  200 + /practice,/practice/[id],/dashboard 307 to login when
+  unconfigured. NOT yet verified against live Supabase.

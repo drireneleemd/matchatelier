@@ -45,7 +45,7 @@ Supabase dashboard (project qeiogegzwptmiwimjizd):
 2. Authentication → Providers → Email: enabled; "Confirm email" ON
    (verification flow above assumes it). Decide minimum password
    length ≥ 8 to match app validation.
-3. Apply migrations 20261217000001–000004 + `supabase/seed.sql`
+3. Apply migrations 20261217000001–000005 + `supabase/seed.sql`
    (plans incl. `pilot_free` must exist before pilot grant issuance).
 4. Project Settings → API: copy Project URL, anon/publishable key,
    and service-role key into Vercel env (below). Service-role key is

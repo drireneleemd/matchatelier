@@ -1,6 +1,6 @@
 # Handoff
 
-Updated: 2026-12-17 (B03 done, local).
+Updated: 2026-12-17 (B05 done, local).
 
 - Branch: main. Remote: github.com/drireneleemd/matchatelier
   (private; B00–B04 pushed via web upload, CI green; connector
@@ -12,10 +12,10 @@ Updated: 2026-12-17 (B03 done, local).
 - Partial: migrations/seed application + Supabase auth URL config
   + Vercel env vars are PM actions in flight. Pilot grant needs
   seeded `pilot_free` plan + SUPABASE_SERVICE_ROLE_KEY.
-- Exact next action: PM configures per docs/AUTH.md, smoke-tests
-  signup→verify→onboarding→grant; then B05 question seed contract
-  + session CRUD (one full pilot session, 8 questions), wiring
-  EntitlementService to SQL RPCs.
+- Exact next action: PM configures per docs/AUTH.md (now incl.
+  migration 20261217000005), smoke-tests
+  signup→verify→onboarding→grant→start session→save answers→
+  finish/abandon; then B06 answer autosave/revisioning.
 - Restart procedure: read AGENTS.md, docs/BUILD_STATE.md,
   docs/TASKS.yaml, this file; run `git status`;
   run `npm ci && npm run verify:checkpoint`.
@@ -36,3 +36,25 @@ Updated: 2026-12-17 (B03 done, local).
   moved into app/(public) and app/(app) groups; URLs unchanged
   except new /dashboard. Next unchanged: PM Supabase config +
   smoke test, then B05.
+
+- B05 done 2026-12-17 (local): question seed/version contract
+  (lib/sessions/questions.ts pins the 8 generic slugs in order;
+  seed.sql order test-pinned; active version ids snapshotted into
+  answers at create) + session lifecycle service (create reserves
+  B04 allowance, finish/submit settles, abandon releases and
+  restores pilot; idempotent create per key + resume-active;
+  valid-state enforcement; owner-scoped everywhere). Supabase
+  wiring: RLS user client for sessions/answers/revisions,
+  service-role RPC repository for entitlements
+  (lib/entitlements/supabase.ts). Migration 20261217000005 adds
+  'abandoned' status + sessions.idempotency_key unique index —
+  PM must apply it with 000001–000004 + seed. UI: /practice real
+  pilot states (available/in-progress resume/used upgrade block/
+  no-grant), /practice/[sessionId] 8 questions with explicit
+  save-per-answer (autosave is B06) + progress + finish/abandon,
+  dashboard Interview Practice + Recent Sessions read real
+  sessions, honest unconfigured state preserved. Verified: lint,
+  typecheck, test:unit 67/67 (14 new session tests + dashboard),
+  no-env build (15 routes), verify:checkpoint, runtime landing
+  200 + /practice,/practice/[id],/dashboard 307 to login when
+  unconfigured. NOT yet verified against live Supabase.

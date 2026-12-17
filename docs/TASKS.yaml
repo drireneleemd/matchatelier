@@ -24,7 +24,7 @@ tasks:
   - id: B05
     title: Question seed/version contract and session CRUD (one full pilot session, 8 questions)
     depends_on: [B03, B04]
-    status: todo
+    status: done
   - id: B06
     title: Answer autosave, revisioning, refresh recovery
     depends_on: [B05]
