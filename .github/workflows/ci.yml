@@ -111,6 +111,7 @@ jobs:
       - run: node tests/sql/question-credits.mjs
       - run: node tests/sql/analysis.mjs
       - run: node tests/sql/operations.mjs
+      - run: node tests/sql/director-questions.mjs
       - run: npm ci
       - name: Synthetic worker to PostgreSQL publication and rendered report (en + zh-Hant)
         run: npx vitest run tests/integration/analysis-postgres.test.tsx
