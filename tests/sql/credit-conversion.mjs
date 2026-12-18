@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {readdirSync} from "node:fs";
+import {readdirSync,readFileSync} from "node:fs";
 const source=process.env.TEST_DATABASE_URL;if(!source)throw Error("test database required");
 const db="credit_conversion_test";
 const run=(url,sql)=>execFileSync("psql",[url,"-X","-qAt","-v","ON_ERROR_STOP=1","-c",sql],{encoding:"utf8",stdio:["pipe","pipe","pipe"]}).trim();
@@ -8,7 +8,7 @@ const url=new URL(source);url.pathname="/"+db;
 run(source,"create database "+db);
 try{
  const file=path=>execFileSync("psql",[url.href,"-X","-q","-v","ON_ERROR_STOP=1","-f",path],{stdio:["pipe","pipe","pipe"]});
- file("tests/sql/full-bootstrap.sql");
+ execFileSync("psql",[url.href,"-X","-q","-v","ON_ERROR_STOP=1"],{input:readFileSync("tests/sql/full-bootstrap.sql","utf8").replace(/^create role .*;$/gm,""),stdio:["pipe","pipe","pipe"]});
  for(const name of readdirSync("supabase/migrations").sort().filter(n=>n.endsWith(".sql")&&!n.includes("000021")))file("supabase/migrations/"+name);
  file("supabase/seed.sql");
  const sql=s=>run(url.href,s),owner="99999999-1111-4111-8111-111111111111";
