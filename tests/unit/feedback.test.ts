@@ -256,7 +256,7 @@ describe("feedback generation service", () => {
     expect(state.kind).toBe("ready");
     if (state.kind !== "ready") return;
     expect(state.report.answers).toHaveLength(6);
-    expect(state.report.summary.keyStrengths.length).toBeGreaterThan(0);
+    expect(state.report.summary?.keyStrengths.length).toBeGreaterThan(0);
     expect(state.report.answers[0].feedback.scores.communication)
       .toBeGreaterThan(0);
     const session = await sessionRepo.getSession(OWNER, sessionId);
