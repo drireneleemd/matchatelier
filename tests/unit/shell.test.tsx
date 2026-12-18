@@ -43,7 +43,7 @@ describe("site shell config (mockup-aligned)", () => {
 
 describe("shell components render accessibly", () => {
   it("public header has brand + Sign in + Get started, no app tabs", () => {
-    const html = renderToString(<SiteHeader />);
+    const html = renderToString(<SiteHeader locale="en" />);
     expect(html).toContain("MatchAtelier");
     expect(html).toContain('href="/login"');
     expect(html).toContain('href="/signup"');
