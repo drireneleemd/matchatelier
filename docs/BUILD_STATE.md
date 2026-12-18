@@ -1,259 +1,45 @@
-Profile SQL follow-up: real failure permission denied for profiles UPDATE. Add migration 000027 explicit authenticated profile select/insert/update, preserving owner-only RLS and context RPC denial; add foreign update/insert regression. Prior PR12/13 CI green; new PR14 head pending. No live changes.
-
-CI real-failure repair: preserve Settings values on action reset; await native devicechange React commit; separate SQL privilege-denial and immutable-trigger assertions. Exact-head CI pending. No live changes.
-
-Director follow-up: implemented optional bilingual USCE type/duration, self-reported ECFMG status and training stage; migration 000026 extends default-off context allowlist. PRs #12-14 rerun; failures still expose null steps and BlobNotFound logs, annotations endpoint unavailable. No green claim; no CI bypass or live changes.
-
-Applicant profile expansion: optional bilingual onboarding/settings, up to three searchable specialties + Other, years/contact/exams and optional background; migration 000025 and opt-in immutable session/analysis context (no email/name). Tests added; CI pending, no passing claim or live changes. Stacked on draft #13. See docs/APPLICANT_PROFILE.md.
-
-Director question bank checkpoint: source XLSX read locally (SHA256 27de3431fe8e50d57c24538de9e0d0ad292a89629eb181b861f3d4687766f7a5), 254 rows -> 253 unique / 14 categories. Draft #13 stacked on #12; migrations 000023/24 not applied live. Bank start/profile specialty/immutable snapshots and reimport tooling implemented; PostgreSQL acceptance added but NOT verified. CI 50363974188 failed all nine jobs with no step details/log URLs. Local importer + generated XLSX roundtrip/formula-rejection test passed. No merge/deploy/activation. See docs/DIRECTOR_QUESTION_BANK.md.
-
-Director UI policy: compact selector with bilingual setup popup; summary >=5 completed; 30 recorded minutes across client/media/SQL and duration holds. Additive migration 000022 required, not applied live. Six credits/session and $1/session/$50/month cost caps unchanged. New-head CI pending; no merge/deploy/provider calls/activation. See ADR-0010.
-
-Question credits: 1–6 selector and atomic start/reserve + abandon/release implemented. Additive 000021 preserves historical ledger units; existing pilot+admin100 converts to 606 total credits before historical usage, no duplicate grant. Publication settles delivered answers and releases unreached credits; summary only at 6 completed. Migration NOT applied live; exact-head CI pending. No activation/merge/deploy/provider calls.
-
-Director recording gate checkpoint: server-only exact-account opt-in implemented at practice UI/start/complete, feedback retry and audio begin. Public PILOT_RECORDING_READY remains false. Missing/invalid config fails closed. Existing consent, ownership, allowance, recovery and budget checks retained. No activation performed. Session-length/question-credit implementation is NOT included; director one-question smoke remains blocked on that work. Exact-head CI pending.
-
-Localization audit follow-up: baseline 60f74cd push/PR CI green (50352147970 / 50352156550). Fixed unlocalized feedback empty state, dashboard lede/scope/errors/accessibility, report metrics/accessibility and English original-answer markup; practice notices preserve allowlisted actionable errors. Added regression coverage. This new head requires CI; authenticated browser settings persistence remains open. No session-credit or gate activation claim; no live changes.
-
-PR #8 repair: merged main 258f99b with pinned LGPL ffprobe packaging retained; fixed locale action mocks and validation expectations. Exact-head CI pending; no activation.
-
-PR #7 assertion fix: accept configure default static flags; retain ELF shared-codec rejection and LGPL/provenance checks. Added default/explicit configuration and base-runtime/shared-codec regression cases. Exact-head CI pending; no merge/deploy/activation.
-
-FFPROBE LGPL replacement checkpoint: removed GPL npm dependency; dated SHA-256-pinned LGPL static candidate, executable license/configuration checks and retained trace/media tests. Exact-head CI pending; no merge/deploy/activation. Localization remains next; six-question-credit implementation follows localization.
-
-A2 ffprobe packaging checkpoint (2026-12-18): pinned Linux-x64 static executable, exact binary provenance, /api/audio-only Next tracing, postbuild 240 MB trace safety budget, packaged-binary media tests and PM deployed smoke plan added. Exact-head CI pending; no live smoke/merge/deploy/activation. License/corresponding-source and old-build security review remain PM release gates. See docs/A2_FFPROBE_VERCEL.md.
-
-A2 duration reservations checkpoint (2026-12-18): draft PR #6, base main 98317b5. Provider-specific holds use server-verified duration plus independent fallback authorization. Explicit duration usage can shrink only its lease-fenced hold; unknown usage/outcomes keep the full hold. Analysis reserves the existing computed request envelope (operator $0.50 remains a maximum). Added migration 000020, not applied live. CI validation IN PROGRESS; no green claim. gpt-transcribe is verified current at approved $0.0045/min; runbook whisper-1 reference is stale. Vercel binary packaging/live smoke remains PM-owned and unresolved. No merge/deploy/provider call/activation. See docs/A2_DURATION_RESERVATIONS.md.
-
-Auth public-env fix checkpoint (2026-12-18): based on main 880aef5; direct NEXT_PUBLIC references replace process.env alias for browser inlining. Unit/default-injection and real Next production Chromium configured/missing-pair regression added. Exact-head CI pending. PM reports main deployed Ready and live migrations 000001-000019 applied (24 tables); not independently revalidated here. No merge, production deployment, provider call, secret change or gate activation. Billing review/secrets remain blockers; see docs/AUTH_ENV_FIX.md.
-
-A2 operations checkpoint: audited idempotent recovery, aggregate queue health, separate scheduler credentials and fail-closed reviewed billing envelopes implemented. 3443442 CI push/PR green including bilingual PostgreSQL synthetic delivery; later billing/retry/health additions need exact-head CI. Live 000001-000008 prerequisites PM-verified; 000009-000019 still unapplied here. See A2_WORKER_RUNBOOK.md. PR #4 draft; workers/scheduler/A0 disabled. Final-head validation remains open until inspected.
-
-A2 checkpoint aba57b6: resumable analysis + atomic holds, enqueue-only web submission, revision-bound report/metrics, retired inline factory/legacy Supabase completion, disabled bounded GitHub Actions scheduler and auth/scheduler tests implemented. Prior 79650ef CI 50202091959 GREEN (verify/browser/sql-concurrency/analysis-sql); newer head CI queued when checked. NOT live-only: full DB-backed bilingual e2e, budget-bound enforcement, audited exhausted-job recovery/backlog alarms and final regression validation remain OPEN. See A2_WORKER_RUNBOOK.md. PR #4 draft; A0 closed; no live changes.
-
-A2 integration checkpoint: web submission/retry now authenticated enqueue-only (no legacy complete/inline analysis); report page uses user-scoped persisted publication/immutable revision mapping, raw pace/filler metrics and confirmed revision labels. Fixes initial integration schema/type mismatches and checkpoint inventory. Tests added, exact-head CI pending. NOT live-only: scheduler, full DB-backed bilingual e2e, legacy service hard-disable/recovery and budget-bound validation remain OPEN. PR #4 draft, A0 closed; no live changes.
-
-A2 runtime follow-up: synthetic worker tests added for en/zh-Hant checkpoint/resume and budget-denied no-dispatch; preserve monotonic attempt audit (separate bounded failure counter) instead of deleting successful checkpoints. Operations checkpoint documents activation blockers. NOT live-only: legacy replacement, report/metrics, full synthetic e2e, scheduler/recovery implementation remain OPEN. Exact-head CI pending; PR #4 draft; A0 closed.
-
-A2 runtime checkpoint: added disabled authenticated analysis runner, one external call per invocation, confirmed-input-only prompts, lease-fenced durable validated checkpoints and atomic per-call budget holds. Full dispatched ceilings retained (no unverified billing estimates). NOT live-only: legacy settlement replacement, report reader/metrics integration, bilingual synthetic e2e and scheduler/recovery runbook remain open. CI pending on this checkpoint; PR #4 draft, gate closed; no live calls/migrations/deploy.
-
-A2 publication foundation: migration 000016 atomically publishes complete report + feedback + immutable input revisions + settlement + job/session completion, lease-fenced/idempotent. Actual 000001-000016 migration-chain CI + 12-way enqueue/publication + rollback/RLS tests added. Fixes schema inventory regression on e56bf4c (verify failed, browser/legacy SQL green). Exact new-head CI pending. Runtime worker/UI/legacy replacement/eval/runbook STILL OPEN; not live-only. No live changes; PR #4 draft, gate closed.
-
-A2 analysis-input checkpoint: migration 000015 adds owner-authenticated confirmed-only immutable input snapshots and isolated lease recovery. GROQ_API_KEY Production+Preview verified by PM. NOT live-only: worker/publication/settlement replacement/report/eval/runbook remain OPEN. CI pending; draft PR #4, gate closed, no live changes.
-
-A2 director transcription decision: ADR-0008 selects Groq whisper-large-v3 by default with one automatic OpenAI fallback per lease after provider failure/rate limit. Independent atomic fallback hold and migration 000014 added; both dispatched holds retained. Director adds GROQ_API_KEY in Vercel. CI pending for this checkpoint; no live calls/migrations, PR #4 draft/unmerged, worker disabled, A0 closed. Broader A2 analysis/report/settlement work remains OPEN.
-
-A2 transcription-worker checkpoint: disabled-by-default authenticated POST runner, isolated transcription claim (000013), SHA-256 validation, selected-take atomic cost reservation/dispatch, lease-fenced publication and conservative unknown-cost retries. Added worker/route unit tests, executable SQL dispatch races and actual transcript DOM tests. Operator-approved per-call ceiling is REQUIRED; no guessed provider pricing. Analysis worker, atomic delivery settlement, report flow/evaluation and final runbook remain OPEN; NOT live-only. PR #4 remains draft/unmerged; A0 stays closed. No live migration/provider call. Previous 05eb531 CI status is recorded separately; this new head requires CI.
-
-A2 transcript UI/enqueue checkpoint: authenticated selected-take request RPC 000012, owner-filtered review state, correction/confirmation UI and deterministic metric labels mounted. Added executable enqueue authorization/race tests and render test. 3f0ab89 SQL/verify passed; browser final completion pending when prepared. This head CI pending. Worker/provider cost wiring, atomic report settlement, full browser review tests and runbook remain OPEN. PR #4 draft/unmerged, gate closed; no live migration/provider call. Vercel preview bot reports daily deployment quota exhausted (not a GitHub CI failure).
-
-A2 transcript-storage checkpoint: migration 000011 adds immutable raw transcript, fenced worker publication, authenticated selected-take/revision confirmation and PostgreSQL owner/concurrency tests. Base 9d34be4 CI 50194998484 and 50194993016 GREEN. New-head CI pending. UI/worker integration, delivery settlement, runbook remain OPEN; not live-only. PR #4 draft/unmerged; no live changes.
-
-A2 checkpoint 3: migration 000010 adds idempotent queue, SKIP LOCKED claims, lease fencing/recovery, bounded retries/backoff and job-fenced cost dispatch; executable PostgreSQL races added. Checkpoint 1 fb6037c CI runs 50194525649 and 50194566473 GREEN. Checkpoints 2/3 exact-head CI pending. Still NOT wired to session flow/provider workers; confirmation + atomic delivery settlement remain OPEN. PR #4 draft; do not merge; no live changes.
-
-A2 checkpoint 2: service-only atomic AI cost-hold SQL + executable 50-way PostgreSQL cap/dispatch/settlement tests added. Not yet integrated into provider workers. No live changes; A2 incomplete; CI pending. Migration 000009 follows 000008.
-
-A2 checkpoint 1: adapters + deterministic metrics added; CI pending. A1 PR #3 merged 3578581 per PM; live wiring includes 000008. A2 remains incomplete; see docs/A2_ACCEPTANCE.md. Draft only, gate closed, no live changes.
-
-A1 scheduler checkpoint: ce35166 CI 50191904175 GREEN across verification/browser/PostgreSQL concurrency. Scheduler selected: Vercel Cron only (existing daily 06:00 UTC config), explicit activation switch after DB/env wiring, auth tests, bounded service requests, backlog failure signal and runbook in docs/A1_RETENTION_RUNBOOK.md. Finalized upload receipt fixes response-loss recovery without re-signing. This head CI pending. Remaining: live Supabase/browser/media deployment validation and deployment-owned scheduler activation/observed run + alarm wiring. PR #3 remains draft; A0 closed; no live activation/deploy/migration.
-
-CI correction: a307432 run 50190444878 passed all existing checks but browser installation failed because ubuntu-latest is now 26.04, unsupported by pinned Playwright 1.58.2. Pin runner ubuntu-24.04; no assertions removed. Native browser checkpoint remains pending; same remaining race/SQL/scheduler/live items.
-
-A1 native-browser/DOM test checkpoint: previous 545ede0 CI 50190133091 green. Native Chromium IndexedDB reload, cross-tab Web Lock, cap/retry and actual recorder DOM synthetic-media recovery now execute in CI; this head pending. Ended sessions retain recovery access even if finalization succeeded but local cleanup/response failed. Remaining: orphan/token + cleanup/finalization races; executable SQL concurrency; scheduler configuration/runbook; live Supabase/browser/deployment media validation. A0 closed, PR #3 draft.
-
-## A1 recorder integration checkpoint
-Recorder now uses CaptureRecovery with serialized IndexedDB snapshots, Web Lock before begin/recovery, explicit original-answer recovery, retained bytes until finalize, cap-preserving partial countdown. Five executable injected-storage behavioral cases added; these are not native-browser IndexedDB/React DOM evidence. Previous head 7849423 CI 50189421894 green. This head CI pending. Remaining: native IndexedDB/recorder UI tests; orphan/token and cleanup/finalization races; executable SQL concurrency; scheduler configuration/activation runbook; live Supabase/browser/deployment media validation. PR #3 draft; A0 closed; no live changes.
-
-## A1 recovery foundation checkpoint
-Added transactional IndexedDB capture storage and browser-owned origin-wide Web Lock primitives. Unsupported browsers fail closed. This checkpoint is foundation only: recorder integration, tests, partial-cap recovery, SQL races/orphans and scheduler remain OPEN. CI pending. PR #3 remains draft; no live changes.
-
-## A1 deletion-audit checkpoint (partial; supersedes migration uncertainty)
-PM confirms NO migrations applied; 000001-000007 + seed tonight, 000008 only after A1 merge. Added service-only audio_mark_deleted RPC: session-before-attempt lock order, expiry guard, idempotent receipt, metadata + audit atomic transaction, active-slot release. Worker calls RPC only after Storage API removal and now propagates failure-log errors. No SQL Storage deletion. Daily cleanup approval and 24h lag target recorded in ADR; scheduler choice/activation still pending. IndexedDB/recovery, partial-cap preservation, orphan/token races, executable SQL concurrency tests and deployment media validation remain OPEN. No acceptance-complete claim; PR #3 draft, release gate closed, no live changes. Final-head CI pending.
-
-## Current settlement checkpoint (supersedes earlier wall-time/expiry statements)
-Verified media duration and SHA-256 now flow through locked SQL settlement; stop no longer charges wall time; finalized expiry anchored to immutable upload creation. Retry uses persisted inspection. CI 50187617266 passed only the earlier packet checkpoint; final-head CI pending. Recovery/cap persistence/orphans/concurrency and release validation are NOT complete. See docs/A1_ACCEPTANCE.md. PR #3 stays draft/unmerged.
-
-## A1 recorded navigation checkpoint (still incomplete)
-Mounted RecordedSession instead of text SessionAnswers behind unchanged closed A0 gate. Owner-filtered server state provides saved-answer IDs only; replay uses private proxy. Question navigation locks during recording/upload/unsaved capture. Recorder blocks save/retake while stop acknowledgement is pending. Static wiring regressions added; not browser proof. Consent/preflight implemented in preceding commits. Outstanding: authoritative media-time ledger, IndexedDB recovery and safe stale-attempt UX, mid-answer save at cap, upload-anchored retention/orphans and live DB/browser tests. Current active-attempt guard intentionally fails closed instead of silently stopping another tab. A2 untouched; PR #3 remains draft/unmerged. Final CI pending.
-
-## A1 local mic preflight checkpoint
-Added RecordingPreflight to /practice: approved consent before getUserMedia, local test record/replay, explicit heard-voice confirmation and Start disabled until successful test. Test audio is not uploaded; no session/reservation action runs on mic denial. Start action requires consent version and preflight acknowledgement before createPilotSession (client acknowledgement is not cryptographic hardware proof). Public A0 gate remains false. Added STATIC regression tests; real-browser verification and remaining A1 recorder/navigation/media ledger/recovery/retention work are still outstanding. PR #3 draft/unmerged; no live DB/deploy; A2 untouched. Final-head CI pending.
-
-## A1 consent continuation checkpoint
-PM supplied approved copy and checkbox label verbatim; stored in ADR-0007 and UI constants with exact-match regression assertions. Missing-consent-copy blocker resolved. Remaining A1 acceptance work is NOT complete; recorder/navigation, pre-reservation preflight, media-time accounting/recovery/cap, upload-anchored retention/orphans and live verification remain outstanding. PR #3 stays draft/unmerged, A0 gate stays closed, A2 untouched. No production migration/deploy/provider call. Final-head CI pending.
-
-## A1 CI correction
-Run 50186357794: lint/typecheck passed; 145/146 unit tests passed; schema inventory omitted two newly approved A1 tables. Extend inventory/owner/RLS assertions to recording_sessions and audio_attempts (do not remove checks). Final-head CI pending. A1 remains incomplete; all blockers below still apply.
-
-## A1 engineering checkpoint (INCOMPLETE — do not merge/release)
-Branch engineering/a1-recording-20261217; base main 8ac979d. PR #2 merged per PM.
-Added private interview-audio schema draft (migration 000008; PM must confirm number), immutable server-issued upload paths, owner/expiry-checked playback proxy, serialized recording ledger RPCs, MediaRecorder component, ffprobe validation boundary, retryable expiry cleanup endpoint + daily cron declaration, and unit tests.
-A0 start/complete gate remains false; direct audio begin also gated. No feature enabled on live site. Vercel deployment remains PM-owned.
-
-### Outstanding A1 acceptance blockers (not deferred to A2)
-- RESOLVED: exact approved recording consent and label supplied by PM; recorded verbatim in ADR-0007 and UI.
-- Mount recorder in question navigation and implement pre-session mic recording/replay preflight BEFORE allowance reservation. Current component is not mounted.
-- Persist/recover local capture chunks across reload/interruption and provide explicit stale-attempt recovery UX without stopping another active tab.
-- Replace conservative server wall-time accounting with verified cumulative recorded-media accounting and persist measured durations; current ledger includes begin/stop network delay and cannot claim exact recorded time.
-- Streaming/chunked transport/browser spike: full 24-minute capture may exceed Vercel request/memory or 25 MiB bucket constraints; ffprobe must be bundled/configured and support actual MediaRecorder WebM without duration metadata.
-- End-to-end six-question/time-cap capture completion state, keep final partial answer, unreached labels. A2 handles summary/feedback, not recorder correctness.
-- Harden finalize concurrency/idempotency so stale retries cannot select an earlier take after a later take; bind validated media digest/duration to finalization.
-- Retention: anchor expiry to actual immutable Storage upload creation, not attempt start; audit+settlement atomicity, orphan scan, stale signed-upload token handling and cleanup/backlog alarms. Daily cron means deletion occurs on next sweep, not exactly at seven days; playback expires independently.
-- Actual Supabase migration/RLS/two-user/concurrency tests and real-browser mic-denial/reload/mid-answer-cap/upload smoke.
-Local dependency/test/build execution not performed. CI status must be inspected on exact final head; primitive/mock tests are not browser or DB proof. No production migration, provider call, or deploy performed.
-A2 remains unstarted (transcription/metrics/durable jobs/budget reservations).
-
-## PR #2 CI correction checkpoint
-PR #1 is merged to main (5be6137); PR #2 targets main. Updated tests/unit/stories.test.tsx to assert included pace/filler feedback, recording setup pending, and absence of the obsolete locked-audio label. No runtime, migration or deployment changes. Previous PR CI run 50183655357 failed at this stale assertion; new-head CI pending at commit creation. Local tests not run. PM retains merge/deployment ownership.
-
-> Current authority: ADR-0007-recorded-pilot.md. Recording REQUIRED; up to 6 questions OR 24 recorded minutes, whichever comes first; no per-answer deadline. Raw audio 7 days; keep accounts; $1/session AI ceiling and $50/month app AI ceiling. A0 blocks interview start/completion until A1/A2. Sunny owns PR #1 and migration 000007.
-
-# Build state — engineering checkpoint 2026-12-17
-Branch: engineering/pilot-auth-story-20261217. Base: d02890355d40afa6a0af1e3dc84f7d673f795ddf.
-Roles: Irene director/CEO; Sunny PM; ChatGPT engineer.
-
-## Implemented on this branch, NOT release-verified
-- ec68a8f: pilot-grant action accepts no identity parameters; obtains verified authenticated user before privileged client use; updated onboarding/practice callers; 9 mocked action tests added.
-- faf0d44: one-story pilot save/edit, revisioned atomic authenticated RPC, per-owner concurrent-create lock, stale edit protection, owner checks and grant eligibility; dashboard shows real Story count/access, audio locked; 4 validation/render/static migration tests added.
-- Migration 20261217000007_pilot_story.sql required for Story writes. Existing 000001–000006 + seed unchanged.
-- Story content not sent to AI in this slice. No new warning, pricing, billing, feedback-enforcement or account-expiry mechanism.
-
-## Verification
-Prior main baseline reported 110/110 unit tests. Do not carry this forward as verification of these commits.
-Local npm/build/database tests not run here: private source is accessed through connector; runtime has no installed project/dependencies. GitHub CI push run 50181057720 was queued when checked. No green CI result claimed.
-New tests: nine mocked authorization cases, four Story validation/render/static-SQL cases. SQL text checks do NOT prove actual RLS/concurrency behavior.
-No Supabase migration, real OpenAI call, browser smoke or production deployment performed by engineering in this turn.
-Existing integration suite is mostly file-presence and an unimplemented skipped live-isolation test; existing AI script is not a substitute for real feedback evaluation.
-
-## Current release gates
-PM applies migrations 000001–000006 + seed and auth/env wiring; isolated staging/local DB must additionally apply 000007 and pass docs/HANDOFF.md checks before Story release.
-CI lint/typecheck/unit/build/checkpoint must pass on final head. Verify two-user isolation and parallel Story saves with authenticated clients.
-Director-approved account retention does not settle content retention/deletion. No automatic cleanup added.
-Session settlement is still on submission, not on feedback delivery. Durable jobs, atomic budget cap and feedback evaluation remain next engineering priorities.
-
-A1 packet-validation checkpoint: see docs/A1_ACCEPTANCE.md. A1 is still in_progress; not acceptance-complete. Live tests deferred, other engineering blockers remain. Final-head CI must be checked; PR #3 stays draft/unmerged.
-
-A2 continuation: PM reports live 000001-000008/seed/Auth/keys verified. Engineering 000009+ remains unapplied here. Fixing exact-head scheduler typing and bilingual settlement lookup; remaining budget/recovery/alarm gates still open. No activation or release.
-
-
-## Localization branch checkpoint (retained)
-# Localization continuation: auth/public/onboarding/practice chrome extended; stale 8-question onboarding copy corrected to 6. Added bilingual public SSR and live browser locale-switch/edit-preservation regressions. Exact-head CI pending; full error inventory/settings persistence acceptance remains OPEN. Session-length/credits not yet implemented. No activation or migration.
-
-# Auth localization continuation: login/signup/reset labels and notices localized; raw auth errors replaced with safe generic copy. Prior 0863b81 push/PR CI succeeded. New-head CI pending. Localization acceptance and session-length/credits remain incomplete.
-
-# Localization continuation: static recording/recovery/preflight/transcript/dashboard/report copy now uses profile locale. Performance prompts/replacement/follow-ups marked English; payloads untouched. CI pending. Still incomplete: complete error/public/practice inventory and bilingual browser acceptance. No session-credit work before localization acceptance.
-
-# Coaching i18n checkpoint 2026-12-18: ADR-0009 accepted. Foundation + profile-scoped SSR/client locale, settings invalidation, sidebar/settings/story labels implemented. INCOMPLETE: dashboard/practice/recording/transcript/report/public/auth/error inventory and bilingual browser tests. Exact-head CI pending; draft only. ffprobe PR #7 40a88de push/PR CI green; license/security/deployed smoke remains PM-owned. No merge/deploy/migration/provider calls/gate activation.
-
-A2 duration reservations checkpoint (2026-12-18): draft PR #6, base main 98317b5. Provider-specific holds use server-verified duration plus independent fallback authorization. Explicit duration usage can shrink only its lease-fenced hold; unknown usage/outcomes keep the full hold. Analysis reserves the existing computed request envelope (operator $0.50 remains a maximum). Added migration 000020, not applied live. CI validation IN PROGRESS; no green claim. gpt-transcribe is verified current at approved $0.0045/min; runbook whisper-1 reference is stale. Vercel binary packaging/live smoke remains PM-owned and unresolved. No merge/deploy/provider call/activation. See docs/A2_DURATION_RESERVATIONS.md.
-
-Auth public-env fix checkpoint (2026-12-18): based on main 880aef5; direct NEXT_PUBLIC references replace process.env alias for browser inlining. Unit/default-injection and real Next production Chromium configured/missing-pair regression added. Exact-head CI pending. PM reports main deployed Ready and live migrations 000001-000019 applied (24 tables); not independently revalidated here. No merge, production deployment, provider call, secret change or gate activation. Billing review/secrets remain blockers; see docs/AUTH_ENV_FIX.md.
-
-A2 operations checkpoint: audited idempotent recovery, aggregate queue health, separate scheduler credentials and fail-closed reviewed billing envelopes implemented. 3443442 CI push/PR green including bilingual PostgreSQL synthetic delivery; later billing/retry/health additions need exact-head CI. Live 000001-000008 prerequisites PM-verified; 000009-000019 still unapplied here. See A2_WORKER_RUNBOOK.md. PR #4 draft; workers/scheduler/A0 disabled. Final-head validation remains open until inspected.
-
-A2 checkpoint aba57b6: resumable analysis + atomic holds, enqueue-only web submission, revision-bound report/metrics, retired inline factory/legacy Supabase completion, disabled bounded GitHub Actions scheduler and auth/scheduler tests implemented. Prior 79650ef CI 50202091959 GREEN (verify/browser/sql-concurrency/analysis-sql); newer head CI queued when checked. NOT live-only: full DB-backed bilingual e2e, budget-bound enforcement, audited exhausted-job recovery/backlog alarms and final regression validation remain OPEN. See A2_WORKER_RUNBOOK.md. PR #4 draft; A0 closed; no live changes.
-
-A2 integration checkpoint: web submission/retry now authenticated enqueue-only (no legacy complete/inline analysis); report page uses user-scoped persisted publication/immutable revision mapping, raw pace/filler metrics and confirmed revision labels. Fixes initial integration schema/type mismatches and checkpoint inventory. Tests added, exact-head CI pending. NOT live-only: scheduler, full DB-backed bilingual e2e, legacy service hard-disable/recovery and budget-bound validation remain OPEN. PR #4 draft, A0 closed; no live changes.
-
-A2 runtime follow-up: synthetic worker tests added for en/zh-Hant checkpoint/resume and budget-denied no-dispatch; preserve monotonic attempt audit (separate bounded failure counter) instead of deleting successful checkpoints. Operations checkpoint documents activation blockers. NOT live-only: legacy replacement, report/metrics, full synthetic e2e, scheduler/recovery implementation remain OPEN. Exact-head CI pending; PR #4 draft; A0 closed.
-
-A2 runtime checkpoint: added disabled authenticated analysis runner, one external call per invocation, confirmed-input-only prompts, lease-fenced durable validated checkpoints and atomic per-call budget holds. Full dispatched ceilings retained (no unverified billing estimates). NOT live-only: legacy settlement replacement, report reader/metrics integration, bilingual synthetic e2e and scheduler/recovery runbook remain open. CI pending on this checkpoint; PR #4 draft, gate closed; no live calls/migrations/deploy.
-
-A2 publication foundation: migration 000016 atomically publishes complete report + feedback + immutable input revisions + settlement + job/session completion, lease-fenced/idempotent. Actual 000001-000016 migration-chain CI + 12-way enqueue/publication + rollback/RLS tests added. Fixes schema inventory regression on e56bf4c (verify failed, browser/legacy SQL green). Exact new-head CI pending. Runtime worker/UI/legacy replacement/eval/runbook STILL OPEN; not live-only. No live changes; PR #4 draft, gate closed.
-
-A2 analysis-input checkpoint: migration 000015 adds owner-authenticated confirmed-only immutable input snapshots and isolated lease recovery. GROQ_API_KEY Production+Preview verified by PM. NOT live-only: worker/publication/settlement replacement/report/eval/runbook remain OPEN. CI pending; draft PR #4, gate closed, no live changes.
-
-A2 director transcription decision: ADR-0008 selects Groq whisper-large-v3 by default with one automatic OpenAI fallback per lease after provider failure/rate limit. Independent atomic fallback hold and migration 000014 added; both dispatched holds retained. Director adds GROQ_API_KEY in Vercel. CI pending for this checkpoint; no live calls/migrations, PR #4 draft/unmerged, worker disabled, A0 closed. Broader A2 analysis/report/settlement work remains OPEN.
-
-A2 transcription-worker checkpoint: disabled-by-default authenticated POST runner, isolated transcription claim (000013), SHA-256 validation, selected-take atomic cost reservation/dispatch, lease-fenced publication and conservative unknown-cost retries. Added worker/route unit tests, executable SQL dispatch races and actual transcript DOM tests. Operator-approved per-call ceiling is REQUIRED; no guessed provider pricing. Analysis worker, atomic delivery settlement, report flow/evaluation and final runbook remain OPEN; NOT live-only. PR #4 remains draft/unmerged; A0 stays closed. No live migration/provider call. Previous 05eb531 CI status is recorded separately; this new head requires CI.
-
-A2 transcript UI/enqueue checkpoint: authenticated selected-take request RPC 000012, owner-filtered review state, correction/confirmation UI and deterministic metric labels mounted. Added executable enqueue authorization/race tests and render test. 3f0ab89 SQL/verify passed; browser final completion pending when prepared. This head CI pending. Worker/provider cost wiring, atomic report settlement, full browser review tests and runbook remain OPEN. PR #4 draft/unmerged, gate closed; no live migration/provider call. Vercel preview bot reports daily deployment quota exhausted (not a GitHub CI failure).
-
-A2 transcript-storage checkpoint: migration 000011 adds immutable raw transcript, fenced worker publication, authenticated selected-take/revision confirmation and PostgreSQL owner/concurrency tests. Base 9d34be4 CI 50194998484 and 50194993016 GREEN. New-head CI pending. UI/worker integration, delivery settlement, runbook remain OPEN; not live-only. PR #4 draft/unmerged; no live changes.
-
-A2 checkpoint 3: migration 000010 adds idempotent queue, SKIP LOCKED claims, lease fencing/recovery, bounded retries/backoff and job-fenced cost dispatch; executable PostgreSQL races added. Checkpoint 1 fb6037c CI runs 50194525649 and 50194566473 GREEN. Checkpoints 2/3 exact-head CI pending. Still NOT wired to session flow/provider workers; confirmation + atomic delivery settlement remain OPEN. PR #4 draft; do not merge; no live changes.
-
-A2 checkpoint 2: service-only atomic AI cost-hold SQL + executable 50-way PostgreSQL cap/dispatch/settlement tests added. Not yet integrated into provider workers. No live changes; A2 incomplete; CI pending. Migration 000009 follows 000008.
-
-A2 checkpoint 1: adapters + deterministic metrics added; CI pending. A1 PR #3 merged 3578581 per PM; live wiring includes 000008. A2 remains incomplete; see docs/A2_ACCEPTANCE.md. Draft only, gate closed, no live changes.
-
-A1 scheduler checkpoint: ce35166 CI 50191904175 GREEN across verification/browser/PostgreSQL concurrency. Scheduler selected: Vercel Cron only (existing daily 06:00 UTC config), explicit activation switch after DB/env wiring, auth tests, bounded service requests, backlog failure signal and runbook in docs/A1_RETENTION_RUNBOOK.md. Finalized upload receipt fixes response-loss recovery without re-signing. This head CI pending. Remaining: live Supabase/browser/media deployment validation and deployment-owned scheduler activation/observed run + alarm wiring. PR #3 remains draft; A0 closed; no live activation/deploy/migration.
-
-CI correction: a307432 run 50190444878 passed all existing checks but browser installation failed because ubuntu-latest is now 26.04, unsupported by pinned Playwright 1.58.2. Pin runner ubuntu-24.04; no assertions removed. Native browser checkpoint remains pending; same remaining race/SQL/scheduler/live items.
-
-A1 native-browser/DOM test checkpoint: previous 545ede0 CI 50190133091 green. Native Chromium IndexedDB reload, cross-tab Web Lock, cap/retry and actual recorder DOM synthetic-media recovery now execute in CI; this head pending. Ended sessions retain recovery access even if finalization succeeded but local cleanup/response failed. Remaining: orphan/token + cleanup/finalization races; executable SQL concurrency; scheduler configuration/runbook; live Supabase/browser/deployment media validation. A0 closed, PR #3 draft.
-
-## A1 recorder integration checkpoint
-Recorder now uses CaptureRecovery with serialized IndexedDB snapshots, Web Lock before begin/recovery, explicit original-answer recovery, retained bytes until finalize, cap-preserving partial countdown. Five executable injected-storage behavioral cases added; these are not native-browser IndexedDB/React DOM evidence. Previous head 7849423 CI 50189421894 green. This head CI pending. Remaining: native IndexedDB/recorder UI tests; orphan/token and cleanup/finalization races; executable SQL concurrency; scheduler configuration/activation runbook; live Supabase/browser/deployment media validation. PR #3 draft; A0 closed; no live changes.
-
-## A1 recovery foundation checkpoint
-Added transactional IndexedDB capture storage and browser-owned origin-wide Web Lock primitives. Unsupported browsers fail closed. This checkpoint is foundation only: recorder integration, tests, partial-cap recovery, SQL races/orphans and scheduler remain OPEN. CI pending. PR #3 remains draft; no live changes.
-
-## A1 deletion-audit checkpoint (partial; supersedes migration uncertainty)
-PM confirms NO migrations applied; 000001-000007 + seed tonight, 000008 only after A1 merge. Added service-only audio_mark_deleted RPC: session-before-attempt lock order, expiry guard, idempotent receipt, metadata + audit atomic transaction, active-slot release. Worker calls RPC only after Storage API removal and now propagates failure-log errors. No SQL Storage deletion. Daily cleanup approval and 24h lag target recorded in ADR; scheduler choice/activation still pending. IndexedDB/recovery, partial-cap preservation, orphan/token races, executable SQL concurrency tests and deployment media validation remain OPEN. No acceptance-complete claim; PR #3 draft, release gate closed, no live changes. Final-head CI pending.
-
-## Current settlement checkpoint (supersedes earlier wall-time/expiry statements)
-Verified media duration and SHA-256 now flow through locked SQL settlement; stop no longer charges wall time; finalized expiry anchored to immutable upload creation. Retry uses persisted inspection. CI 50187617266 passed only the earlier packet checkpoint; final-head CI pending. Recovery/cap persistence/orphans/concurrency and release validation are NOT complete. See docs/A1_ACCEPTANCE.md. PR #3 stays draft/unmerged.
-
-## A1 recorded navigation checkpoint (still incomplete)
-Mounted RecordedSession instead of text SessionAnswers behind unchanged closed A0 gate. Owner-filtered server state provides saved-answer IDs only; replay uses private proxy. Question navigation locks during recording/upload/unsaved capture. Recorder blocks save/retake while stop acknowledgement is pending. Static wiring regressions added; not browser proof. Consent/preflight implemented in preceding commits. Outstanding: authoritative media-time ledger, IndexedDB recovery and safe stale-attempt UX, mid-answer save at cap, upload-anchored retention/orphans and live DB/browser tests. Current active-attempt guard intentionally fails closed instead of silently stopping another tab. A2 untouched; PR #3 remains draft/unmerged. Final CI pending.
-
-## A1 local mic preflight checkpoint
-Added RecordingPreflight to /practice: approved consent before getUserMedia, local test record/replay, explicit heard-voice confirmation and Start disabled until successful test. Test audio is not uploaded; no session/reservation action runs on mic denial. Start action requires consent version and preflight acknowledgement before createPilotSession (client acknowledgement is not cryptographic hardware proof). Public A0 gate remains false. Added STATIC regression tests; real-browser verification and remaining A1 recorder/navigation/media ledger/recovery/retention work are still outstanding. PR #3 draft/unmerged; no live DB/deploy; A2 untouched. Final-head CI pending.
-
-## A1 consent continuation checkpoint
-PM supplied approved copy and checkbox label verbatim; stored in ADR-0007 and UI constants with exact-match regression assertions. Missing-consent-copy blocker resolved. Remaining A1 acceptance work is NOT complete; recorder/navigation, pre-reservation preflight, media-time accounting/recovery/cap, upload-anchored retention/orphans and live verification remain outstanding. PR #3 stays draft/unmerged, A0 gate stays closed, A2 untouched. No production migration/deploy/provider call. Final-head CI pending.
-
-## A1 CI correction
-Run 50186357794: lint/typecheck passed; 145/146 unit tests passed; schema inventory omitted two newly approved A1 tables. Extend inventory/owner/RLS assertions to recording_sessions and audio_attempts (do not remove checks). Final-head CI pending. A1 remains incomplete; all blockers below still apply.
-
-## A1 engineering checkpoint (INCOMPLETE — do not merge/release)
-Branch engineering/a1-recording-20261217; base main 8ac979d. PR #2 merged per PM.
-Added private interview-audio schema draft (migration 000008; PM must confirm number), immutable server-issued upload paths, owner/expiry-checked playback proxy, serialized recording ledger RPCs, MediaRecorder component, ffprobe validation boundary, retryable expiry cleanup endpoint + daily cron declaration, and unit tests.
-A0 start/complete gate remains false; direct audio begin also gated. No feature enabled on live site. Vercel deployment remains PM-owned.
-
-### Outstanding A1 acceptance blockers (not deferred to A2)
-- RESOLVED: exact approved recording consent and label supplied by PM; recorded verbatim in ADR-0007 and UI.
-- Mount recorder in question navigation and implement pre-session mic recording/replay preflight BEFORE allowance reservation. Current component is not mounted.
-- Persist/recover local capture chunks across reload/interruption and provide explicit stale-attempt recovery UX without stopping another active tab.
-- Replace conservative server wall-time accounting with verified cumulative recorded-media accounting and persist measured durations; current ledger includes begin/stop network delay and cannot claim exact recorded time.
-- Streaming/chunked transport/browser spike: full 24-minute capture may exceed Vercel request/memory or 25 MiB bucket constraints; ffprobe must be bundled/configured and support actual MediaRecorder WebM without duration metadata.
-- End-to-end six-question/time-cap capture completion state, keep final partial answer, unreached labels. A2 handles summary/feedback, not recorder correctness.
-- Harden finalize concurrency/idempotency so stale retries cannot select an earlier take after a later take; bind validated media digest/duration to finalization.
-- Retention: anchor expiry to actual immutable Storage upload creation, not attempt start; audit+settlement atomicity, orphan scan, stale signed-upload token handling and cleanup/backlog alarms. Daily cron means deletion occurs on next sweep, not exactly at seven days; playback expires independently.
-- Actual Supabase migration/RLS/two-user/concurrency tests and real-browser mic-denial/reload/mid-answer-cap/upload smoke.
-Local dependency/test/build execution not performed. CI status must be inspected on exact final head; primitive/mock tests are not browser or DB proof. No production migration, provider call, or deploy performed.
-A2 remains unstarted (transcription/metrics/durable jobs/budget reservations).
-
-## PR #2 CI correction checkpoint
-PR #1 is merged to main (5be6137); PR #2 targets main. Updated tests/unit/stories.test.tsx to assert included pace/filler feedback, recording setup pending, and absence of the obsolete locked-audio label. No runtime, migration or deployment changes. Previous PR CI run 50183655357 failed at this stale assertion; new-head CI pending at commit creation. Local tests not run. PM retains merge/deployment ownership.
-
-> Current authority: ADR-0007-recorded-pilot.md. Recording REQUIRED; up to 6 questions OR 24 recorded minutes, whichever comes first; no per-answer deadline. Raw audio 7 days; keep accounts; $1/session AI ceiling and $50/month app AI ceiling. A0 blocks interview start/completion until A1/A2. Sunny owns PR #1 and migration 000007.
-
-# Build state — engineering checkpoint 2026-12-17
-Branch: engineering/pilot-auth-story-20261217. Base: d02890355d40afa6a0af1e3dc84f7d673f795ddf.
-Roles: Irene director/CEO; Sunny PM; ChatGPT engineer.
-
-## Implemented on this branch, NOT release-verified
-- ec68a8f: pilot-grant action accepts no identity parameters; obtains verified authenticated user before privileged client use; updated onboarding/practice callers; 9 mocked action tests added.
-- faf0d44: one-story pilot save/edit, revisioned atomic authenticated RPC, per-owner concurrent-create lock, stale edit protection, owner checks and grant eligibility; dashboard shows real Story count/access, audio locked; 4 validation/render/static migration tests added.
-- Migration 20261217000007_pilot_story.sql required for Story writes. Existing 000001–000006 + seed unchanged.
-- Story content not sent to AI in this slice. No new warning, pricing, billing, feedback-enforcement or account-expiry mechanism.
-
-## Verification
-Prior main baseline reported 110/110 unit tests. Do not carry this forward as verification of these commits.
-Local npm/build/database tests not run here: private source is accessed through connector; runtime has no installed project/dependencies. GitHub CI push run 50181057720 was queued when checked. No green CI result claimed.
-New tests: nine mocked authorization cases, four Story validation/render/static-SQL cases. SQL text checks do NOT prove actual RLS/concurrency behavior.
-No Supabase migration, real OpenAI call, browser smoke or production deployment performed by engineering in this turn.
-Existing integration suite is mostly file-presence and an unimplemented skipped live-isolation test; existing AI script is not a substitute for real feedback evaluation.
-
-## Current release gates
-PM applies migrations 000001–000006 + seed and auth/env wiring; isolated staging/local DB must additionally apply 000007 and pass docs/HANDOFF.md checks before Story release.
-CI lint/typecheck/unit/build/checkpoint must pass on final head. Verify two-user isolation and parallel Story saves with authenticated clients.
-Director-approved account retention does not settle content retention/deletion. No automatic cleanup added.
-Session settlement is still on submission, not on feedback delivery. Durable jobs, atomic budget cap and feedback evaluation remain next engineering priorities.
-
-A1 packet-validation checkpoint: see docs/A1_ACCEPTANCE.md. A1 is still in_progress; not acceptance-complete. Live tests deferred, other engineering blockers remain. Final-head CI must be checked; PR #3 stays draft/unmerged.
-
-A2 continuation: PM reports live 000001-000008/seed/Auth/keys verified. Engineering 000009+ remains unapplied here. Fixing exact-head scheduler typing and bilingual settlement lookup; remaining budget/recovery/alarm gates still open. No activation or release.
+# Build state - current checkpoint 2026-12-18
+
+Current authority: PRD and ADRs 0009-0012. Historical accumulated checkpoints moved unchanged to archive/BUILD_STATE-pre-consolidation-20261218.md; their pending/24-minute/six-only claims are historical, not current state.
+
+## Verified repository checkpoint - 2026-12-18
+The request arrived with PRs merged through #11 and #12-14 merging. Repository inspection now confirms ALL THREE MERGED into main:
+- #11: 3bd2455b7ad424d7aad29feed126fc5385a46cfa.
+- #12: f9425027ffc90e2740283e8d60184c0b18bb1b61 (19:55:48Z); tested head b3757c4fbbe83d4346cab752af5d9c42b22cf654; push 50374625310 / PR 50374635432 SUCCESS.
+- #13: 0bcb0cefa4dc527fcbcf916126082e9203297f57 (19:56:42Z); tested head 6da6bcc34cc28bda3748674305c37c94009468b2; push 50374945382 / PR 50374953886 SUCCESS.
+- #14: ca37a5f9e9904916839cadacdb19e92cedb30ffc (19:57:46Z); tested head 705fb477e435b4949c5df15f35c3b156ac562806; push 50375644929 / PR 50375652622 SUCCESS.
+Documentation branch is based on main ca37a5f9e9904916839cadacdb19e92cedb30ffc. These receipts verify feature heads, not this new docs head. Inspect docs PR push/PR CI before calling it green; keep PR draft for PM review.
+Real failures repaired: native Settings form reset reverted controlled locale; prevent reset. Native devicechange assertion raced React commit; await disabled state. SQL now separately asserts authenticated answers-table privilege denial and privileged immutable trigger rejection. Profile SQL exposed missing write privilege; migration 000027 explicitly grants authenticated profile select/insert/update under existing owner-only RLS, with cross-user write-denial regression.
+Merged engineering includes recording/recovery/private uploads, durable transcription/analysis jobs, atomic provider budgets, confirmed transcript inputs, delivery-time publication/settlement, localized UI, 1-6 credits, >=5 assessment, 30-minute cap, question bank and profile expansion. CI includes actual PostgreSQL migration-chain/concurrency/isolation and synthetic browser/worker tests. This is not production/provider/physical-device acceptance.
+
+## Current director-approved product contract
+- Select 1-6 questions. Six question-credits equal one legacy session allowance; the pilot receives six credits plus one saved editable Story. Credits can fund shorter sessions; do not describe each short session as consuming six credits.
+- Only explicit Start reserves the selected question count, atomically and idempotently. Successful report publication settles delivered answers and releases unreached credits. Abandon releases eligible holds; failed jobs retain holds for audited recovery. Provider-cost holds are separate from user credits.
+- Per-answer feedback is available for completed answers. Comprehensive assessment requires >=5 completed, confirmed answers, not merely selecting five. One to four completed answers receive per-answer feedback only. This supersedes the earlier six-only summary rule.
+- Recording is required. Maximum cumulative recorded-media time is 30 minutes per session, including retakes; not wall-clock time and no separate per-answer deadline. This supersedes 24 minutes. Preserve the final partial answer and identify unreached questions.
+- Coaching layer (UI, instructions, labels, explanations and feedback commentary) follows Settings en/zh-Hant. Performance layer (interview questions, suggested/replacement sentences, follow-up questions and Story text) stays English. Do not translate the performance payload when switching UI locale.
+- Compact setup shows question-count selector and Continue; bilingual setup popup explains scope/time/consent/mic check. Only Start creates/reserves a session.
+- Quick microphone record/replay check is required on each session opening. One test toggle uses play/stop states; replay progress enables explicit heard-voice confirmation. Consent, heard confirmation and environment readiness gate Start. First/new-device checks include browser/format support, IndexedDB, Web Locks and room/device confirmation; devicechange invalidates readiness. Test audio stays local; clean up tracks/object URLs and ignore stale callbacks. Remember environment fingerprint, never test audio. Browser CI uses synthetic audio, not proof of physical microphone quality.
+- Director spreadsheet bank: 254 source rows -> 253 unique questions, 14 normalized categories; exact duplicate removed, General/General Questions merged, near-duplicates retained. Category-balanced selection before repeats, stable IDs/versioned idempotent reimports, immutable question/specialty snapshots; preserve historical sessions. Internal-Medicine-only prompt is filtered for other/missing specialties.
+- Optional bilingual profile: up to three ordered searchable specialties + Other; separate interview calendar/Match results years; editable/clearable account-prefilled contact email; Step 1 status, Step 2 CK and optional Step 3 scores; graduate background/IMG, graduation year, visa sponsorship need, prior residency, research experience; USCE type and whole-month duration; self-reported ECFMG status; current training stage. Missing means unknown. No eligibility/ranking/Match prediction or pricing/access decisions from these fields.
+- Profile feedback-context consent defaults OFF. Only opted-in allowlisted background is frozen into new-session/analysis snapshots; never email/name. Clearing affects future sessions, not historical reports. Contact email is not auth-email change or marketing consent. Practice goals remain proposed, not implemented.
+- Director grant is existing pilot + admin100 session allowances: 606 question-credits before historical usage/holds, NOT a verified current balance. Convert existing grants/legacy ledger units once; preserve IDs/quantities/timestamps, reconcile actual usage, never issue a duplicate director grant or hard-code identity.
+- Full dashboard; invite-only ten-tester pilot, voluntary feedback with no survey enforcement/clawback. Human feedback remains paid/locked and not purchasable; additional Stories locked. Accounts retained after allowance exhaustion/nonconversion; no patient-information warning added. Taiwanese annual event is future marketing; domain deferred.
+
+## Operations, privacy and billing decisions
+Repository is temporarily PUBLIC for development/CI; this is not an open-source licensing decision. PM/repository owner must switch it PRIVATE after development, verify connector/deployment access and rerun CI after the switch. Public exposure cannot be undone for existing clones/forks. Never commit credentials, real applicant data, director account identifiers, recordings or private operational receipts.
+GitHub Actions billing is distinct from AI-provider spending. CI now executes after the visibility change; do not keep diagnosing real test failures as billing failures. Account billing/payment status, included minutes, budgets/spending limits and private-repo runner availability must be checked by the owner before returning private; no paid billing remediation or unlimited allowance is verified here. Retain all checks; no bypass to obtain green.
+Approved application AI caps remain $1/session and $50/month. Reviewed configuration: AI_PROVIDER=openai, AI_MODEL=gpt-5.4-mini, AI_MAX_OUTPUT_TOKENS=1400; A2_INPUT_MICROUSD_PER_MILLION=750000; A2_OUTPUT_MICROUSD_PER_MILLION=4500000; A2_GROQ_MICROUSD_PER_BILLED_SECOND=31; A2_OPENAI_MICROUSD_PER_BILLED_SECOND=75; A2_ANALYSIS_CALL_CEILING_MICROUSD=500000; TRANSCRIPTION_CALL_CEILING_MICROUSD=200000; A2_BILLING_REVIEWED_MODEL=gpt-5.4-mini; A2_BILLING_ENVELOPE_APPROVED=true. These are reviewed configuration decisions, not proof of deployed values or a new vendor-price verification. Groq whisper-large-v3 primary; one authorized OpenAI fallback per lease with independent hold. Unknown dispatched cost retains conservative holds. See worker runbook and ADR-0010 for envelope details.
+Raw audio retention is seven days from immutable upload creation; playback expiry and daily deletion sweep are separate (not exact-to-the-second deletion). Accounts retained. Content/revision/log/backup retention, deletion/export/privacy-policy text and paid pricing/allowances/tax/refund terms remain unresolved before paid launch.
+
+## PM-owned release gates / next actions
+1. Inspect docs PR exact-head CI and review; engineer does not merge/deploy or change visibility/billing.
+2. Reconcile deployed SHA and live migration receipts. Earlier PM report confirmed 000001-000019; no newer production receipt is verified in this docs task. Apply only missing additive migrations in order: 000020 duration reconciliation, 000021 question credits, 000022 interview policy, 000023 bank schema, 000024 bank seed, 000025 profile, 000026 training context, 000027 profile privileges. Never infer live DB state from merged files or replay existing grants.
+3. Verify director pilot/admin100 ledger conversion and actual remaining credits privately; verify 253-question seed, owner isolation and profile save/reload/clear with live authenticated accounts.
+4. Use A2_WORKER_RUNBOOK.md and DIRECTOR_RECORDING_SMOKE.md for secret generation/configuration and ordered gate activation. Keep public PILOT_RECORDING_READY=false until explicit release approval; exact-account director gate does not bypass consent, entitlements, budgets or ownership. This task changes no flags/secrets and claims no current deployed flag verification.
+5. Run director one-question physical-mic -> private upload -> transcription -> confirm -> feedback -> one-credit settlement smoke; verify no comprehensive assessment below five. Then verify five/six-completed assessment, 30-minute/retake/partial-answer behavior, en/zh-Hant coaching with English performance, recovery and Chrome/Safari cold/warm media handling.
+6. Verify worker scheduler/retention observed runs, backlog alarms, cost holds/reconciliation, deployed ffprobe packaging/license/security review and provider quality/bias evaluation. Synthetic tests do not close these release gates.
+7. After development, owner resolves/checks private-repo GitHub Actions billing capacity, switches private, verifies access and reruns full CI. Record receipts without secrets or real applicant data.
+
+## This bounded documentation task
+Documentation-only consolidation; no application, SQL, workflow or secret changes. Feature CI receipts above are verified; new docs-head CI must be inspected separately. Original checkpoint history preserved unchanged in archive; TASKS synchronized. Production deployment, live migrations, provider calls, grant mutation and gate activation not performed here.
