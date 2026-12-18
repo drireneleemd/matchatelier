@@ -31,6 +31,8 @@ export interface FeedbackJob {
 }
 
 export interface StoredAnswerFeedback {
+  delivery?: ReturnType<typeof import("@/lib/transcription/metrics").transcriptMetrics>;
+  transcriptRevision?: number;
   answerId: string;
   position: number;
   questionEn: string;

@@ -77,6 +77,11 @@ export default function FeedbackReport({ report }: { report: Report }) {
               </h2>
               <h3>Original Answer</h3>
               <p>{a.answerBody}</p>
+              {a.delivery ? <section aria-label="Recorded delivery metrics">
+                <p>{a.delivery.paceLabel}: {a.delivery.paceWordsPerMinute.toFixed(1)}. Duration: {(a.delivery.durationMs / 1000).toFixed(1)} seconds.</p>
+                <p>{a.delivery.fillerLabel}: {a.delivery.fillerCount}.</p>
+                <p>{a.delivery.limitation} Counts use the raw transcript; coaching uses confirmed transcript revision {a.transcriptRevision}.</p>
+              </section> : null}
               <h3>Coach Feedback</h3>
               <p><strong>What worked well:</strong> {a.feedback.whatWorked}</p>
               <p>

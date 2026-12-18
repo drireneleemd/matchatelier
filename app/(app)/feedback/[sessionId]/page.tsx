@@ -11,8 +11,7 @@ export const metadata: Metadata = {
   description: "Per-answer feedback plus a comprehensive summary of your session.",
 };
 
-// Feedback generation runs inline in the retry request (MVP).
-export const maxDuration = 300;
+// Read-only: durable worker publishes reports independently.
 
 export default async function Page({
   params,
@@ -35,8 +34,7 @@ export default async function Page({
       />
     );
   }
-  const state = await ctx.service
-    .getFeedbackState(ctx.userId, sessionId)
+  const state = await getAnalysisFeedbackState(db, user.id, sessionId)
     .catch((err: unknown) => {
       if (err instanceof SessionNotFoundError) notFound();
       throw err;
