@@ -28,13 +28,13 @@ try {
     await page.goto("http://127.0.0.1:3100" + path, { waitUntil: "networkidle" });
     if (configured) {
       await page.getByRole("heading", { name: title, exact: true }).waitFor();
-      assert.equal(await page.getByText("Accounts are not configured yet", { exact: false }).count(), 0);
+      assert.equal(await page.getByText("Sign-in is temporarily unavailable", { exact: false }).count(), 0);
       await page.getByLabel("Email", { exact: true }).fill("invalid-email");
       await page.getByRole("button", { name: title, exact: true }).click();
       await page.locator("form.auth-form").getByRole("alert").waitFor();
       assert((await page.locator("form.auth-form").getByRole("alert").innerText()).length > 0, "hydrated submit validation");
     } else {
-      await page.getByRole("status").filter({ hasText: "Accounts are not configured yet" }).waitFor();
+      await page.getByRole("status").filter({ hasText: "Sign-in is temporarily unavailable" }).waitFor();
       assert.equal(await page.locator("form.auth-form").count(), 0);
     }
   }
