@@ -1,3 +1,4 @@
+import { durationReservation } from "./billing";
 import {transcriptionEnvelope} from "@/lib/ai/bounds";
 import { createServiceClient } from "@/lib/supabase/service";
 import { createTranscriptionProvider, createTranscriptionFallback } from "./provider";
@@ -31,7 +32,7 @@ export async function runTranscriptionWorker() {
      digest:String(a.media_sha256),durationMs:Number(a.duration_ms)};
   },
   async authorize(j,fallback=false) {
-   const {data,error}=await db.rpc(fallback?"a2_prepare_transcription_fallback_cost":"a2_prepare_transcription_cost",{p_job:j.id,p_token:j.token,p_ceiling:ceiling});
+   const {data,error}=await db.rpc(fallback?"a2_prepare_transcription_fallback_cost":"a2_prepare_transcription_cost",{p_job:j.id,p_token:j.token,p_ceiling:reservation});
    if(error) throw new TranscriptionError("transcription_budget_or_take_unavailable",false);
    return data===true;
   },

@@ -7,6 +7,7 @@ export interface TranscriptionResult {
   provider: "openai" | "groq";
   model: string;
   requestId: string | null;
+  billedDurationSeconds?: number | null;
 }
 export interface TranscriptionProvider {
   readonly name: "openai" | "groq";
