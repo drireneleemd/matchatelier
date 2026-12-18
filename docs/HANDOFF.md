@@ -1,3 +1,5 @@
+CI real-failure repair: preserve Settings values on action reset; await native devicechange React commit; separate SQL privilege-denial and immutable-trigger assertions. Exact-head CI pending. No live changes.
+
 Director follow-up: implemented optional bilingual USCE type/duration, self-reported ECFMG status and training stage; migration 000026 extends default-off context allowlist. PRs #12-14 rerun; failures still expose null steps and BlobNotFound logs, annotations endpoint unavailable. No green claim; no CI bypass or live changes.
 
 Applicant profile expansion: optional bilingual onboarding/settings, up to three searchable specialties + Other, years/contact/exams and optional background; migration 000025 and opt-in immutable session/analysis context (no email/name). Tests added; CI pending, no passing claim or live changes. Stacked on draft #13. See docs/APPLICANT_PROFILE.md.

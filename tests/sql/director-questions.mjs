@@ -44,7 +44,11 @@ assert.equal(sql("select version from public.question_versions where slug='"+slu
 assert.equal(sql(user(owner,"select count(*) from public.question_versions where id='"+q+"'")),"1");
 assert.equal(sql("select question_prompt_en from public.answers where session_id='"+session+"'"),before);
 fails("update public.question_versions set prompt_en='overwrite' where id='"+q+"'",/immutable_question_version/);
-fails(user(owner,"update public.answers set question_prompt_en='forged' where session_id='"+session+"'"),/immutable_question_snapshot/);
+// Authenticated writes are rejected by table privileges before the trigger.
+fails(user(owner,"update public.answers set question_prompt_en='forged' where session_id='"+session+"'"),/permission denied for table answers/);
+// Privileged writes must independently be rejected by the immutable snapshot trigger.
+fails("update public.answers set question_prompt_en='forged' where session_id='"+session+"'",/immutable_question_snapshot/);
+assert.equal(sql("select question_prompt_en from public.answers where session_id='"+session+"'"),before);
 // Restore bank latest content through the same importer; no version is deleted.
 sql("select public.import_director_questions("+literal(rows)+")");
 console.log("PASS director bank: 254->253/14, repeat/reordered import, role denial, 1-6 category balance, concurrent start, credit holds, specialty and immutable history");

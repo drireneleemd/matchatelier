@@ -31,7 +31,7 @@ export default function SettingsForm({
   const [state, action, pending] = useActionState<SettingsState, FormData>(
     updateSettings, {});
   return (
-    <form action={action} className="auth-form">
+    <form action={action} className="auth-form" onReset={event => event.preventDefault()}>
       <h1>{t.accountSettings}</h1>
       <label htmlFor="displayName">{t.displayName}</label>
       <input id="displayName" name="displayName" type="text" required
