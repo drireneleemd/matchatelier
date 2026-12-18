@@ -10,7 +10,7 @@ describe("duration-derived holds",()=>{
   expect(durationReservation(60001,"openai",env)).toBe(4575);
  });
  it("rejects invalid, missing, underpriced and over-ceiling inputs",()=>{
-  for(const n of [0,-1,NaN,Infinity,1.5,1440001]) expect(()=>durationReservation(n,"groq",env)).toThrow();
+  for(const n of [0,-1,NaN,Infinity,1.5,1442001]) expect(()=>durationReservation(n,"groq",env)).toThrow();
   expect(()=>durationReservation(60000,"groq",{})).toThrow();
   expect(()=>durationReservation(60000,"groq",{...env,A2_GROQ_MICROUSD_PER_BILLED_SECOND:"30"})).toThrow();
   expect(()=>durationReservation(1440000,"openai",{...env,TRANSCRIPTION_CALL_CEILING_MICROUSD:"1"})).toThrow();
@@ -27,5 +27,9 @@ describe("duration-derived holds",()=>{
   expect(transcription+analysis).toBe(554244);
   expect(3*transcription+analysis).toBe(859524);
   expect(3*transcription+analysis).toBeLessThan(1000000);
+  // Uneven six-answer split: 1442 seconds including existing recorder tolerance,
+  // plus <=60 seconds covers per-file rounding and all six ten-second minima.
+  expect(3*1502*(31+75)+analysis).toBe(879240);
+  expect(3*1502*(31+75)+analysis).toBeLessThan(1000000);
  });
 });

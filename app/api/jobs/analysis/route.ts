@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const ai = createAiProvider();
   const db = createServiceClient();
   if (!db || !ai.provider || ai.provider.name === "fake" || !Number.isSafeInteger(ceiling) || ceiling < 1 || ceiling > 1000000) return Response.json({ error: "not_configured" }, { status: 503 });
-  try { analysisEnvelope(process.env,ai.provider.model,ai.config.maxOutputTokens,ceiling);
-  return Response.json(await runAnalysisOnce(db, ai.provider, ceiling, Math.min(ai.config.maxOutputTokens, 1400))); }
+  try { const reservation=analysisEnvelope(process.env,ai.provider.model,Math.min(ai.config.maxOutputTokens,1400),ceiling);
+  return Response.json(await runAnalysisOnce(db, ai.provider, reservation, Math.min(ai.config.maxOutputTokens, 1400))); }
   catch { return Response.json({ error: "worker_unavailable" }, { status: 503 }); }
 }

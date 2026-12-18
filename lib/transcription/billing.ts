@@ -2,12 +2,13 @@ import { TranscriptionError } from "./types";
 
 export type DurationProvider = "groq" | "openai";
 export function billedSeconds(durationMs: number, provider: DurationProvider): number {
-  if (!Number.isSafeInteger(durationMs) || durationMs <= 0 || durationMs > 1_440_000)
+  if (!Number.isSafeInteger(durationMs) || durationMs <= 0 || durationMs > 1_442_000)
     throw new TranscriptionError("transcription_duration_invalid", false);
   return Math.max(provider === "groq" ? 10 : 1, Math.ceil(durationMs / 1000));
 }
 export function durationReservation(durationMs: number, provider: DurationProvider,
   env: Record<string,string|undefined>): number {
+  if(env.A2_BILLING_ENVELOPE_APPROVED!=="true") throw new TranscriptionError("transcription_billing_not_reviewed",false);
   const key = provider === "groq" ? "A2_GROQ_MICROUSD_PER_BILLED_SECOND" : "A2_OPENAI_MICROUSD_PER_BILLED_SECOND";
   const raw = env[key];
   const rate = raw && /^[1-9][0-9]*$/.test(raw) ? Number(raw) : NaN;
