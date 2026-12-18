@@ -1,3 +1,5 @@
+Husky pre-push approved: pinned Husky 9.1.7; npm prepare installs hook; .husky/pre-push runs npm run verify:push (lint, typecheck, unit, production build, short production Playwright /login smoke). CI runs the identical command on push before PR creation because GitHub API commits do not invoke local hooks; all other suites remain. One-time npm ci + npm run test:browser:install; ffmpeg/ffprobe prerequisites apply. This task's API commit cannot run local hook; exact push CI is required. Exact-head checks pending.
+
 # Engineering handoff - current 2026-12-18
 
 Read PRD, BUILD_STATE and TASKS first. Old accumulated handoff is preserved unchanged in archive/HANDOFF-pre-consolidation-20261218.md; do not execute historical pending-work instructions as current requirements.

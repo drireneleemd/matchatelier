@@ -7,3 +7,6 @@ out/
 next-env.d.ts
 .DS_Store
 vendor/ffprobe/linux-x64/
+
+# Generated Husky dispatcher
+.husky/_/

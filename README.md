@@ -15,6 +15,16 @@ npm ci
 npm run dev
 ```
 
+## Developer pre-push checks
+
+```bash
+npm ci
+npm run test:browser:install
+npm run verify:push
+```
+
+Git pushes run the same verification automatically through Husky. GitHub API-created commits do not run local hooks; the push-triggered CI job runs the exact same `npm run verify:push` before a PR is opened. Requires the existing ffmpeg/ffprobe build prerequisites. The short Playwright smoke boots the production build and checks the sign-in page; CI still runs the full browser, SQL, integration and AI suites.
+
 ## Checks
 
 ```bash

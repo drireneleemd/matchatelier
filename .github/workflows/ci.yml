@@ -17,12 +17,11 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm ci
       - run: node scripts/prepare-ffprobe.mjs
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run test:unit
+      - run: npm run test:browser:install
+      - name: Exact local pre-push equivalent
+        run: npm run verify:push
       - run: npm run test:integration
       - run: npm run test:ai
-      - run: npm run build
       - run: npm run verify:checkpoint
   browser:
     runs-on: ubuntu-24.04
