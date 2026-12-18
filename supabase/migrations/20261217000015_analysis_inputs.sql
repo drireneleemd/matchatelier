@@ -1,4 +1,3 @@
-alter table public.sessions add column submitted_at timestamptz;
 -- A2 confirmed-only immutable analysis inputs; no allowance settlement at enqueue.
 create table public.analysis_inputs (
  job_id uuid not null references public.jobs(id),

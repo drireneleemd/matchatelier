@@ -4,8 +4,6 @@ alter table public.reports add column publication_token uuid;
 alter table public.reports add column status text not null default 'delivered' check(status='delivered');
 alter table public.reports add column language text not null default 'en' check(language in ('en','zh-Hant'));
 alter table public.reports add column prompt_version text not null default 'feedback-v1';
-alter table public.reports add column rubric_version text not null default 'rubric-v1';
-alter table public.reports add column schema_version text not null default 'feedback-schema-v1';
 alter table public.reports add column job_id uuid references public.jobs(id);
 alter table public.answer_feedback add column answer_revision_id uuid references public.answer_revisions(id);
 create unique index reports_a2_one_per_job on public.reports(job_id) where publication_token is not null;
@@ -56,9 +54,9 @@ begin
  insert into public.answer_feedback(owner_id,report_id,answer_id,answer_revision_id,feedback)
  values(j.owner_id,rid,aid,rev,item->'feedback');
  end loop;
- insert into public.usage_ledger(owner_id,grant_id,reservation_id,session_id,entry_type,quantity,idempotency_key)
- values(j.owner_id,r.grant_id,r.id,s.id,'settle',0,'settle:'||r.id);
- update public.usage_reservations set status='settled' where id=r.id;
+ insert into public.usage_ledger(owner_id,grant_id,reservation_id,entry_type,quantity)
+ values(j.owner_id,r.grant_id,r.id,'settle',0);
+ update public.usage_reservations set status='settled',settled_at=clock_timestamp() where id=r.id;
  update public.sessions set status='completed',completed_at=clock_timestamp() where id=s.id;
  update public.job_attempts set status='succeeded',finished_at=clock_timestamp() where job_id=j.id and attempt_no=j.attempt_count;
  update public.jobs set status='succeeded',lease_token=null,lease_expires_at=null,error_code=null where id=j.id;
