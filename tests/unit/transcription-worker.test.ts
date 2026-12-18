@@ -10,7 +10,7 @@ function setup() {
   authorize:vi.fn(async()=>true),publish:vi.fn(async()=>{}),finish:vi.fn(async()=>true),
  };
  const provider:TranscriptionProvider={name:"openai",model:"gpt-transcribe",
-  transcribe:vi.fn(async()=>({text:"um hello",provider:"openai",model:"gpt-transcribe",requestId:null}))};
+  transcribe:vi.fn(async()=>({text:"um hello",provider:"openai" as const,model:"gpt-transcribe",requestId:null}))};
  return {ports,provider};
 }
 describe("budget-fenced transcription worker",()=>{
