@@ -17,6 +17,7 @@ export const coachingZh: Readonly<Record<string, string>> = {
 "Voice feedback":"語音回饋",
 "Build your interview stories":"建立您的面試故事",
 "Start evaluation":"開始評量",
+"Speech pace and filler-word insights from your answers.":"從您的回答分析語速與贅詞。",
 "Cancel":"取消",
 "Continue":"繼續",
 "question credits available":"題可用額度",
