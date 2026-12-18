@@ -32,7 +32,7 @@ function workerDb():SupabaseClient {
 }
 const scores={contentRelevance:5,structureClarity:5,useOfExamples:5,selfAwarenessReflection:5,communication:5};
 describe.skipIf(!url)("PostgreSQL synthetic worker-to-report delivery",()=>{
- for(const [language,count] of [["en",6],["zh-Hant",2]] as const)it(`${language}: ${count} confirmed answers to settled rendered report`,async()=>{
+ for(const language of ["en","zh-Hant"] as const)for(const count of [1,2,3,4,5,6])it(`${language}: ${count} confirmed answers to settled rendered report`,async()=>{
   const owner=randomUUID(),session=randomUUID(),grant=randomUUID();
   sql(`insert into auth.users(id,email,email_confirmed_at) values('${owner}','${owner}@example.test',now());
    insert into public.profiles(id,feedback_language) values('${owner}','${language}');
@@ -78,7 +78,7 @@ describe.skipIf(!url)("PostgreSQL synthetic worker-to-report delivery",()=>{
   const report=assembleAnalysisReport(row,rows(`select * from public.analysis_inputs where job_id='${job}' order by position`),rows(`select * from public.answer_feedback where report_id='${row.id}'`),rows(`select * from public.answer_revisions where owner_id='${owner}'`));
   expect(report.answers).toHaveLength(count);
   const html=renderToStaticMarkup(<FeedbackReport report={report}/>);
-  expect(html).toContain(count===6?"Synthetic summary":"Summary is available only after 6 completed answers.");
+  expect(html).toContain(count===6?(language==="en"?"Synthetic summary":"綜合回饋"):"Summary is available only after 6 completed answers.");
   expect(report.summary === null).toBe(count<6);
   expect(html).toContain("Recorded delivery metrics");
   expect(html).not.toContain("Um raw source");

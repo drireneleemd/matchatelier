@@ -1,5 +1,6 @@
 import type { Locale } from "./messages";
 export const coachingZh: Readonly<Record<string, string>> = {
+"question credits available":"題可用額度",
 "Enter a valid email address.":"請輸入有效的電子郵件地址。",
 "Display name must be 80 characters or fewer.":"顯示名稱不得超過 80 個字元。",
 "Choose a feedback language (English or 繁體中文).":"請選擇回饋語言（English 或繁體中文）。",

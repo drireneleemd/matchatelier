@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {readdirSync} from "node:fs";
+const source=process.env.TEST_DATABASE_URL;if(!source)throw Error("test database required");
+const db="credit_conversion_test";
+const run=(url,sql)=>execFileSync("psql",[url,"-X","-qAt","-v","ON_ERROR_STOP=1","-c",sql],{encoding:"utf8",stdio:["pipe","pipe","pipe"]}).trim();
+const url=new URL(source);url.pathname="/"+db;
+run(source,"create database "+db);
+try{
+ const file=path=>execFileSync("psql",[url.href,"-X","-q","-v","ON_ERROR_STOP=1","-f",path],{stdio:["pipe","pipe","pipe"]});
+ file("tests/sql/full-bootstrap.sql");
+ for(const name of readdirSync("supabase/migrations").sort().filter(n=>n.endsWith(".sql")&&!n.includes("000021")))file("supabase/migrations/"+name);
+ file("supabase/seed.sql");
+ const sql=s=>run(url.href,s),owner="99999999-1111-4111-8111-111111111111";
+ sql("insert into auth.users(id,email,email_confirmed_at) values('"+owner+"','conversion@example.test',now());insert into public.grants(owner_id,plan_id,source,session_allowance) values('"+owner+"','pilot_free','pilot',1),('"+owner+"','pilot_free','admin',100)");
+ const held=sql("select (public.reserve_full_session('"+owner+"','held',null)).id");
+ const settled=sql("select (public.reserve_full_session('"+owner+"','settled',null)).id");
+ sql("select public.settle_reservation('"+owner+"','"+settled+"')");
+ const released=sql("select (public.reserve_full_session('"+owner+"','released',null)).id");
+ sql("select public.release_reservation('"+owner+"','"+released+"','fixture')");
+ const before=sql("select jsonb_agg(to_jsonb(l) order by id) from public.usage_ledger l");
+ const grants=sql("select jsonb_agg(jsonb_build_object('id',id,'allowance',session_allowance,'status',status) order by id) from public.grants");
+ file("supabase/migrations/20261218000021_question_credits.sql");
+ assert.equal(sql("select jsonb_agg(to_jsonb(l)-'unit' order by id) from public.usage_ledger l"),before);
+ assert.equal(sql("select jsonb_agg(jsonb_build_object('id',id,'allowance',session_allowance,'status',status) order by id) from public.grants"),grants);
+ assert.equal(sql("select sum(question_credits) from public.grants"),"606");
+ assert.equal(sql("select sum(quantity*6) from public.usage_ledger"),"-12");
+ assert.equal(sql("select settled_credits from public.usage_reservations where id='"+settled+"'"),"6");
+ assert.equal(sql("select credit_version from public.usage_reservations where id='"+held+"'"),"1");
+ assert.equal(sql("select status from public.usage_reservations where id='"+released+"'"),"released");
+ sql("select public.release_reservation('"+owner+"','"+held+"','post_conversion')");
+ assert.equal(sql("select sum(quantity*case when unit='session' then 6 else 1 end) from public.usage_ledger"),"-6");
+ assert.equal(sql("select count(*) from public.audit_events where event_type='question_credit_conversion'"),"2");
+ console.log("PASS conversion: pilot+admin100 ->606; original ledger IDs/quantities/timestamps and grant issuance unchanged; held/settled/released history retained");
+}finally{run(source,"drop database "+db+" with (force)");}

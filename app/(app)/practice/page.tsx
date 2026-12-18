@@ -73,10 +73,11 @@ export default async function Page({
       {state?.kind === "available" ? (
         <div className="card">
           <h2><CoachingCopy text="Your free pilot session" /></h2>
+          <p>{Math.round(state.remaining * 6)} <CoachingCopy text="question credits available" /></p>
           <p>
             {!recordingReady ? <CoachingCopy text={PILOT_RECORDING_UNAVAILABLE_TEXT} /> : null}
           </p>
-          <RecordingPreflight idempotencyKey={randomUUID()} enabled={recordingReady} startSession={startSession} />
+          <RecordingPreflight idempotencyKey={randomUUID()} enabled={recordingReady} availableCredits={Math.round(state.remaining * 6)} startSession={startSession} />
         </div>
       ) : null}
 
