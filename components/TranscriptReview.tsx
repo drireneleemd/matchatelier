@@ -13,10 +13,10 @@ export function TranscriptReview({review,onConfirm,onChanged,disabled=false}:{
  const [confirmed,setConfirmed]=useState(false);
  const metrics=transcriptMetrics(text,review.durationMs);
  return <section aria-label={t("Transcript review")}>
-  <h3>Check your transcript before feedback</h3>
-  <p>Correct transcription mistakes without polishing your answer. Keep audible um, uh and erm. Transcription can omit fillers.</p>
-  <details><summary>Original machine transcript</summary><p>{review.rawText||"No speech detected."}</p></details>
-  <label htmlFor={`transcript-${review.id}`}>Transcript for feedback</label>
+  <h3>{t("Check your transcript before feedback")}</h3>
+  <p>{t("Correct transcription mistakes without polishing your answer. Keep audible um, uh and erm. Transcription can omit fillers.")}</p>
+  <details><summary>{t("Original machine transcript")}</summary><p>{review.rawText||"No speech detected."}</p></details>
+  <label htmlFor={`transcript-${review.id}`}>{t("Transcript for feedback")}</label>
   <textarea id={`transcript-${review.id}`} maxLength={20000} value={text} disabled={busy||disabled||confirmed}
    onChange={e=>setText(e.target.value)} />
   <p>{metrics.paceLabel}: {metrics.paceWordsPerMinute.toFixed(1)}</p>
@@ -29,8 +29,8 @@ export function TranscriptReview({review,onConfirm,onChanged,disabled=false}:{
     if(result.ok){setConfirmed(true);onChanged?.();}
    } catch {setMessage("Confirmation failed. Your edits are still shown. Refresh if another tab changed this transcript.");}
    finally{setBusy(false);}
-  }}>{busy?t("Confirming…"):confirmed?"Transcript confirmed":t("Confirm transcript")}</button>
-  {review.confirmedText!==null?<p>Previously confirmed. Changes require confirmation again.</p>:null}
+  }}>{busy?t("Confirming…"):confirmed?t("Transcript confirmed"):t("Confirm transcript")}</button>
+  {review.confirmedText!==null?<p>{t("Previously confirmed. Changes require confirmation again.")}</p>:null}
   <p role="status">{message}</p>
  </section>;
 }

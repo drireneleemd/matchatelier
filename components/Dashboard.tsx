@@ -56,7 +56,7 @@ export default function Dashboard({
   return (
     <>
       <section aria-labelledby="dashboard-heading">
-        <h1 id="dashboard-heading">Welcome to MatchAtelier</h1>
+        <h1 id="dashboard-heading">{t("Welcome to MatchAtelier")}</h1>
         <p className="lede">
           Practice realistic residency interviews, get structured
           feedback, and turn your experiences into clear, compelling
@@ -64,15 +64,15 @@ export default function Dashboard({
         </p>
         <p>
           <Link href="/practice" className="button-link button-cta">
-            🎙 {hasActive ? "Resume Mock Interview" : "Start Mock Interview"} →
+            🎙 {hasActive ? t("Resume Mock Interview") : t("Start Mock Interview")} →
           </Link>
         </p>
       </section>
 
       <section className="stat-grid" aria-label="Your progress">
         <article className="card stat-card">
-          <h2><span aria-hidden="true">🎙</span> Interview Practice</h2>
-          <p>Pilot sessions completed</p>
+          <h2><span aria-hidden="true">🎙</span>{t("Interview Practice")}</h2>
+          <p>{t("Pilot sessions completed")}</p>
           <p>{PILOT_SESSION_SCOPE_TEXT}</p>
           <div
             className="progress"
@@ -93,24 +93,24 @@ export default function Dashboard({
           </p>
         </article>
         <article className="card stat-card">
-          <h2><span aria-hidden="true">▥</span> Audio Analysis</h2>
-          <p>Included in your pilot: speech pace and filler-word feedback.</p>
+          <h2><span aria-hidden="true">▥</span>{t("Audio Analysis")}</h2>
+          <p>{t("Included in your pilot: speech pace and filler-word feedback.")}</p>
           <div className="progress" aria-hidden="true"><span style={{ width: "0%" }} /></div>
-          <p className="stat-count">Recording setup in progress</p>
+          <p className="stat-count">{t("Recording setup in progress")}</p>
         </article>
         <article className="card stat-card">
           <h2><span aria-hidden="true">▦</span> Story Bank</h2>
-          <p>Save and refine your own experience</p>
+          <p>{t("Save and refine your own experience")}</p>
           <p className="stat-count">{storyCount === null ? "Unavailable" : `${storyCount} / 1`}</p>
-          <Link href="/story">{storyAllowed ? "Open Story Bank →" : "View Story Bank →"}</Link>
-          <p>{storyAllowed ? "One saved story included" : "Invited pilot access required"}</p>
+          <Link href="/story">{storyAllowed ? t("Open Story Bank →") : t("View Story Bank →")}</Link>
+          <p>{storyAllowed ? t("One saved story included") : t("Invited pilot access required")}</p>
         </article>
       </section>
 
       <section className="card" aria-labelledby="recent-heading">
         <div className="card-header-row">
-          <h2 id="recent-heading">◷ Recent Sessions</h2>
-          <Link href="/feedback">View All History →</Link>
+          <h2 id="recent-heading">{t("◷ Recent Sessions")}</h2>
+          <Link href="/feedback">{t("View All History →")}</Link>
         </div>
         {loadError ? (
           <p role="status">{loadError}</p>
@@ -118,30 +118,28 @@ export default function Dashboard({
           <table className="sessions-table">
             <thead>
               <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Session Type</th>
-                <th scope="col">Questions</th>
-                <th scope="col">Key Takeaways</th>
-                <th scope="col"><span className="visually-hidden">Feedback</span></th>
+                <th scope="col">{t("Date")}</th>
+                <th scope="col">{t("Session Type")}</th>
+                <th scope="col">{t("Questions")}</th>
+                <th scope="col">{t("Key Takeaways")}</th>
+                <th scope="col"><span className="visually-hidden">{t("Feedback")}</span></th>
               </tr>
             </thead>
             <tbody>
               {sessions.length === 0 ? (
                 <tr>
-                  <td colSpan={5} role="status">
-                    No sessions yet — start your pilot session to see it here.
-                  </td>
+                  <td colSpan={5} role="status">{t("No sessions yet — start your pilot session to see it here.")}</td>
                 </tr>
               ) : (
                 sessions.map((s) => (
                   <tr key={s.id}>
                     <td>{formatDate(s.createdAt)}</td>
-                    <td>🎙 Full Mock Interview</td>
+                    <td>{t("🎙 Full Mock Interview")}</td>
                     <td>{s.questionCount ?? "—"}</td>
-                    <td>{STATUS_TEXT[s.status]}</td>
+                    <td>{t(STATUS_TEXT[s.status])}</td>
                     <td>
                       {s.status === "in_progress" || s.status === "draft" ? (
-                        <Link href={`/practice/${s.id}`}>Resume →</Link>
+                        <Link href={`/practice/${s.id}`}>{t("Resume →")}</Link>
                       ) : s.status === "abandoned" ? null : (
                         <Link href={`/feedback/${s.id}`}>{t("View Feedback")} →</Link>
                       )}

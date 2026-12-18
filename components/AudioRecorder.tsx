@@ -141,15 +141,15 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved, onActivity
     finally { setBusy(false); }
   }
   return <section className="card" aria-label={t("Record answer")}>
-    <button type="button" disabled={busy || recording} onClick={recover}>Recover interrupted answer</button>
+    <button type="button" disabled={busy || recording} onClick={recover}>{t("Recover interrupted answer")}</button>
     <p id="recording-consent-detail">{RECORDING_CONSENT_COPY}</p>
     <label><input aria-describedby="recording-consent-detail" type="checkbox" checked={consent} disabled={recording || busy} onChange={e => { setConsent(e.target.checked); if (!e.target.checked) { stream.current?.getTracks().forEach(t => t.stop()); setReady(false); } }} /> {RECORDING_CONSENT_LABEL}</label>
     <p>Recording time remaining: {Math.ceil(left / 1000)} seconds. No per-answer limit. Retakes count.</p>
-    <button type="button" disabled={!RECORDING_CONSENT_COPY || !consent || busy || recording} onClick={checkMic}>Check microphone</button>
+    <button type="button" disabled={!RECORDING_CONSENT_COPY || !consent || busy || recording} onClick={checkMic}>{t("Check microphone")}</button>
     <button type="button" disabled={ended || !consent || !ready || busy || recording || stopPending || remainingMs(used) === 0} onClick={start}>{blob ? "Re-record answer" : t("Record answer")}</button>
     <button type="button" disabled={!recording} onClick={() => recorder.current?.stop()}>{t("Stop recording")}</button>
     {url && blob ? <audio controls src={url} aria-label="Replay recorded answer" /> : null}
-    <button type="button" disabled={!blob || busy || recording || stopPending} onClick={save}>Save recorded answer</button>
+    <button type="button" disabled={!blob || busy || recording || stopPending} onClick={save}>{t("Save recorded answer")}</button>
     <p role="status">{message}</p>
   </section>;
 }
