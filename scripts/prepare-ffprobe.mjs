@@ -11,6 +11,20 @@ export function verifyBinary(bytes) {
   if (bytes.length !== EXPECTED_BYTES || digest !== EXPECTED_GIT_BLOB)
     throw new Error("Pinned ffprobe binary mismatch");
 }
+export function verifyStaticElf(bytes) {
+  if (bytes.length < 64 || bytes.readUInt32BE(0) !== 0x7f454c46 ||
+      bytes[4] !== 2 || bytes[5] !== 1 || bytes.readUInt16LE(18) !== 62)
+    throw new Error("Expected ELF64 little-endian x86-64");
+  const offset = Number(bytes.readBigUInt64LE(32));
+  const width = bytes.readUInt16LE(54), count = bytes.readUInt16LE(56);
+  if (!Number.isSafeInteger(offset) || offset < 64 || width < 56 || !count ||
+      offset + width * count > bytes.length)
+    throw new Error("Invalid ELF program headers");
+  for (let i = 0; i < count; i++) {
+    const type = bytes.readUInt32LE(offset + i * width);
+    if (type === 3 || type === 2) throw new Error("ffprobe must be statically linked");
+  }
+}
 export function prepare() {
   if (process.platform !== "linux" || process.arch !== "x64") {
     if (process.env.VERCEL) throw new Error("Bundled ffprobe requires Linux x64");
@@ -20,14 +34,13 @@ export function prepare() {
   const source = resolve("node_modules/@ffprobe-installer/linux-x64/ffprobe");
   const bytes = readFileSync(source);
   verifyBinary(bytes);
-  // A static ELF has no PT_INTERP; do not rely on build-host shared libraries.
-  const elf = execFileSync("readelf", ["-l", source], { encoding: "utf8", timeout: 10000 });
-  if (elf.includes("INTERP")) throw new Error("ffprobe must be statically linked");
+  // Inspect in Node: no binutils/readelf dependency on the Vercel build image.
+  verifyStaticElf(bytes);
   const dir = resolve("vendor/ffprobe/linux-x64");
   mkdirSync(dir, { recursive: true });
   copyFileSync(source, resolve(dir, "ffprobe"));
   chmodSync(resolve(dir, "ffprobe"), 0o755);
-  const version = execFileSync(source, ["-version"], { encoding: "utf8", timeout: 10000 });
+  const version = execFileSync(resolve(dir, "ffprobe"), ["-version"], { encoding: "utf8", timeout: 10000 });
   const license = execFileSync(source, ["-L"], { encoding: "utf8", timeout: 10000, stdio: ["ignore", "pipe", "pipe"] });
   if (!version.includes("c2b3861") || !license.includes("GNU General Public License") || !license.includes("version 3"))
     throw new Error("Unexpected ffprobe version/license");
