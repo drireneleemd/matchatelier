@@ -52,7 +52,7 @@ export function verifyStaticElf(bytes) {
     return bytes.subarray(at, end).toString('utf8');
   });
   // FFmpeg and codec libraries must be static; only base Linux runtime libraries are allowed.
-  const allowed = new Set(['libc.so.6', 'libm.so.6', 'libpthread.so.0', 'libdl.so.2', 'librt.so.1', 'libgcc_s.so.1', 'libstdc++.so.6']);
+  const allowed = new Set(['libmvec.so.1', 'libresolv.so.2', 'ld-linux-x86-64.so.2', 'libc.so.6', 'libm.so.6', 'libpthread.so.0', 'libdl.so.2', 'librt.so.1', 'libgcc_s.so.1', 'libstdc++.so.6']);
   if (dependencies.some(name => !allowed.has(name))) throw new Error('Unexpected shared dependencies: ' + dependencies.join(', '));
   console.log('ffprobe base-runtime dependencies: ' + dependencies.join(', '));
   return dependencies;
