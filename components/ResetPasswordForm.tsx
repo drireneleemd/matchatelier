@@ -1,14 +1,14 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/components/LocaleProvider";
 import { coachingText } from "@/lib/i18n/coaching";
 
 function Inner() {
   const locale = useLocale();
-  const t = (text: string) => coachingText(locale, text);
+  const t = useCallback((text: string) => coachingText(locale, text), [locale]);
   const router = useRouter();
   const code = useSearchParams().get("code");
   const [password, setPassword] = useState("");
@@ -29,7 +29,7 @@ function Inner() {
       if (!user) setError(t("This reset link is invalid or expired. Request a new one."));
       else setReady(true);
     })();
-  }, [code]);
+  }, [code, t]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();

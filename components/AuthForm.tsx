@@ -32,7 +32,7 @@ export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) 
     if (!supabase) { setError(t("Authentication is temporarily unavailable. Please try again later.")); return; }
     const errors = mode === "forgot"
       ? validateEmail(email) : validateCredentials({ email, password });
-    if (errors.length) { setError(t("Please check your email and password. Password must be at least 8 characters.")); return; }
+    if (errors.length) { setError(t(mode === "forgot" ? "Please check your email address." : "Please check your email and password. Password must be at least 8 characters.")); return; }
     setBusy(true);
     try {
       const origin = window.location.origin;
@@ -58,7 +58,7 @@ export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) 
         if (err) throw err;
         setNotice(t("If an account exists for that email, a password reset link is on its way."));
       }
-    } catch (err) {
+    } catch {
       setError(t("Something went wrong. Try again."));
     } finally { setBusy(false); }
   }
