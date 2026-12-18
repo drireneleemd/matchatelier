@@ -4,7 +4,7 @@ on:
   pull_request:
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     env:
       AUDIO_FFPROBE_PATH: /usr/bin/ffprobe
       AUDIO_FFMPEG_PATH: /usr/bin/ffmpeg
@@ -23,6 +23,16 @@ jobs:
       - run: npm run test:ai
       - run: npm run build
       - run: npm run verify:checkpoint
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Native browser recovery and recorder DOM behavior
         timeout-minutes: 5
         run: |
