@@ -5,6 +5,8 @@ export const coachingZh: Readonly<Record<string, string>> = {
 "First session or device change: environment check":"首次面試或更換裝置：環境檢查",
 "My microphone and speakers are correct, my voice is clear, and my room is quiet.":"麥克風與喇叭設定正確、聲音清晰，且環境安靜。",
 "We could not access your microphone. Check your browser permissions and try again.":"無法使用麥克風。請檢查瀏覽器權限後重試。",
+"Microphone unavailable. Enable microphone access or switch browsers and retry.":"無法使用麥克風。請開啟麥克風權限或更換瀏覽器後重試。",
+"Microphone connected. Record a short answer and replay it to check your sound.":"麥克風已連線。請錄製一小段回答並重播，以確認收音正常。",
 "I understand this session records my voice. My recordings are stored privately, used to transcribe my answers and generate feedback, and raw audio is deleted after 7 days. I can replay or re-record each answer before submitting.":"我了解本次面試會錄製我的聲音。錄音將私密儲存，用於產生逐字稿與回饋，原始錄音於 7 天後刪除。提交前，我可以重播或重新錄製各題回答。",
 "I agree to recording for this session.":"我同意本次面試錄音。",
 "Per-question feedback plus a comprehensive assessment after at least 5 completed answers. Session limit: 30 recorded minutes.":"提供逐題回饋；完成至少 5 題回答後，另提供綜合評估。每次面試錄音上限為 30 分鐘。",

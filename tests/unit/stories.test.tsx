@@ -11,17 +11,17 @@ describe("pilot story validation", () => {
     expect(validateStory("title", "x".repeat(12001))).toBeTruthy();
     expect(validateStory("title", "An honest experience.")).toBeNull();
   });
-  it("shows the full dashboard with one saved story and included audio awaiting recording setup", () => {
+  it("shows the full dashboard with one saved story and customer-facing audio information", () => {
     const html = renderToString(<Dashboard storyCount={1} storyAllowed />);
     expect(html).toContain("1 / 1");
     expect(html).toContain('href="/story"');
-    expect(html).toContain("Included in your pilot: speech pace and filler-word feedback.");
-    expect(html).toContain("Recording setup in progress");
+    expect(html).toContain("Speech pace and filler-word insights from your answers.");
+    expect(html).toContain("Voice feedback");
     expect(html).not.toMatch(/delivery analysis.*locked/i);
     expect(html).toContain("Recent Sessions");
   });
   it("does not display a fake zero when Story data cannot load", () => {
-    expect(renderToString(<Dashboard />)).toContain("Unavailable");
+    expect(renderToString(<Dashboard />)).toContain("—");
   });
   it("migration enforces RPC-only writes, transaction lock, owner and grant checks", () => {
     const sql = readFileSync("supabase/migrations/20261217000007_pilot_story.sql", "utf8");
