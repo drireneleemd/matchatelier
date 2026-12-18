@@ -2,7 +2,7 @@ import { isAbsolute, resolve } from "node:path";
 
 /** Deployment-owned paths only. Never fall back to PATH or download at runtime. */
 export function resolveFfprobePath(
-  env: { AUDIO_FFPROBE_PATH?: string } = process.env,
+  env: { AUDIO_FFPROBE_PATH?: string } = { AUDIO_FFPROBE_PATH: process.env.AUDIO_FFPROBE_PATH },
   platform: string = process.platform,
   arch: string = process.arch,
   cwd: string = process.cwd(),
