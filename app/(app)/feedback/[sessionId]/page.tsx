@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import FeedbackStateView from "@/components/FeedbackStateView";
 import { requireUser } from "@/lib/auth/require-user";
-import { createFeedbackServiceForUser } from "@/lib/feedback/factory";
+import { createClient } from "@/lib/supabase/server";
+import { getAnalysisFeedbackState } from "@/lib/analysis/report";
 import { SessionNotFoundError } from "@/lib/sessions/types";
 
 export const metadata: Metadata = {
@@ -20,8 +21,9 @@ export default async function Page({
 }) {
   const { sessionId } = await params;
   await requireUser(`/feedback/${sessionId}`);
-  const ctx = await createFeedbackServiceForUser();
-  if (!ctx) {
+  const db = await createClient();
+  const user = db ? (await db.auth.getUser()).data.user : null;
+  if (!db || !user) {
     return (
       <FeedbackStateView
         sessionId={sessionId}

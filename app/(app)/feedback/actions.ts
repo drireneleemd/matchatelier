@@ -1,25 +1,15 @@
 "use server";
-
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createFeedbackServiceForUser } from "@/lib/feedback/factory";
+import { requestAnalysisForUser } from "@/lib/analysis/request";
+import { PILOT_RECORDING_READY, PILOT_RECORDING_UNAVAILABLE_TEXT } from "@/lib/pilot";
 
-/**
- * Generate/retry feedback for a finished session (B07/B08).
- * Processing runs inline in this request (MVP; job row is durable
- * first, so state survives a crash and retry is idempotent).
- */
+/** Idempotent enqueue only; does not reset exhausted jobs or invoke legacy analysis. */
 export async function generateFeedback(formData: FormData) {
+  if (!PILOT_RECORDING_READY) redirect(`/practice?error=${encodeURIComponent(PILOT_RECORDING_UNAVAILABLE_TEXT)}`);
   const sessionId = String(formData.get("sessionId") ?? "");
-  const ctx = await createFeedbackServiceForUser();
-  if (!ctx) redirect("/feedback");
-  try {
-    await ctx.service.generateFeedback(ctx.userId, sessionId);
-  } catch {
-    // State is read back from the job/session rows on the page.
-  }
-  revalidatePath("/feedback");
+  let failed = false;
+  try { await requestAnalysisForUser(sessionId); } catch { failed = true; }
   revalidatePath(`/feedback/${sessionId}`);
-  revalidatePath("/dashboard");
-  redirect(`/feedback/${encodeURIComponent(sessionId)}`);
+  redirect(`/feedback/${encodeURIComponent(sessionId)}${failed ? "?error=Feedback%20request%20unavailable" : ""}`);
 }
