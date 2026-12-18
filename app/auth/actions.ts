@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -153,5 +154,6 @@ export async function updateSettings(
     feedback_language: input.feedbackLanguage,
   });
   if (error) return { error: `Could not save settings: ${error.message}` };
+  revalidatePath("/", "layout");
   return { saved: true };
 }
