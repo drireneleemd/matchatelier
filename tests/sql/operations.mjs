@@ -40,3 +40,28 @@ sql(`update public.jobs set status='queued',available_at=now()-interval '16 minu
 assert.ok(JSON.parse(sql("select public.a2_queue_health()")).overdue>=1);
 sql(`update public.jobs set status='cancelled' where id='${rollbackJob}'`);
 console.log("PASS recovery service isolation, 12-way idempotency, terminal cancellation, retained spend, rollback and queue-age alarm");
+
+const take=randomUUID(),answer=randomUUID(),retryJob=randomUUID();
+sql(`update public.sessions set status='submitted' where id='${rollbackSession}';
+insert into public.answers(id,owner_id,session_id,position,question_version_id)
+select '${answer}','${owner}','${rollbackSession}',1,id from public.question_versions limit 1;
+insert into public.audio_attempts(id,owner_id,session_id,answer_id,object_path,mime,status,selected,expires_at,duration_ms,stopped_at)
+values('${take}','${owner}','${rollbackSession}','${answer}','synthetic/ops.webm','audio/webm','uploaded',true,now()+interval '1 day',1000,now());
+insert into public.jobs(id,owner_id,session_id,kind,status,idempotency_key,payload,attempt_count)
+values('${retryJob}','${owner}','${rollbackSession}','transcribe_audio','failed','retry-ops',jsonb_build_object('attemptId','${take}'),3);`);
+const retryRequest=randomUUID();
+const retryCall=id=>`select public.a2_recover_job('${retryJob}','${id}','retry','${owner}','provider_outage')`;
+await Promise.all(Array.from({length:12},()=>race(retryCall(retryRequest))));
+assert.equal(sql(`select attempt_count||':'||transcription_attempt_limit from public.jobs where id='${retryJob}'`),"3:6");
+assert.equal(sql(`select count(*) from public.audit_events where id='${retryRequest}'`),"1");
+let claimed=JSON.parse(sql("select row_to_json(j) from public.a2_claim_transcription(300) j"));
+assert.equal(claimed.id,retryJob);assert.equal(claimed.attempt_count,4);
+sql(`select public.a2_finish_job('${retryJob}','${claimed.lease_token}','provider_outage',true)`);
+assert.equal(sql(`select status from public.jobs where id='${retryJob}'`),"queued");
+sql(`update public.jobs set status='failed',attempt_count=6 where id='${retryJob}'`);
+sql(retryCall(randomUUID()));
+assert.equal(sql(`select transcription_attempt_limit from public.jobs where id='${retryJob}'`),"9");
+sql(`update public.jobs set status='failed',attempt_count=9 where id='${retryJob}'`);
+assert.throws(()=>sql(retryCall(randomUUID())));
+sql(`update public.jobs set status='cancelled' where id='${retryJob}'`);
+console.log("PASS audited 12-way retry, monotonic attempts, extended retry finish, bounded two manual recoveries");
