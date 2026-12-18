@@ -5,7 +5,12 @@ ffmpeg-n8.1.4-43-gfc652537fd-linux64-lgpl-8.1.tar.xz.
 Archive SHA-256: ed541c21d5b93e18357e8b445e5f23e1e55981c6ad9ccc69ccde652acd523bbf
 Archive size: 56,533,072 bytes. Pin verified against upstream release asset metadata.
 Build downloads only this dated URL, verifies SHA-256 before extraction/execution,
-and rejects dynamic ELF, GPL/nonfree/version3 configuration or a non-LGPL-2.1 notice.
+and rejects shared FFmpeg/codec libraries, non-allowlisted ELF dependencies,
+GPL/nonfree/version3 configuration or a non-LGPL-2.1 notice. FFmpeg libraries
+must be static (--enable-static --disable-shared); the executable may link
+base Linux runtime libraries. This is not a fully static/musl executable.
+The dependency list is recorded in its manifest; Preview runtime execution
+is required to confirm the deployment image supplies compatible base libraries.
 The executable's own -L and -version output and SHA-256 manifest ship server-only.
 No runtime download, public executable, or rolling latest URL.
 Upstream: https://github.com/FFmpeg-Builds/FFmpeg-Builds
