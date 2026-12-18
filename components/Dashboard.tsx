@@ -1,7 +1,7 @@
 "use client";
 import { useCoachingText } from "@/components/CoachingText";
 import Link from "next/link";
-import { PILOT_SESSION_LIMIT, PILOT_SESSION_SCOPE_TEXT } from "@/lib/pilot";
+import { PILOT_SESSION_LIMIT } from "@/lib/pilot";
 import type { SessionStatus } from "@/lib/sessions/types";
 
 export interface DashboardSession {
@@ -35,12 +35,10 @@ function formatDate(iso: string): string {
  * the honest empty state. No fabricated counts or takeaways. */
 export default function Dashboard({
   sessions = [],
-  loadError = null,
   storyCount = null,
   storyAllowed = false,
 }: {
   sessions?: DashboardSession[];
-  loadError?: string | null;
   storyCount?: number | null;
   storyAllowed?: boolean;
 }) {
@@ -55,7 +53,7 @@ export default function Dashboard({
 
   return (
     <>
-      <section aria-labelledby="dashboard-heading">
+      <section className="dashboard-hero" aria-labelledby="dashboard-heading">
         <h1 id="dashboard-heading">{t("Welcome to MatchAtelier")}</h1>
         <p className="lede dashboard-lede">
           {t("Practice realistic residency interviews, get structured feedback, and turn your experiences into clear, compelling answers.")}

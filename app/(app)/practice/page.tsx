@@ -27,7 +27,7 @@ export default async function Page({
   const params = await searchParams;
   const locale = await getLocale();
   const recordingReady = Boolean(user.email_confirmed_at) && recordingEnabledForUser(user.id);
-  const error = typeof params.error === "string" ? coachingNotice("en", params.error) : null;
+  const error = typeof params.error === "string" ? coachingNotice(locale, params.error) : null;
   const finished = params.finished === "1";
   const abandoned = params.abandoned === "1";
 
@@ -46,7 +46,7 @@ export default async function Page({
 
   return (
     <section aria-labelledby="practice-heading">
-      <h1 id="practice-heading"><CoachingCopy text="Mock Interview" /></h1>
+      <header className="page-heading practice-heading"><p className="eyebrow"><CoachingCopy text="PRACTICE" /></p><h1 id="practice-heading"><CoachingCopy text="Mock Interview" /></h1>
 
       {error ? <p className="form-error" role="alert"><CoachingCopy text={error} /></p> : null}
       {finished ? (

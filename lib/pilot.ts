@@ -39,4 +39,4 @@ export const PILOT_SESSION_COST_CEILING_USD = 1;
 export const PILOT_MONTHLY_COST_CEILING_USD = 50;
 export const PILOT_RECORDING_READY = false;
 export const PILOT_SESSION_SCOPE_TEXT = "One full recorded interview session: up to 6 questions or 30 recorded minutes, whichever comes first. No per-answer time limit; each answer can use the remaining session recording time.";
-export const PILOT_RECORDING_UNAVAILABLE_TEXT = "Recording is required and is not available on this deployment yet. Your allowance is unchanged. Your Story Bank remains available.";
+export const PILOT_RECORDING_UNAVAILABLE_TEXT = "Microphone access is required to start an interview. Please try again later.";

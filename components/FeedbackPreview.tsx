@@ -57,7 +57,7 @@ export default function FeedbackPreview() {
         ))}
       </div>
 
-      <div className="feedback-grid">
+      <div className="feedback-grid report-layout">
         <section className="card" aria-labelledby="questions-heading">
           <h2 id="questions-heading">{t("Questions")}</h2>
           <p>{t("Your session questions will appear here.")}</p>

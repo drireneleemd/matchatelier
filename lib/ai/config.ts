@@ -49,7 +49,7 @@ export function aiUnavailableReason(config: AiConfig): string | null {
   if (config.providerName === "openai") {
     return config.apiKey
       ? null
-      : "AI feedback is not configured yet on this deployment.";
+      : "Feedback is temporarily unavailable. Please try again later.";
   }
   return `AI provider "${config.providerName}" is not supported yet.`;
 }
