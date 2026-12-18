@@ -39,7 +39,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
       <div className="tabs" role="tablist" aria-label="Feedback views">
         {TABS.map((tab, i) => (
           <button
-            key={t(tab)}
+            key={tab}
             type="button"
             role="tab"
             aria-selected={i === 1}
@@ -47,14 +47,14 @@ export default function FeedbackReport({ report }: { report: Report }) {
             aria-disabled={i !== 1}
             className={i === 1 ? "tab tab-active" : "tab"}
           >
-            {tab}
+            {t(tab)}
           </button>
         ))}
       </div>
 
       <div className="feedback-grid">
         <section className="card" aria-labelledby="questions-heading">
-          <h2 id="questions-heading">Questions ({report.answers.length})</h2>
+          <h2 id="questions-heading">{t("Questions")} ({report.answers.length})</h2>
           <ol className="question-list">
             {report.answers.map((a) => (
               <li key={a.answerId}>
