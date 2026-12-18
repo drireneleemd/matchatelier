@@ -1,3 +1,6 @@
+## A1 recorder integration checkpoint
+Recorder now uses CaptureRecovery with serialized IndexedDB snapshots, Web Lock before begin/recovery, explicit original-answer recovery, retained bytes until finalize, cap-preserving partial countdown. Five executable injected-storage behavioral cases added; these are not native-browser IndexedDB/React DOM evidence. Previous head 7849423 CI 50189421894 green. This head CI pending. Remaining: native IndexedDB/recorder UI tests; orphan/token and cleanup/finalization races; executable SQL concurrency; scheduler configuration/activation runbook; live Supabase/browser/deployment media validation. PR #3 draft; A0 closed; no live changes.
+
 ## A1 recovery foundation checkpoint
 Added transactional IndexedDB capture storage and browser-owned origin-wide Web Lock primitives. Unsupported browsers fail closed. This checkpoint is foundation only: recorder integration, tests, partial-cap recovery, SQL races/orphans and scheduler remain OPEN. CI pending. PR #3 remains draft; no live changes.
 
