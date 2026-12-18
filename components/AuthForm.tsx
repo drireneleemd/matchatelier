@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { AUTH_NOT_CONFIGURED_MESSAGE } from "@/lib/auth/config";
+import { useLocale } from "@/components/LocaleProvider";
+import { coachingText } from "@/lib/i18n/coaching";
 import { validateCredentials, validateEmail } from "@/lib/auth/validation";
 import { safeNextPath } from "@/lib/auth/routes";
 
@@ -14,6 +15,8 @@ const TITLES: Record<Mode, string> = {
 };
 
 export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
+  const locale = useLocale();
+  const t = (text: string) => coachingText(locale, text);
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,10 +29,10 @@ export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) 
     e.preventDefault();
     setError(null); setNotice(null);
     const supabase = createClient();
-    if (!supabase) { setError(AUTH_NOT_CONFIGURED_MESSAGE); return; }
+    if (!supabase) { setError(t("Authentication is temporarily unavailable. Please try again later.")); return; }
     const errors = mode === "forgot"
       ? validateEmail(email) : validateCredentials({ email, password });
-    if (errors.length) { setError(errors.join(" ")); return; }
+    if (errors.length) { setError(t("Please check your email and password. Password must be at least 8 characters.")); return; }
     setBusy(true);
     try {
       const origin = window.location.origin;
@@ -40,7 +43,7 @@ export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) 
         });
         if (err) throw err;
         if (!data.session)
-          setNotice("Check your email to verify your account, then sign in.");
+          setNotice(t("Check your email to verify your account, then sign in."));
         else router.push("/onboarding");
       } else if (mode === "login") {
         const { error: err } = await supabase.auth.signInWithPassword({
@@ -53,24 +56,24 @@ export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) 
         const { error: err } = await supabase.auth.resetPasswordForEmail(
           email.trim(), { redirectTo: `${origin}/reset-password` });
         if (err) throw err;
-        setNotice("If an account exists for that email, a password reset link is on its way.");
+        setNotice(t("If an account exists for that email, a password reset link is on its way."));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
+      setError(t("Something went wrong. Try again."));
     } finally { setBusy(false); }
   }
 
   if (!configured)
-    return <p role="status" className="card">{AUTH_NOT_CONFIGURED_MESSAGE}</p>;
+    return <p role="status" className="card">{t("Authentication is temporarily unavailable. Please try again later.")}</p>;
 
   return (
     <form onSubmit={onSubmit} className="auth-form" noValidate>
-      <h1>{TITLES[mode]}</h1>
-      <label htmlFor="email">Email</label>
+      <h1>{t(TITLES[mode])}</h1>
+      <label htmlFor="email">{t("Email")}</label>
       <input id="email" type="email" autoComplete="email" required
         value={email} onChange={(e) => setEmail(e.target.value)} />
       {mode !== "forgot" && (<>
-        <label htmlFor="password">Password</label>
+        <label htmlFor="password">{t("Password")}</label>
         <input id="password" type="password" required minLength={8}
           autoComplete={mode === "signup" ? "new-password" : "current-password"}
           value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -78,15 +81,15 @@ export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) 
       {error && <p role="alert" className="form-error">{error}</p>}
       {notice && <p role="status" className="form-notice">{notice}</p>}
       <button type="submit" disabled={busy}>
-        {busy ? "Working…" : TITLES[mode]}
+        {busy ? t("Working…") : t(TITLES[mode])}
       </button>
       <p className="auth-links">
         {mode === "login" && (<>
-          <Link href="/signup">Create account</Link>{" · "}
-          <Link href="/forgot-password">Forgot password?</Link>
+          <Link href="/signup">{t("Create account")}</Link>{" · "}
+          <Link href="/forgot-password">{t("Forgot password?")}</Link>
         </>)}
-        {mode === "signup" && <Link href="/login">Already have an account? Sign in</Link>}
-        {mode === "forgot" && <Link href="/login">Back to sign in</Link>}
+        {mode === "signup" && <Link href="/login">{t("Already have an account? Sign in")}</Link>}
+        {mode === "forgot" && <Link href="/login">{t("Back to sign in")}</Link>}
       </p>
     </form>
   );

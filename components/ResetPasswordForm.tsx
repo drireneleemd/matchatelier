@@ -3,14 +3,17 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { AUTH_NOT_CONFIGURED_MESSAGE } from "@/lib/auth/config";
+import { useLocale } from "@/components/LocaleProvider";
+import { coachingText } from "@/lib/i18n/coaching";
 
 function Inner() {
+  const locale = useLocale();
+  const t = (text: string) => coachingText(locale, text);
   const router = useRouter();
   const code = useSearchParams().get("code");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(
-    createClient() ? null : AUTH_NOT_CONFIGURED_MESSAGE);
+    createClient() ? null : t("Authentication is temporarily unavailable. Please try again later."));
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -20,10 +23,10 @@ function Inner() {
     (async () => {
       if (code) {
         const { error: err } = await supabase.auth.exchangeCodeForSession(code);
-        if (err) { setError("This reset link is invalid or expired. Request a new one."); return; }
+        if (err) { setError(t("This reset link is invalid or expired. Request a new one.")); return; }
       }
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) setError("This reset link is invalid or expired. Request a new one.");
+      if (!user) setError(t("This reset link is invalid or expired. Request a new one."));
       else setReady(true);
     })();
   }, [code]);
@@ -32,24 +35,24 @@ function Inner() {
     e.preventDefault();
     const supabase = createClient();
     if (!supabase) return;
-    if (password.length < 8) { setError("Password must be at least 8 characters."); return; }
+    if (password.length < 8) { setError(t("Password must be at least 8 characters.")); return; }
     setBusy(true);
     const { error: err } = await supabase.auth.updateUser({ password });
     setBusy(false);
-    if (err) setError(err.message);
+    if (err) setError(t("Something went wrong. Try again."));
     else router.push("/dashboard");
   }
 
   return (
     <form onSubmit={onSubmit} className="auth-form" noValidate>
-      <h1>Set a new password</h1>
-      <label htmlFor="password">New password</label>
+      <h1>{t("Set a new password")}</h1>
+      <label htmlFor="password">{t("New password")}</label>
       <input id="password" type="password" autoComplete="new-password" required
         minLength={8} value={password} disabled={!ready}
         onChange={(e) => setPassword(e.target.value)} />
       {error && <p role="alert" className="form-error">{error}</p>}
       <button type="submit" disabled={!ready || busy}>
-        {busy ? "Working…" : "Update password"}
+        {busy ? t("Working…") : t("Update password")}
       </button>
     </form>
   );
