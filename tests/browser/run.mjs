@@ -199,6 +199,8 @@ try {
   assert.equal(await mic.locator("fieldset").count(),0);
   assert.ok(await mic.locator('button[type="submit"]').isEnabled());
   await mic.evaluate(()=>{window.deviceVersion="two";navigator.mediaDevices.dispatchEvent(new Event("devicechange"));});
+  // Native EventTarget updates are batched; await the React commit, not a fixed delay.
+  await mic.waitForFunction(()=>document.querySelector('button[type="submit"]').disabled);
   assert.ok(await mic.locator('button[type="submit"]').isDisabled());
   await recordReplay();
   assert.equal(await mic.locator("fieldset").count(),1);
