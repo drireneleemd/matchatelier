@@ -1,3 +1,4 @@
+import { assertRequestBound } from "./bounds";
 import { estimateCostUsd } from "./pricing";
 import {
   buildAnalyzeAnswerPrompt,
@@ -75,6 +76,8 @@ export class OpenAiProvider implements AiProvider {
     json: unknown;
     usage: AiResult<unknown>["usage"];
   }> {
+    const body = JSON.stringify({model:this.model,messages:[{role:"system",content:prompt.system},{role:"user",content:prompt.user}],max_completion_tokens:maxOutputTokens,response_format:{type:"json_schema",json_schema:{name:schemaName,strict:true,schema}}});
+    assertRequestBound(body);
     let response: Response;
     try {
       response = await this.fetchFn(OPENAI_CHAT_URL, {
@@ -83,18 +86,7 @@ export class OpenAiProvider implements AiProvider {
           "Content-Type": "application/json",
           Authorization: `Bearer ${this.apiKey}`,
         },
-        body: JSON.stringify({
-          model: this.model,
-          messages: [
-            { role: "system", content: prompt.system },
-            { role: "user", content: prompt.user },
-          ],
-          max_completion_tokens: maxOutputTokens,
-          response_format: {
-            type: "json_schema",
-            json_schema: { name: schemaName, strict: true, schema },
-          },
-        }),
+        body,
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch {

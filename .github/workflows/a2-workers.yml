@@ -24,3 +24,4 @@ jobs:
         env:
           A2_WORKER_ORIGIN: ${{ vars.A2_WORKER_ORIGIN }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          JOBS_WORKER_SECRET: ${{ secrets.JOBS_WORKER_SECRET }}

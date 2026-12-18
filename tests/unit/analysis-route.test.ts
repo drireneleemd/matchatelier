@@ -1,6 +1,6 @@
 import {afterEach,describe,it,expect,vi} from "vitest";
 vi.mock("@/lib/supabase/service",()=>({createServiceClient:vi.fn(()=>({}))}));
-vi.mock("@/lib/ai",()=>({createAiProvider:vi.fn(()=>({provider:{name:"openai"},config:{maxOutputTokens:1400}}))}));
+vi.mock("@/lib/ai",()=>({createAiProvider:vi.fn(()=>({provider:{name:"openai",model:"fixture"},config:{maxOutputTokens:1400}}))}));
 vi.mock("@/lib/analysis/worker",()=>({runAnalysisOnce:vi.fn(async()=>({kind:"idle"}))}));
 import {POST} from "@/app/api/jobs/analysis/route";
 import {runAnalysisOnce} from "@/lib/analysis/worker";
@@ -20,6 +20,11 @@ describe("analysis endpoint gates",()=>{
   expect((await POST(request())).status).toBe(503);
   expect(runAnalysisOnce).not.toHaveBeenCalled();
   vi.stubEnv("A2_ANALYSIS_CALL_CEILING_MICROUSD","10000");
+  expect((await POST(request())).status).toBe(503);
+  vi.stubEnv("A2_BILLING_ENVELOPE_APPROVED","true");
+  vi.stubEnv("A2_BILLING_REVIEWED_MODEL","fixture");
+  vi.stubEnv("A2_INPUT_MICROUSD_PER_MILLION","1000");
+  vi.stubEnv("A2_OUTPUT_MICROUSD_PER_MILLION","1000");
   expect((await POST(request())).status).toBe(200);
   expect(runAnalysisOnce).toHaveBeenCalledOnce();
  });

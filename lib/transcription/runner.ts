@@ -1,3 +1,4 @@
+import {transcriptionEnvelope} from "@/lib/ai/bounds";
 import { createServiceClient } from "@/lib/supabase/service";
 import { createTranscriptionProvider, createTranscriptionFallback } from "./provider";
 import { TranscriptionError } from "./types";
@@ -6,6 +7,7 @@ export async function runTranscriptionWorker() {
  if(process.env.A2_TRANSCRIPTION_WORKER_ENABLED!=="true") return {status:"disabled" as const};
  const provider=createTranscriptionProvider();
  const ceiling=transcriptionCeiling(process.env);
+ transcriptionEnvelope(process.env,ceiling);
  const db=createServiceClient();
  if(!db) throw new Error("transcription_storage_not_configured");
  const {data:jobs,error}=await db.rpc("a2_claim_transcription",{p_lease_seconds:300});
