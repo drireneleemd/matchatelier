@@ -1,31 +1,48 @@
-# A2 worker operations — implementation checkpoint, NOT activation-ready
+# A2 scheduler and recovery runbook
+Status: engineering checkpoint, NOT release-ready. PR #4 remains draft; A0 closed.
 
-PR #4 stays draft. A0 stays closed. Neither endpoint is activated by this document.
-Remaining engineering gates: replace legacy submit/inline settlement; compatible report reader and metrics; actual end-to-end bilingual evaluation; scheduler implementation and recovery drills.
+## Runner and activation
+GitHub Actions workflow .github/workflows/a2-workers.yml is the selected worker runner.
+It schedules every five minutes on main, with workflow_dispatch for an operator tick.
+It is disabled unless repository variable A2_WORKER_SCHEDULER_ENABLED equals true.
+GitHub scheduled runs can be delayed; five minutes is not a processing SLA.
+The existing Vercel daily audio-retention cron remains separate and unchanged.
 
-## Current worker contracts
-POST /api/jobs/transcription and POST /api/jobs/analysis require Authorization: Bearer CRON_SECRET.
-Analysis additionally requires A2_ANALYSIS_WORKER_ENABLED=true, real AI provider, service credentials and A2_ANALYSIS_CALL_CEILING_MICROUSD.
-A call ceiling must cover the configured model, worst allowed prompt and output, including summary input. An arbitrary positive ceiling is NOT evidence of a safe cost bound. Verify provider pricing and input limits before enabling.
-Analysis does one provider call per invocation, checkpoints each validated answer then summary, and atomically publishes/settles through a2_publish_analysis.
-Each invocation reserves/dispatches its own hold. Provider errors, timeouts and response loss retain dispatched ceilings; never release unknown outcomes using legacy estimated prices.
-Successful checkpoints retain monotonic attempt audit rows; failures and expired leases consume a separate bounded failure budget.
+Before activation: merge approval, exact-head CI green, isolated staging migration validation, provider budget-bound validation and observed live staging tests.
+Configure GitHub production environment variable A2_WORKER_ORIGIN to the canonical HTTPS origin and secret CRON_SECRET matching deployment.
+Set deployment A2_TRANSCRIPTION_WORKER_ENABLED=true and A2_ANALYSIS_WORKER_ENABLED=true only after acceptance.
+Configure both approved call ceilings and required real-provider/service credentials.
+Do not enable scheduler while either worker is disabled: non-2xx responses fail the workflow.
+Manual dispatch also requires main and the activation variable; it is not a bypass.
 
-## Scheduler requirements (still to implement)
-No fire-and-forget invocation from a browser request. Deployment-owned scheduler must invoke authenticated POST, observe response and retry infrastructure failures.
-Existing daily retention cron is NOT a suitable analysis scheduler and is unchanged.
-Do not configure Vercel GET cron against POST-only routes. Required schedule/runner selection and executable auth/recovery tests remain engineering work, not merely live validation.
+## Execution contract
+scripts/a2-scheduler.mjs awaits both authenticated POST endpoints, refuses HTTP redirects and bounds each request to 130 seconds.
+At most four rounds per scheduled run; no fire-and-forget request. One analysis provider call per invocation.
+The workflow has a 12-minute cap and non-cancelling concurrency group to avoid intentionally interrupting dispatched work.
+Only kind/result metadata is logged; provider payloads, transcripts, audio and secrets are excluded.
+HTTP failures or unhealthy worker results fail the workflow. Configure and verify responsible operator notifications before launch.
+A healthy tick is not backlog monitoring; queue-age and dead-job alarm implementation remains an engineering gate.
 
-## Recovery and reconciliation
-Disable both workers first on unexpected spend, repeated provider failures or inconsistent report state.
-Inspect only job IDs/status/lease expiry/failure counts/hold state; never log transcripts, audio, credentials or provider bodies.
-Queued jobs are claimed only after available_at; expired running leases are recovered by their kind-specific claim RPC.
-Validated checkpoints survive recovery. A failure after dispatch can incur a duplicate billed call if checkpoint persistence was not acknowledged.
-Never manually mark a job succeeded, insert a settlement, delete attempt audit rows, or release dispatched cost holds to force progress.
-An exhausted job remains failed and its allowance remains reserved pending an authorized audited recovery/release implementation. No user retry endpoint may reset bounded failures automatically.
-Publication response loss is safe: inspect delivered report and settled reservation before any action. Publication and allowance settlement must remain one transaction.
+## Costs
+Every analysis call reserves and dispatches a lease-fenced atomic hold before contacting a provider.
+Dispatched ceilings are retained on errors, timeouts and uncertain outcomes; legacy estimates are not billing receipts.
+An arbitrary positive ceiling does not establish a safe spend bound. Verify configured provider/model pricing, worst-case prompt/output bounds and summary growth before activation.
+Budget-bound proof/enforcement remains unfinished engineering work, not merely live validation.
 
-## Deployment evidence still required
-Apply complete migration chain on isolated staging; exact-head CI green; owner isolation, budget/concurrency and crash/recovery drills.
-Then verify real transcription/fallback, confirmed-input analysis, full and time-capped reports, English and Traditional Chinese explanations, observed scheduler invocation and privacy-safe alert delivery.
-No production migration, provider call, merge or release is authorized here.
+## Recovery
+Disable scheduler and both workers on unexpected spending, repeated provider failure or inconsistent delivered state.
+Inspect job IDs/status, available_at, lease expiry, failure count and hold state only.
+Kind-specific claims recover expired leases; validated checkpoints survive and successful attempt audit rows remain.
+Successful checkpoints do not consume the bounded failure budget. Failed calls and expired leases do.
+Provider response loss before checkpoint acknowledgement may require another billable call; retain the earlier dispatched hold.
+Never delete attempt audits, manually mark success, insert settlement rows or release unknown dispatched holds.
+An exhausted job remains failed with allowance reserved. Audited operator retry/release tooling is still unfinished.
+Publication/report/feedback/settlement/session completion are one transaction; inspect delivered state before acting after response loss.
+
+## Verified evidence and outstanding gates
+Commit 79650ef passed CI run 50202091959: verify, browser, sql-concurrency and actual migration-chain analysis-sql.
+This predates scheduler/legacy runtime hard-disable changes; do not treat it as final-head evidence.
+English and Traditional Chinese synthetic worker/resume and report-mapping unit tests exist; they are NOT full DB-backed end-to-end evaluation.
+Remaining engineering: DB-backed bilingual full/time-cap worker-to-render evaluation, budget-bound enforcement, audited exhausted-job recovery, backlog alarms, final exact-head CI and regression review.
+Then live validation: actual Groq/fallback and analysis, Supabase auth/RLS integration, deployment browser flow, observed scheduler/notifications, cost reconciliation.
+No production migration, provider call, scheduler activation, merge or release performed here.
