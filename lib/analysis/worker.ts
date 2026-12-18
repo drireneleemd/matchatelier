@@ -44,7 +44,7 @@ export async function runAnalysisOnce(db: SupabaseClient, provider: AiProvider, 
     return { kind: "delivered" };
   } catch {
     // Never leak transcript/provider response text to logs or HTTP.
-    await rpc("a2_finish_job", { p_id: job.id, p_token: job.lease_token, p_error: "analysis_attempt_failed", p_retryable: true });
+    await rpc("a2_fail_analysis", fence);
     return { kind: "failed" };
   }
 }
