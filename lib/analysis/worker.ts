@@ -28,7 +28,7 @@ export async function runAnalysisOnce(db: SupabaseClient, provider: AiProvider, 
       if (!await rpc("a2_dispatch_job_cost", { ...fence, p_hold: hold })) throw new Error("job_stale_lease");
       // Any error/timeout after dispatch retains the full approved ceiling.
       const result = missing
-        ? await provider.analyzeAnswer({ questionEn: missing.question_en, answerBody: missing.confirmed_text, language, maxOutputTokens })
+        ? await provider.analyzeAnswer({ questionEn: missing.question_en, answerBody: missing.confirmed_text, language, maxOutputTokens, applicantContext: inputs[0].applicant_context ?? {} })
         : await provider.summarizeSession({ items: inputs.map(row => ({ questionEn: row.question_en, answerBody: row.confirmed_text, feedback: parseAnswerFeedback(done.get(String(row.answer_id))) })), language, maxOutputTokens });
       const validated = missing ? parseAnswerFeedback(result.data) : parseSessionSummary(result.data);
       // Retain full hold: legacy provider estimates are not billing receipts.

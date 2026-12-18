@@ -64,6 +64,7 @@ export interface AnalyzeAnswerInput {
   answerBody: string;
   language: FeedbackLanguage;
   maxOutputTokens: number;
+  applicantContext?: Record<string, unknown>;
 }
 
 export interface SummarizeSessionInput {
@@ -74,6 +75,7 @@ export interface SummarizeSessionInput {
   }[];
   language: FeedbackLanguage;
   maxOutputTokens: number;
+  applicantContext?: Record<string, unknown>;
 }
 
 export interface AiProvider {
@@ -113,6 +115,6 @@ export class AiValidationError extends Error {
   }
 }
 
-export const PROMPT_VERSION = "feedback-v1";
+export const PROMPT_VERSION = "feedback-v2-profile-context";
 export const RUBRIC_VERSION = "rubric-v1";
 export const SCHEMA_VERSION = "feedback-schema-v1";

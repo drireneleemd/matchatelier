@@ -1,5 +1,5 @@
 import { canonicalSpecialty } from "./specialties";
-export const PROFILE_COLUMNS = "specialties,interview_year,match_year,contact_email,step1_status,step2_ck,step3,img_status,graduation_year,visa_need,prior_residency,research_experience,use_profile_context";
+export const PROFILE_COLUMNS = "specialties,interview_year,match_year,contact_email,step1_status,step2_ck,step3,img_status,graduation_year,visa_need,prior_residency,research_experience,use_profile_context,applicant_profile_saved";
 export interface ApplicantProfile {
  specialties: string[]; interview_year: number|null; match_year: number|null; contact_email: string|null;
  step1_status: string|null; step2_ck: number|null; step3: number|null; img_status: string|null;
@@ -19,9 +19,10 @@ export function parseApplicantProfile(form: FormData): ApplicantProfile | null {
  };
  const choice=(key:string,values:string[])=>{const value=text(key);if(value&&!values.includes(value))throw Error("invalid");return value||null;};
  try {
-  const values=form.getAll("specialties").map(String).map(s=>s.trim()).filter(Boolean);
+  const values=form.getAll("specialties").map(String).map(s=>s.trim());
   if(values.length>3)throw Error("invalid");
   const specialties=values.map((value,index)=>{
+   if(!value)return "";
    if(value==="other"){
     const other=text("specialtyOther"+index);
     if(!other||other.length>100||/[\u0000-\u001f]/.test(other))throw Error("invalid");
@@ -30,7 +31,7 @@ export function parseApplicantProfile(form: FormData): ApplicantProfile | null {
    const canonical=canonicalSpecialty(value);
    if(!canonical)throw Error("invalid");
    return canonical;
-  });
+  }).filter(Boolean);
   if(new Set(specialties.map(s=>s.toLowerCase())).size!==specialties.length)throw Error("invalid");
   const email=text("contactEmail");
   if(email&&(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))throw Error("invalid");

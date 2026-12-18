@@ -5,9 +5,9 @@ import { SPECIALTIES, canonicalSpecialty } from "@/lib/profile/specialties";
 import { EMPTY_PROFILE, type ApplicantProfile } from "@/lib/profile/validation";
 import { profileCopy } from "@/lib/profile/copy";
 
-export default function ApplicantProfileFields({ profile, accountEmail="" }: {profile?:Partial<ApplicantProfile>;accountEmail?:string}) {
+export default function ApplicantProfileFields({ profile, accountEmail="" }: {profile?:Partial<ApplicantProfile> & {applicant_profile_saved?:boolean};accountEmail?:string}) {
  const locale=useLocale(), t=profileCopy[locale];
- const [value,setValue]=useState<ApplicantProfile>(()=>({...EMPTY_PROFILE,...profile,contact_email:profile?.contact_email===undefined?accountEmail:profile.contact_email}));
+ const [value,setValue]=useState<ApplicantProfile>(()=>({...EMPTY_PROFILE,...profile,contact_email:profile?.applicant_profile_saved ? (profile.contact_email??null) : (profile?.contact_email??accountEmail)}));
  const [search,setSearch]=useState(["","",""]);
  const [slots,setSlots]=useState(()=>Array.from({length:3},(_,i)=>{
   const s=profile?.specialties?.[i]??"";return canonicalSpecialty(s)??(s?"other":"");

@@ -1,6 +1,6 @@
 "use server";
 
-import { parseApplicantProfile, profileError } from "@/lib/profile/validation";
+import { parseApplicantProfile, profileError as applicantProfileError } from "@/lib/profile/validation";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -103,7 +103,7 @@ export async function completeOnboarding(
     consentMarketing: formData.get("consentMarketing") === "on",
   };
   const applicant = formData.has("contactEmail") || formData.has("specialties") ? parseApplicantProfile(formData) : undefined;
-  if (applicant === null) return {error:profileError(input.feedbackLanguage)};
+  if (applicant === null) return {error:applicantProfileError(input.feedbackLanguage)};
   const errors = validateOnboarding(input);
   if (errors.length) return { error: errors[0] };
 
@@ -116,7 +116,7 @@ export async function completeOnboarding(
     id: user.id,
     display_name: input.displayName.trim(),
     feedback_language: input.feedbackLanguage,
-    ...(applicant ? {...applicant, specialty:applicant.specialties[0] ?? null} : {}),
+    ...(applicant ? {...applicant, applicant_profile_saved:true, specialty:applicant.specialties[0] ?? null} : {}),
   });
   if (profileError) return { error: "Could not save profile. Please retry." };
 
@@ -145,7 +145,7 @@ export async function updateSettings(
     feedbackLanguage: String(formData.get("feedbackLanguage") ?? ""),
   };
   const applicant = formData.has("contactEmail") || formData.has("specialties") ? parseApplicantProfile(formData) : undefined;
-  if (applicant === null) return {error:profileError(input.feedbackLanguage)};
+  if (applicant === null) return {error:applicantProfileError(input.feedbackLanguage)};
   const errors = validateProfileSettings(input);
   if (errors.length) return { error: errors[0] };
 
@@ -158,7 +158,7 @@ export async function updateSettings(
     id: user.id,
     display_name: input.displayName.trim(),
     feedback_language: input.feedbackLanguage,
-    ...(applicant ? {...applicant, specialty:applicant.specialties[0] ?? null} : {}),
+    ...(applicant ? {...applicant, applicant_profile_saved:true, specialty:applicant.specialties[0] ?? null} : {}),
     ...(applicant === undefined && formData.has("specialty") ? {specialty:String(formData.get("specialty")??"").trim() || null} : {}),
   });
   if (error) return { error: "Could not save settings. Please retry." };
