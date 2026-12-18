@@ -19,6 +19,6 @@ describe("Vercel retention activation and auth", () => {
  });
  it("declares exactly one daily Vercel scheduler and no pg_cron",()=>{
   const config=JSON.parse(readFileSync("vercel.json","utf8"));
-  expect(config.crons).toEqual([{path:"/api/cron/audio-retention",schedule:"0 4 * * *"}]);
+  expect(config.crons).toEqual([{path:"/api/cron/audio-retention",schedule:"0 6 * * *"}]);
  });
 });

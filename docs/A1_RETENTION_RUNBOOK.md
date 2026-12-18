@@ -1,6 +1,6 @@
 # A1 retention scheduler: Vercel Cron only
 
-Decision: retain the ONE Vercel Cron in vercel.json, daily 04:00 UTC. Do not also enable pg_cron, GitHub scheduled cleanup or another external scheduler. Endpoint has bearer authentication, a separate AUDIO_RETENTION_ENABLED switch, no caching and a 60-second declared execution budget. Project/plan support and production cron registration must be verified live; declaration is not activation.
+Decision: retain the ONE Vercel Cron in vercel.json, daily 06:00 UTC. Do not also enable pg_cron, GitHub scheduled cleanup or another external scheduler. Endpoint has bearer authentication, a separate AUDIO_RETENTION_ENABLED switch, no caching and a 60-second declared execution budget. Project/plan support and production cron registration must be verified live; declaration is not activation.
 
 ## Activation order (PM deployment owner)
 1. Keep A0 recording release gate CLOSED. Merge only after review/CI; apply migration 000008 once after 000001-000007 + seed, respecting PM ownership. Changed 000008 must not be replayed on an already migrated project.
