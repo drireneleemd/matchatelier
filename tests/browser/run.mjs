@@ -141,4 +141,78 @@ try {
   assert.equal(await setup.evaluate(()=>window.starts||0),0);
  }
  console.log("PASS bilingual selector popup 1/4/5/6 + Continue/Escape/cancel; no reservation or premature Start");
+
+ // Native MediaRecorder + decodable oscillator stream + actual HTML audio playback.
+ for (const locale of ["en","zh-Hant"]) {
+  const mic = await page();
+  await mic.evaluate(() => localStorage.clear());
+  async function mountMic() {
+   await mic.evaluate(locale => {
+    window.deviceVersion = window.deviceVersion || "one";
+    window.networkCalls=0; window.fetch=async()=>{window.networkCalls++;throw Error("no preflight network");};
+    const devices = new EventTarget();
+    devices.enumerateDevices=async()=>[{kind:"audioinput",deviceId:window.deviceVersion,groupId:"g"}];
+    devices.getUserMedia=async()=>{
+     if(window.denyMic) throw new DOMException("denied","NotAllowedError");
+     const ac=new AudioContext(); window.ac=ac;
+     const oscillator=ac.createOscillator(); const dest=ac.createMediaStreamDestination();
+     oscillator.connect(dest);oscillator.start();ac.resume();
+     const track=dest.stream.getAudioTracks()[0];
+     track.getSettings=()=>({deviceId:window.deviceVersion});
+     window.lastTrack=track; return dest.stream;
+    };
+    Object.defineProperty(navigator,"mediaDevices",{configurable:true,value:devices});
+    window.mountPreflight(locale);
+   },locale);
+   await mic.getByRole("button",{name:locale==="en"?"Continue":"繼續",exact:true}).click();
+   await mic.locator('[name="recordingConsent"]').check();
+  }
+  async function recordReplay() {
+   const toggle=mic.getByRole("button",{name:locale==="en"?"Test my microphone":"測試我的麥克風",exact:true});
+   await toggle.click();
+   const stop=mic.getByRole("button",{name:locale==="en"?"Stop microphone test":"停止麥克風測試",exact:true});
+   await stop.waitFor();
+   assert.match(await stop.innerText(),/■/);
+   await mic.waitForTimeout(650);
+   await stop.click();
+   await mic.locator("audio").waitFor();
+   assert.ok(await mic.locator('[name="micPreflight"]').isDisabled());
+   await mic.locator("audio").evaluate(async audio=>{await audio.play();});
+   await mic.waitForFunction(()=>document.querySelector("audio")?.currentTime>0);
+   await mic.waitForFunction(()=>!document.querySelector('[name="micPreflight"]').disabled);
+   await mic.locator('[name="micPreflight"]').check();
+   assert.equal(await mic.evaluate(()=>window.lastTrack.readyState),"ended");
+   assert.equal(await mic.evaluate(()=>window.networkCalls),0);
+  }
+  await mountMic();
+  await recordReplay();
+  assert.ok(await mic.locator('button[type="submit"]').isDisabled());
+  await mic.locator("fieldset input").check();
+  assert.ok(await mic.locator('button[type="submit"]').isEnabled());
+  await mic.locator('button[type="submit"]').click();
+  await mic.waitForFunction(()=>window.starts===1);
+  // New session: environment remembered, but recording/playback confirmation never reused.
+  await mic.reload(); await mic.waitForFunction(()=>window.capture);
+  await mountMic();
+  assert.ok(await mic.locator('button[type="submit"]').isDisabled());
+  await recordReplay();
+  assert.equal(await mic.locator("fieldset").count(),0);
+  assert.ok(await mic.locator('button[type="submit"]').isEnabled());
+  await mic.evaluate(()=>{window.deviceVersion="two";navigator.mediaDevices.dispatchEvent(new Event("devicechange"));});
+  assert.ok(await mic.locator('button[type="submit"]').isDisabled());
+  await recordReplay();
+  assert.equal(await mic.locator("fieldset").count(),1);
+  assert.ok(await mic.locator('button[type="submit"]').isDisabled());
+  await mic.getByRole("button",{name:locale==="en"?"Cancel":"取消",exact:true}).click();
+  await mic.getByRole("button",{name:locale==="en"?"Continue":"繼續",exact:true}).click();
+  await mic.locator('[name="recordingConsent"]').check();
+  await mic.evaluate(()=>{window.denyMic=true;});
+  await mic.getByRole("button",{name:locale==="en"?"Test my microphone":"測試我的麥克風",exact:true}).click();
+  await mic.getByRole("status").filter({hasText:locale==="en"?"No credits were reserved":"尚未預留任何額度"}).waitFor();
+  assert.ok(await mic.locator('button[type="submit"]').isDisabled());
+  assert.equal(await mic.evaluate(()=>window.networkCalls),0);
+  await mic.close();
+ }
+ console.log("PASS native microphone toggle, decoded playback, checkbox gate, per-session reset, remembered environment, device change and denial (en/zh-Hant)");
+
 } finally { await context.close(); await browser.close(); await new Promise(resolve=>server.close(resolve)); }
