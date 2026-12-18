@@ -7,11 +7,11 @@ describe("authoritative packet duration", () => {
   it.each(["", "pts_time=N/A|duration_time=0.02", "pts_time=0|duration_time=N/A", "pts_time=0|duration_time=0"])("fails closed for %s", input => {
     expect(() => packetDuration(input)).toThrow();
   });
-  it("scans a complete synthetic 24-minute packet list", () => {
-    const packets = Array.from({ length: 72000 }, (_, i) => `pts_time=${(i * 0.02).toFixed(3)}|duration_time=0.020`).join("\n");
-    expect(packetDuration(packets)).toBe(1440000);
+  it("scans a complete synthetic 30-minute packet list", () => {
+    const packets = Array.from({ length: 90000 }, (_, i) => `pts_time=${(i * 0.02).toFixed(3)}|duration_time=0.020`).join("\n");
+    expect(packetDuration(packets)).toBe(1800000);
   });
   it("rejects excessive capture", () => {
-    expect(() => packetDuration("pts_time=0|duration_time=1443")).toThrow();
+    expect(() => packetDuration("pts_time=0|duration_time=1803")).toThrow();
   });
 });
