@@ -5,6 +5,7 @@ import {LocaleProvider} from "@/components/LocaleProvider";
 import HomePage from "@/app/(public)/page";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import PublicLanguageSwitch from "@/components/PublicLanguageSwitch";
 import {coachingText,coachingZh} from "@/lib/i18n/coaching";
 it.each(["en","zh-Hant"] as const)("renders public copy in %s without changing links",locale=>{
  const html=renderToStaticMarkup(<LocaleProvider locale={locale}><SiteHeader locale={locale}/><HomePage/><SiteFooter/></LocaleProvider>);
