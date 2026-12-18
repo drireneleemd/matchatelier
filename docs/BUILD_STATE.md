@@ -1,3 +1,5 @@
+A2 checkpoint 2: service-only atomic AI cost-hold SQL + executable 50-way PostgreSQL cap/dispatch/settlement tests added. Not yet integrated into provider workers. No live changes; A2 incomplete; CI pending. Migration 000009 follows 000008.
+
 A2 checkpoint 1: adapters + deterministic metrics added; CI pending. A1 PR #3 merged 3578581 per PM; live wiring includes 000008. A2 remains incomplete; see docs/A2_ACCEPTANCE.md. Draft only, gate closed, no live changes.
 
 A1 scheduler checkpoint: ce35166 CI 50191904175 GREEN across verification/browser/PostgreSQL concurrency. Scheduler selected: Vercel Cron only (existing daily 06:00 UTC config), explicit activation switch after DB/env wiring, auth tests, bounded service requests, backlog failure signal and runbook in docs/A1_RETENTION_RUNBOOK.md. Finalized upload receipt fixes response-loss recovery without re-signing. This head CI pending. Remaining: live Supabase/browser/media deployment validation and deployment-owned scheduler activation/observed run + alarm wiring. PR #3 remains draft; A0 closed; no live activation/deploy/migration.

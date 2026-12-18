@@ -64,3 +64,5 @@ jobs:
       - run: psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/bootstrap.sql
       - run: psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261217000008_recording.sql
       - run: node tests/sql/concurrency.mjs
+      - run: psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261217000009_ai_budget.sql
+      - run: node tests/sql/ai-budget.mjs
