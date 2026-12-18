@@ -61,7 +61,7 @@ describe("shell components render accessibly", () => {
     const html = renderToString(<HomePage />);
     expect(html).toMatch(/Practice your residency interview/);
     expect(html).toMatch(/Bilingual coaching/);
-    expect(html).toMatch(/Story Bank/);
+    expect(html).toMatch(/Build a stronger story bank/);
     expect(html).not.toMatch(/pilot/i);
     expect(html).not.toMatch(/Create free account/i);
   });

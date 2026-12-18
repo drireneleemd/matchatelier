@@ -11,8 +11,9 @@ it.each(["en","zh-Hant"] as const)("renders public copy in %s without changing l
  const html=renderToStaticMarkup(<LocaleProvider locale={locale}><SiteHeader locale={locale}/><HomePage/><SiteFooter/></LocaleProvider>);
  expect(html).toContain(locale==="en"?"Bilingual coaching. English performance.":"雙語指導，英文作答。");
  expect(html).toContain(locale==="en"?"Choose 1–6 questions for a session.":"每場可選擇 1 至 6 題。");
- expect(html).toContain(locale==="en"?"Story Bank":"故事庫");
- expect(html).not.toMatch(/35,000|guaranteed|保證錄取/);
+ expect(html).toContain(locale==="en"?"Build a stronger story bank.":"建立更有說服力的故事庫。");
+ expect(html).not.toMatch(/35,000|\bguaranteed\b/i);
+ expect(html).toContain(locale==="en"?"No Match guarantee":"不保證錄取");
  expect(html).toContain(locale==="en"?"Get started":"開始使用");
  expect(html).toContain(locale==="en"?"Practice your residency interview. Get coached in your language.":"練習美國住院醫師面試，以您熟悉的語言獲得指導。");
  expect(html).toContain('href="/login"');
