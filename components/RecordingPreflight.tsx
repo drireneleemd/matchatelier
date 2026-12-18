@@ -75,11 +75,11 @@ export function RecordingPreflight({ idempotencyKey, enabled, startSession }: {
     <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
     <button type="button" disabled={!enabled || !consent || busy || recording} onClick={testMic}>{t("Microphone check")}</button>
     <button type="button" disabled={!recording} onClick={() => rec.current?.stop()}>{t("Stop microphone test")}</button>
-    {url ? <audio controls src={url} aria-label="Replay microphone test" /> : null}
+    {url ? <audio controls src={url} aria-label={t("Replay microphone test")} /> : null}
     <label><input type="checkbox" name="micPreflight" value="passed" checked={heard}
       disabled={!url || recording || !consent}
       onChange={event => setHeard(event.target.checked)} />{t("I played the test and can hear my voice.")}</label>
     <button type="submit" className="button-cta" disabled={!enabled || !consent || !heard || busy || recording}>{t("Start Mock Interview →")}</button>
-    <p role="status">{message}</p>
+    <p role="status">{t(message)}</p>
   </form>;
 }

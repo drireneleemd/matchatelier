@@ -1,5 +1,10 @@
 import type { Locale } from "./messages";
 export const coachingZh: Readonly<Record<string, string>> = {
+"No audio captured. Retry the microphone test.":"未錄到音訊。請重試麥克風測試。",
+"Play the test, then confirm you can hear your voice. Test audio stays in this tab and is not uploaded.":"請播放測試錄音，並確認聽得到自己的聲音。測試音訊只保留於此分頁，不會上傳。",
+"Microphone test failed. Retry; your allowance is unchanged.":"麥克風測試失敗。請重試，您的額度不變。",
+"Say a few words, then stop the microphone test.":"請說幾句話，再停止麥克風測試。",
+"Microphone unavailable. Enable microphone access or use a supported browser and retry. Your allowance is unchanged. Story Bank remains available; there is no text-only interview fallback.":"無法使用麥克風。請啟用麥克風權限或改用支援的瀏覽器後重試。您的額度不變，故事庫仍可使用；面試不提供純文字替代作答。",
 "Estimated pace (words/minute, including pauses)":"估計語速（字詞／分鐘，包含停頓）",
 "Transcription may omit or misrecognize fillers; these are transcript-based estimates.":"語音辨識可能漏掉或誤認贅詞；這些數值是根據逐字稿估算。",
 "per minute":"每分鐘",
