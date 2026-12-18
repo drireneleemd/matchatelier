@@ -1,3 +1,5 @@
+# PR #7 assertion fix: accept configure default static flags; retain ELF shared-codec rejection and LGPL/provenance checks. Added default/explicit configuration and base-runtime/shared-codec regression cases. Exact-head CI pending; no merge/deploy/activation.
+
 # A2 duration follow-up: PR #6 draft; migration 000020 unapplied; exact-head CI pending.
 # Auth public-env fix checkpoint (2026-12-18): based on main 880aef5; direct NEXT_PUBLIC references replace process.env alias for browser inlining. Unit/default-injection and real Next production Chromium configured/missing-pair regression added. Exact-head CI pending. PM reports main deployed Ready and live migrations 000001-000019 applied (24 tables); not independently revalidated here. No merge, production deployment, provider call, secret change or gate activation. Billing review/secrets remain blockers; see docs/AUTH_ENV_FIX.md.
 

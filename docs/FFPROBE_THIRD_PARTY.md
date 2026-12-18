@@ -7,7 +7,7 @@ Archive size: 56,533,072 bytes. Pin verified against upstream release asset meta
 Build downloads only this dated URL, verifies SHA-256 before extraction/execution,
 and rejects shared FFmpeg/codec libraries, non-allowlisted ELF dependencies,
 GPL/nonfree/version3 configuration or a non-LGPL-2.1 notice. FFmpeg libraries
-must be static (--enable-static --disable-shared); the executable may link
+must be static (configure defaults or explicit --enable-static --disable-shared); the executable may link
 base Linux runtime libraries. This is not a fully static/musl executable.
 The dependency list is recorded in its manifest; Preview runtime execution
 is required to confirm the deployment image supplies compatible base libraries.

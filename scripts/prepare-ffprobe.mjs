@@ -58,6 +58,16 @@ export function verifyStaticElf(bytes) {
   return dependencies;
 }
 
+export function verifyConfiguration(version, license) {
+  // configure defaults to static FFmpeg libraries; default flags need not appear
+  // in -version. ELF DT_NEEDED inspection independently rejects shared codecs.
+  if (/--(?:disable-static|enable-shared)(?:\\s|$)/.test(version))
+    throw new Error("Expected static FFmpeg libraries");
+  if (!version.includes("fc652537fd") || /--enable-(gpl|nonfree|version3)(?:\\s|$)/.test(version) ||
+      !license.includes("GNU Lesser General Public License") || !license.includes("version 2.1"))
+    throw new Error("Unexpected ffprobe version/license/configuration");
+}
+
 export async function prepare() {
   if (process.platform !== "linux" || process.arch !== "x64") {
     if (process.env.VERCEL) throw new Error("Bundled ffprobe requires Linux x64");
@@ -86,10 +96,7 @@ export async function prepare() {
     const dependencies = verifyStaticElf(executable);
     const version = execFileSync(source, ["-version"], { encoding: "utf8", timeout: 10000 });
     const license = execFileSync(source, ["-L"], { encoding: "utf8", timeout: 10000, stdio: ["ignore", "pipe", "pipe"] });
-    if (!/--enable-static(?:\s|$)/.test(version) || !/--disable-shared(?:\s|$)/.test(version)) throw new Error("Expected static FFmpeg libraries");
-    if (!version.includes("fc652537fd") || /--enable-(gpl|nonfree|version3)(?:\s|$)/.test(version) ||
-        !license.includes("GNU Lesser General Public License") || !license.includes("version 2.1"))
-      throw new Error("Unexpected ffprobe version/license/configuration");
+    verifyConfiguration(version, license);
     mkdirSync(dir, { recursive: true });
     copyFileSync(source, binary);
     chmodSync(binary, 0o755);

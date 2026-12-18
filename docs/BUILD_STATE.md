@@ -1,3 +1,5 @@
+PR #7 assertion fix: accept configure default static flags; retain ELF shared-codec rejection and LGPL/provenance checks. Added default/explicit configuration and base-runtime/shared-codec regression cases. Exact-head CI pending; no merge/deploy/activation.
+
 FFPROBE LGPL replacement checkpoint: removed GPL npm dependency; dated SHA-256-pinned LGPL static candidate, executable license/configuration checks and retained trace/media tests. Exact-head CI pending; no merge/deploy/activation. Localization remains next; six-question-credit implementation follows localization.
 
 A2 ffprobe packaging checkpoint (2026-12-18): pinned Linux-x64 static executable, exact binary provenance, /api/audio-only Next tracing, postbuild 240 MB trace safety budget, packaged-binary media tests and PM deployed smoke plan added. Exact-head CI pending; no live smoke/merge/deploy/activation. License/corresponding-source and old-build security review remain PM release gates. See docs/A2_FFPROBE_VERCEL.md.
