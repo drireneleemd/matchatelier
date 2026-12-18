@@ -3,12 +3,15 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { AUDIO_BUCKET } from "@/lib/audio/contract";
 import { deleteExpiredAudio } from "@/lib/audio/retention";
 export const runtime = "nodejs";
+export const maxDuration = 60;
+export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   const actual = Buffer.from(request.headers.get("authorization") ?? "");
   const expected = Buffer.from("Bearer " + (secret ?? ""));
   if (!secret || actual.length !== expected.length || !timingSafeEqual(actual, expected))
     return new Response("Unauthorized", { status: 401 });
+  if (process.env.AUDIO_RETENTION_ENABLED !== "true") return new Response("Retention not activated", { status: 503 });
   const db = createServiceClient();
   if (!db) return new Response("Unavailable", { status: 503 });
   const result = await deleteExpiredAudio({
@@ -40,5 +43,10 @@ export async function GET(request: Request) {
     const { error } = await db.storage.from(AUDIO_BUCKET).remove([row.object_path]);
     if (error) result.failed++; else orphanDeleted++;
   }
-  return Response.json({ ...result, orphanDeleted }, { status: result.failed ? 503 : 200 });
+  const { count, error: backlogError } = await db.from("audio_attempts").select("id", { count: "exact", head: true })
+    .neq("status", "deleted").lt("expires_at", new Date().toISOString());
+  const { data: orphanBacklog, error: orphanBacklogError } = await db.rpc("audio_orphan_candidates");
+  const backlog = count ?? 0;
+  const unhealthy = result.failed > 0 || Boolean(backlogError || orphanBacklogError) || backlog > 0 || Boolean(orphanBacklog?.length);
+  return Response.json({ ...result, orphanDeleted, backlog, healthy: !unhealthy }, { status: unhealthy ? 503 : 200 });
 }

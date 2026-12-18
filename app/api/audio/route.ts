@@ -40,6 +40,9 @@ export async function POST(request: Request) {
     }
     if (body.op === "upload") {
       validateMedia(body.size, attempt.mime);
+      // Response loss after finalize must not strand retained local bytes:
+      // return a receipt instead of trying to sign an already finalized take.
+      if (attempt.status === "uploaded") return NextResponse.json({ finalized: true });
       if (attempt.status !== "stopped") return fail();
       const { error: reservationError } = await db.rpc("audio_reserve_upload", { p_owner: userId, p_attempt: attempt.id });
       if (reservationError) return fail();

@@ -77,3 +77,12 @@ describe("verified-media settlement route (mock boundary, not DB proof)", () => 
     expect(rpc).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("finalized upload receipt (response-loss retry)",()=>{
+ it("does not mint a new token for a finalized attempt",async()=>{
+  const from=vi.fn();
+  mocks.ownedAttempt.mockResolvedValue({userId:"owner",attempt:{id:"a",status:"uploaded",expires_at:"2099-01-01",mime:"audio/webm"},db:{storage:{from}}});
+  const r=await POST(new Request("https://example.test/api/audio",{method:"POST",headers:{"content-type":"application/json",origin:"https://example.test"},body:JSON.stringify({op:"upload",attemptId:"a",size:10})}));
+  expect(r.status).toBe(200);expect(await r.json()).toEqual({finalized:true});expect(from).not.toHaveBeenCalled();
+ });
+});

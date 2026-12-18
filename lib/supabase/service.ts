@@ -13,5 +13,6 @@ export function createServiceClient() {
   if (!config || !key) return null;
   return createSupabaseClient(config.url, key, {
     auth: { autoRefreshToken: false, persistSession: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(30000) }) },
   });
 }

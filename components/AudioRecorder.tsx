@@ -125,6 +125,7 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved, onActivity
     try {
       const settled = await recovery.current!.settle(async id => {
       const ticket = await call("upload", { attemptId: id, size: blob.size });
+      if (ticket.finalized) return await call("finalize", { attemptId: id });
       const client = createClient();
       if (!client) throw new Error("Storage unavailable");
       const { error } = await client.storage.from(AUDIO_BUCKET).uploadToSignedUrl(ticket.path, ticket.token, blob, { contentType: blob.type });
