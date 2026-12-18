@@ -1,0 +1,5 @@
+/** Product-maintained residency interest list; not an eligibility or accreditation directory. */
+export const SPECIALTIES = [["Anesthesiology","麻醉科"],["Child Neurology","兒童神經科"],["Dermatology","皮膚科"],["Diagnostic Radiology","診斷放射科"],["Emergency Medicine","急診醫學科"],["Family Medicine","家庭醫學科"],["Internal Medicine","內科"],["Internal Medicine/Pediatrics","內科／兒科"],["Interventional Radiology","介入放射科"],["Medical Genetics and Genomics","醫學遺傳與基因體學"],["Neurological Surgery","神經外科"],["Neurology","神經科"],["Nuclear Medicine","核子醫學科"],["Obstetrics and Gynecology","婦產科"],["Orthopaedic Surgery","骨科"],["Otolaryngology","耳鼻喉科"],["Pathology","病理科"],["Pediatrics","兒科"],["Physical Medicine and Rehabilitation","復健科"],["Plastic Surgery","整形外科"],["Preventive Medicine","預防醫學"],["Psychiatry","精神科"],["Radiation Oncology","放射腫瘤科"],["General Surgery","一般外科"],["Thoracic Surgery","胸腔外科"],["Urology","泌尿科"],["Vascular Surgery","血管外科"],["Transitional Year","過渡年"]] as const;
+export function canonicalSpecialty(value: string): string | null {
+ return SPECIALTIES.find(([en,zh])=>[en.toLowerCase(),zh].includes(value.trim().toLowerCase()))?.[0] ?? null;
+}

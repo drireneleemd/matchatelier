@@ -1,11 +1,13 @@
 "use client";
+import ApplicantProfileFields from "./ApplicantProfileFields";
+import type { ApplicantProfile } from "@/lib/profile/validation";
 import { CoachingCopy } from "@/components/CoachingCopy";
 
 
 import { useActionState } from "react";
 import { completeOnboarding, type OnboardingState } from "@/app/auth/actions";
 
-export default function OnboardingForm() {
+export default function OnboardingForm({profile,accountEmail=""}:{profile?:Partial<ApplicantProfile>;accountEmail?:string}) {
   const [state, action, pending] = useActionState<OnboardingState, FormData>(
     completeOnboarding, {});
   return (
@@ -20,6 +22,7 @@ export default function OnboardingForm() {
         <option value="en">English</option>
         <option value="zh-Hant">繁體中文</option>
       </select>
+      <ApplicantProfileFields profile={profile} accountEmail={accountEmail}/>
       <fieldset>
         <legend><CoachingCopy text="Consents" /></legend>
         <label className="checkbox">
