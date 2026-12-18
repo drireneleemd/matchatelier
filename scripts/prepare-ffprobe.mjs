@@ -63,9 +63,10 @@ export function verifyConfiguration(version, license) {
   // in -version. ELF DT_NEEDED inspection independently rejects shared codecs.
   if (/--(?:disable-static|enable-shared)(?:\s|$)/.test(version))
     throw new Error("Expected static FFmpeg libraries");
+  const normalizedLicense = license.replace(/\s+/g, " ");
   if (!version.includes("fc652537fd") || /--enable-(gpl|nonfree|version3)(?:\s|$)/.test(version) ||
-      !license.includes("GNU Lesser General Public License") || !license.includes("version 2.1"))
-    throw new Error("Unexpected ffprobe version/license/configuration");
+      !normalizedLicense.includes("GNU Lesser General Public License") || !normalizedLicense.includes("version 2.1"))
+    throw new Error("Unexpected ffprobe version/license/configuration: " + JSON.stringify({ version, license }));
 }
 
 export async function prepare() {
