@@ -37,10 +37,24 @@ fails(user(u,`select public.a2_confirm_transcript('${transcript}',1,'changed')`)
 fails(user(u,"select public.a2_claim_analysis()"),/permission denied/);
 let claim=JSON.parse(sql("select row_to_json(j) from public.a2_claim_analysis() j"));
 assert.equal(claim.id,job);
+// A successful checkpoint yields without deleting its audit attempt.
+const firstToken=claim.lease_token;
+sql(`select public.a2_checkpoint_analysis('${job}','${firstToken}','${answer}','{"synthetic":true}','synthetic','fixture')`);
+sql(`select public.a2_yield_analysis('${job}','${firstToken}')`);
+assert.equal(sql(`select count(*) from public.job_attempts where job_id='${job}' and status='succeeded'`),"1");
+assert.equal(sql(`select analysis_failure_count from public.jobs where id='${job}'`),"0");
+claim=JSON.parse(sql("select row_to_json(j) from public.a2_claim_analysis() j"));
+assert.equal(claim.attempt_count,2);
+assert.equal(sql(`select count(*) from public.analysis_checkpoints where job_id='${job}'`),"1");
 const old=claim.lease_token;
 sql(`update public.jobs set lease_expires_at=now()-interval '1 second' where id='${job}'`);
 claim=JSON.parse(sql("select row_to_json(j) from public.a2_claim_analysis() j"));
 assert.notEqual(claim.lease_token,old);
+assert.equal(claim.analysis_failure_count,1);
+assert.equal(claim.attempt_count,3);
+fails(`select public.a2_checkpoint_analysis('${job}','${old}','summary','{}','synthetic','fixture')`,/job_stale_lease/);
+assert.equal(sql(user(u,"select count(*) from public.analysis_checkpoints")),"0");
+
 const scores={contentRelevance:5,structureClarity:5,useOfExamples:5,selfAwarenessReflection:5,communication:5};
 const report={language:"en",provider:"synthetic",model:"fixture",summary:{overallSummary:"Synthetic summary",keyStrengths:["Clear"],nextSteps:["Practice"],scores},answers:[{answerId:answer,feedback:{whatWorked:"Clear",whatToImprove:"Specificity",suggestedReplacementEn:"confirmed synthetic answer",followUpQuestions:["Why?"],scores}}]};
 const publish=(token=claim.lease_token,payload=report)=>`select public.a2_publish_analysis('${job}','${token}','${JSON.stringify(payload).replaceAll("'","''")}'::jsonb)`;
