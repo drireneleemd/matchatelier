@@ -58,3 +58,51 @@ export function verifyStaticElf(bytes) {
   return dependencies;
 }
 
+export async function prepare() {
+  if (process.platform !== "linux" || process.arch !== "x64") {
+    if (process.env.VERCEL) throw new Error("Bundled ffprobe requires Linux x64");
+    console.log("ffprobe bundle skipped: local platform needs AUDIO_FFPROBE_PATH");
+    return;
+  }
+  const dir = resolve("vendor/ffprobe/linux-x64");
+  const binary = resolve(dir, "ffprobe");
+  if (existsSync(binary)) {
+    verifyBinary(readFileSync(binary));
+    console.log("Verified cached pinned LGPL ffprobe");
+    return;
+  }
+  const temporary = mkdtempSync(join(tmpdir(), "ffprobe-build-"));
+  try {
+    const response = await fetch(ARCHIVE_URL, { signal: AbortSignal.timeout(120000) });
+    if (!response.ok) throw new Error("Pinned ffprobe download failed: " + response.status);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    verifyArchive(bytes);
+    const archive = join(temporary, "build.tar.xz");
+    writeFileSync(archive, bytes);
+    // Extract only the hash-verified archive's specific executable; no arbitrary member paths.
+    execFileSync("tar", ["-xJf", archive, "-C", temporary, ROOT + "/bin/ffprobe"], { timeout: 30000 });
+    const source = join(temporary, ROOT, "bin/ffprobe");
+    const executable = readFileSync(source);
+    const dependencies = verifyStaticElf(executable);
+    const version = execFileSync(source, ["-version"], { encoding: "utf8", timeout: 10000 });
+    const license = execFileSync(source, ["-L"], { encoding: "utf8", timeout: 10000, stdio: ["ignore", "pipe", "pipe"] });
+    if (!/--enable-static(?:\s|$)/.test(version) || !/--disable-shared(?:\s|$)/.test(version)) throw new Error("Expected static FFmpeg libraries");
+    if (!version.includes("fc652537fd") || /--enable-(gpl|nonfree|version3)(?:\s|$)/.test(version) ||
+        !license.includes("GNU Lesser General Public License") || !license.includes("version 2.1"))
+      throw new Error("Unexpected ffprobe version/license/configuration");
+    mkdirSync(dir, { recursive: true });
+    copyFileSync(source, binary);
+    chmodSync(binary, 0o755);
+    writeFileSync(resolve(dir, "VERSION.txt"), version);
+    writeFileSync(resolve(dir, "LICENSE.txt"), license);
+    copyFileSync(resolve("docs/FFPROBE_THIRD_PARTY.md"), resolve(dir, "NOTICE.md"));
+    writeFileSync(resolve(dir, "manifest.json"), JSON.stringify({
+      dependencies, archiveUrl: ARCHIVE_URL, archiveSha256: ARCHIVE_SHA256, bytes: executable.length,
+      sha256: createHash("sha256").update(executable).digest("hex"),
+      license: "LGPL-2.1-or-later", platform: "linux", arch: "x64",
+    }, null, 2) + "\n");
+    verifyBinary(readFileSync(binary));
+    console.log("Pinned LGPL static ffprobe prepared:", executable.length, "bytes");
+  } finally { rmSync(temporary, { recursive: true, force: true }); }
+}
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await prepare();
