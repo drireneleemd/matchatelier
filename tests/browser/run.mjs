@@ -5,11 +5,13 @@ import { chromium } from "./node_modules/playwright/index.mjs";
 const bundle = await build({ stdin: { contents: `
 import React from "react";
 import { createRoot } from "react-dom/client";
+import { LocaleProvider } from "./components/LocaleProvider";
 import { TranscriptReview } from "./components/TranscriptReview";
 import { AudioRecorder } from "./components/AudioRecorder";
 import { CaptureRecovery } from "./lib/audio/capture-recovery";
 import * as storage from "./lib/audio/local-capture";
 window.mountReview = props => createRoot(document.getElementById("root")).render(React.createElement(TranscriptReview, props));
+window.mountLocalizedReview = (locale, props) => { window.localizedRoot ??= createRoot(document.getElementById("root")); window.localizedRoot.render(React.createElement(LocaleProvider,{locale},React.createElement(TranscriptReview,props))); };
 window.capture = { CaptureRecovery, ...storage };
 window.mount = props => createRoot(document.getElementById("root")).render(React.createElement(AudioRecorder, props));
 `, resolveDir: process.cwd(), loader: "tsx" }, bundle: true, write: false, jsx: "automatic",
@@ -100,4 +102,18 @@ try {
  await success.getByRole("button",{name:"Transcript confirmed",exact:true}).waitFor();
  assert.ok(await success.getByLabel("Transcript for feedback",{exact:true}).isDisabled());
  console.log("PASS transcript DOM edit + metric labels + stale rejection retains edits + confirmed state");
+
+ const bilingual=await page();
+ await bilingual.evaluate(()=>{
+  window.localizedProps={review:{id:"bilingual",attemptId:"take",answerId:"q",rawText:"um My original English answer.",confirmedText:null,revision:0,durationMs:60000},onConfirm:async()=>({ok:true,message:"Transcript confirmed."})};
+  window.mountLocalizedReview("zh-Hant",window.localizedProps);
+ });
+ await bilingual.getByRole("button",{name:"確認逐字稿",exact:true}).waitFor();
+ await bilingual.getByLabel("用於回饋的逐字稿",{exact:true}).fill("uh My edited English answer.");
+ await bilingual.evaluate(()=>window.mountLocalizedReview("en",window.localizedProps));
+ await bilingual.getByRole("button",{name:"Confirm transcript",exact:true}).waitFor();
+ assert.equal(await bilingual.getByLabel("Transcript for feedback",{exact:true}).inputValue(),"uh My edited English answer.");
+ await bilingual.evaluate(()=>window.mountLocalizedReview("zh-Hant",window.localizedProps));
+ assert.equal(await bilingual.getByLabel("用於回饋的逐字稿",{exact:true}).inputValue(),"uh My edited English answer.");
+ console.log("PASS bilingual live locale switch preserves edited performance text");
 } finally { await context.close(); await browser.close(); await new Promise(resolve=>server.close(resolve)); }

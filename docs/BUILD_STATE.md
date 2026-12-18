@@ -1,3 +1,5 @@
+# Localization continuation: auth/public/onboarding/practice chrome extended; stale 8-question onboarding copy corrected to 6. Added bilingual public SSR and live browser locale-switch/edit-preservation regressions. Exact-head CI pending; full error inventory/settings persistence acceptance remains OPEN. Session-length/credits not yet implemented. No activation or migration.
+
 # Auth localization continuation: login/signup/reset labels and notices localized; raw auth errors replaced with safe generic copy. Prior 0863b81 push/PR CI succeeded. New-head CI pending. Localization acceptance and session-length/credits remain incomplete.
 
 # Localization continuation: static recording/recovery/preflight/transcript/dashboard/report copy now uses profile locale. Performance prompts/replacement/follow-ups marked English; payloads untouched. CI pending. Still incomplete: complete error/public/practice inventory and bilingual browser acceptance. No session-credit work before localization acceptance.
