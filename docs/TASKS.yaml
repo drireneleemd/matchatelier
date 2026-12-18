@@ -1,3 +1,5 @@
+# Localization continuation: static recording/recovery/preflight/transcript/dashboard/report copy now uses profile locale. Performance prompts/replacement/follow-ups marked English; payloads untouched. CI pending. Still incomplete: complete error/public/practice inventory and bilingual browser acceptance. No session-credit work before localization acceptance.
+
 # Coaching i18n checkpoint 2026-12-18: ADR-0009 accepted. Foundation + profile-scoped SSR/client locale, settings invalidation, sidebar/settings/story labels implemented. INCOMPLETE: dashboard/practice/recording/transcript/report/public/auth/error inventory and bilingual browser tests. Exact-head CI pending; draft only. ffprobe PR #7 40a88de push/PR CI green; license/security/deployed smoke remains PM-owned. No merge/deploy/migration/provider calls/gate activation.
 
 # A2 duration follow-up: PR #6 draft; migration 000020 unapplied; exact-head CI pending.

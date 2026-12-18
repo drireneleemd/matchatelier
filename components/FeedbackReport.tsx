@@ -1,3 +1,5 @@
+"use client";
+import { useCoachingText } from "@/components/CoachingText";
 import Link from "next/link";
 import { overallScore } from "@/lib/ai/schema";
 import { SCORE_CATEGORIES } from "@/lib/ai/types";
@@ -7,12 +9,13 @@ const TABS = ["Overall", "Question-by-Question", "Audio", "Environment"];
 
 /** Real feedback report in the CEO-approved mockup layout (B08). */
 export default function FeedbackReport({ report }: { report: Report }) {
+  const t = useCoachingText();
   const overall = overallScore(report.summary.scores);
   return (
     <>
       <p className="breadcrumb">Mock Interview › Interview Feedback</p>
       <div className="card-header-row">
-        <h1>Interview Feedback</h1>
+        <h1>{t("Interview Feedback")}</h1>
         <div className="header-actions">
           <Link href="/practice" className="button-link">🎙 Practice Again</Link>
         </div>
@@ -88,7 +91,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
                 <strong>What can be improved:</strong>{" "}
                 {a.feedback.whatToImprove}
               </p>
-              <h3>Suggested Replacement</h3>
+              <h3>{t("Suggested Replacement")}</h3>
               <p>{a.feedback.suggestedReplacementEn}</p>
               <h3>Follow-up Questions</h3>
               <ul>
@@ -99,7 +102,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
               <p className="answer-scores">
                 {SCORE_CATEGORIES.map(({ key, label }) => (
                   <span key={key}>
-                    {label}: {a.feedback.scores[key].toFixed(1)}{" "}
+                    {t(label)}: {a.feedback.scores[key].toFixed(1)}{" "}
                   </span>
                 ))}
               </p>

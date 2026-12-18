@@ -1,4 +1,5 @@
 "use client";
+import { useCoachingText } from "@/components/CoachingText";
 import { useEffect, useRef, useState } from "react";
 import { CaptureRecovery } from "@/lib/audio/capture-recovery";
 import { createClient } from "@/lib/supabase/client";
@@ -12,6 +13,7 @@ async function call(op: string, args: Record<string, unknown> = {}) {
 export function AudioRecorder({ sessionId, answerId, usedMs, onSaved, onActivity, onRecover, ended = false }: {
   sessionId: string; answerId: string; usedMs: number; onSaved?: () => void; onActivity?: (locked: boolean) => void; onRecover?: (answerId: string) => void; ended?: boolean;
 }) {
+  const t = useCoachingText();
   const [consent, setConsent] = useState(false);
   const [ready, setReady] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -138,14 +140,14 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved, onActivity
     } catch (e) { setMessage(e instanceof Error ? e.message : "Upload failed. Keep this tab open to retry."); return false; }
     finally { setBusy(false); }
   }
-  return <section className="card" aria-label="Record answer">
+  return <section className="card" aria-label=t("Record answer")>
     <button type="button" disabled={busy || recording} onClick={recover}>Recover interrupted answer</button>
     <p id="recording-consent-detail">{RECORDING_CONSENT_COPY}</p>
     <label><input aria-describedby="recording-consent-detail" type="checkbox" checked={consent} disabled={recording || busy} onChange={e => { setConsent(e.target.checked); if (!e.target.checked) { stream.current?.getTracks().forEach(t => t.stop()); setReady(false); } }} /> {RECORDING_CONSENT_LABEL}</label>
     <p>Recording time remaining: {Math.ceil(left / 1000)} seconds. No per-answer limit. Retakes count.</p>
     <button type="button" disabled={!RECORDING_CONSENT_COPY || !consent || busy || recording} onClick={checkMic}>Check microphone</button>
-    <button type="button" disabled={ended || !consent || !ready || busy || recording || stopPending || remainingMs(used) === 0} onClick={start}>{blob ? "Re-record answer" : "Record answer"}</button>
-    <button type="button" disabled={!recording} onClick={() => recorder.current?.stop()}>Stop recording</button>
+    <button type="button" disabled={ended || !consent || !ready || busy || recording || stopPending || remainingMs(used) === 0} onClick={start}>{blob ? "Re-record answer" : t("Record answer")}</button>
+    <button type="button" disabled={!recording} onClick={() => recorder.current?.stop()}>{t("Stop recording")}</button>
     {url && blob ? <audio controls src={url} aria-label="Replay recorded answer" /> : null}
     <button type="button" disabled={!blob || busy || recording || stopPending} onClick={save}>Save recorded answer</button>
     <p role="status">{message}</p>

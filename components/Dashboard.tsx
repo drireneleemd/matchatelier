@@ -1,3 +1,5 @@
+"use client";
+import { useCoachingText } from "@/components/CoachingText";
 import Link from "next/link";
 import { PILOT_SESSION_LIMIT, PILOT_SESSION_SCOPE_TEXT } from "@/lib/pilot";
 import type { SessionStatus } from "@/lib/sessions/types";
@@ -42,6 +44,7 @@ export default function Dashboard({
   storyCount?: number | null;
   storyAllowed?: boolean;
 }) {
+  const t = useCoachingText();
   const completed = sessions.filter((s) =>
     ["submitted", "analyzing", "completed"].includes(s.status),
   ).length;

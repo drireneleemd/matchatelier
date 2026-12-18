@@ -1,4 +1,5 @@
 "use client";
+import { useCoachingText } from "@/components/CoachingText";
 import { useEffect, useRef, useState } from "react";
 import { AUDIO_MIMES, RECORDING_CONSENT_COPY, RECORDING_CONSENT_LABEL, RECORDING_CONSENT_VERSION } from "@/lib/audio/contract";
 
@@ -6,6 +7,7 @@ import { AUDIO_MIMES, RECORDING_CONSENT_COPY, RECORDING_CONSENT_LABEL, RECORDING
 export function RecordingPreflight({ idempotencyKey, enabled, startSession }: {
   idempotencyKey: string; enabled: boolean; startSession: (data: FormData) => Promise<void>;
 }) {
+  const t = useCoachingText();
   const [consent, setConsent] = useState(false);
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
