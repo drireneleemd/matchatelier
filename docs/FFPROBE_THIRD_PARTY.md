@@ -1,23 +1,18 @@
 # Bundled ffprobe provenance and license
-The server-only Linux x64 executable is from @ffprobe-installer/linux-x64 5.2.0.
-npm tarball integrity is pinned in package-lock.json. No runtime download.
-Upstream repository: https://github.com/SavageCore/node-ffprobe-installer
-Reviewed immutable source tree: ae5cd828e363b1bef2763a7708fc3cb30c0cf2fc
-Binary path: platforms/linux-x64/ffprobe
-Git blob identity: 43afca94e3c3cb395c2ed5d4f3a1a61b57561021
-Exact executable size: 78,926,144 bytes (about 75.27 MiB).
-Upstream build: John Van Sickle 20230721-c2b3861.
-Binary package license: GPL-3.0, NOT the installer's LGPL wrapper license.
-Build captures the executable's own -L license notice and -version configuration
-alongside an SHA-256 manifest; all are included in the /api/audio function trace.
-
-This is a separate subprocess, not statically linked into application JavaScript.
-No conclusion that the application's source must be GPL is asserted here.
-PM/director must review hosted third-party binary conveyance and retain/provide
-the applicable license and exact corresponding source/build material if required.
-The npm package does not itself establish complete corresponding-source compliance.
-Upstream source availability/build-material review remains a release gate.
-Do not expose this binary through public/ or a download endpoint.
-The 2023 build is old: a pinned identity is reproducibility, not a security audit.
-A supported refreshed/custom minimal static build should be reviewed before broader
-untrusted-media rollout. Never swap a rolling latest download into this pin.
+The former GPL-3.0 @ffprobe-installer/linux-x64 dependency is removed.
+Replacement: FFmpeg-Builds/FFmpeg-Builds dated autobuild-2026-12-18-12-47,
+ffmpeg-n8.1.4-43-gfc652537fd-linux64-lgpl-8.1.tar.xz.
+Archive SHA-256: ed541c21d5b93e18357e8b445e5f23e1e55981c6ad9ccc69ccde652acd523bbf
+Archive size: 56,533,072 bytes. Pin verified against upstream release asset metadata.
+Build downloads only this dated URL, verifies SHA-256 before extraction/execution,
+and rejects dynamic ELF, GPL/nonfree/version3 configuration or a non-LGPL-2.1 notice.
+The executable's own -L and -version output and SHA-256 manifest ship server-only.
+No runtime download, public executable, or rolling latest URL.
+Upstream: https://github.com/FFmpeg-Builds/FFmpeg-Builds
+Source: https://github.com/FFmpeg/FFmpeg/commit/fc652537fd
+Build recipes: upstream dated release and repository history; preserve exact build
+materials and applicable dependency notices/source before any binary conveyance.
+LGPL is not an absence of obligations. This change does not establish full legal
+compliance or constitute a security audit. PM retains source/conveyance review,
+native Chrome/Safari cold/warm Preview smoke and actual function-size acceptance.
+CI must execute the pinned artifact and verify its own license before acceptance.
