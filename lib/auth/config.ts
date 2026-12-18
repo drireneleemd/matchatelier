@@ -4,7 +4,12 @@
 export interface PublicSupabaseConfig { url: string; anonKey: string }
 
 export function getPublicSupabaseConfig(
-  env: Record<string, string | undefined> = process.env,
+  // Direct references are required for Next.js client build-time substitution.
+  // Do not alias process.env or use dynamic property names here.
+  env: Record<string, string | undefined> = {
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  },
 ): PublicSupabaseConfig | null {
   const url = env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
@@ -12,7 +17,7 @@ export function getPublicSupabaseConfig(
   return { url, anonKey };
 }
 export function isAuthConfigured(
-  env: Record<string, string | undefined> = process.env,
+  env?: Record<string, string | undefined>,
 ): boolean { return getPublicSupabaseConfig(env) !== null; }
 export function hasServiceRoleKey(
   env: Record<string, string | undefined> = process.env,
