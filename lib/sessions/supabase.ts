@@ -53,6 +53,12 @@ export class SupabaseSessionRepository implements SessionRepository {
   readonly atomicCreditLifecycle = true;
   constructor(private readonly supabase: SupabaseClient) {}
 
+  async startBankSession(key: string, count: number): Promise<Session> {
+    const { data, error } = await this.supabase.rpc("start_bank_session", { p_key: key, p_count: count });
+    if (error) throw new Error(error.message);
+    return toSession(data as Row);
+  }
+
   async listActiveQuestions(
     slugs: readonly string[],
   ): Promise<QuestionVersion[]> {
@@ -156,7 +162,7 @@ export class SupabaseSessionRepository implements SessionRepository {
   ): Promise<SessionAnswer[]> {
     const { data, error } = await this.supabase
       .from("answers")
-      .select("id,owner_id,session_id,question_version_id,position")
+      .select("id,owner_id,session_id,question_version_id,position,question_prompt_en,question_category")
       .eq("owner_id", ownerId).eq("session_id", sessionId)
       .order("position", { ascending: true });
     if (error) throw new Error(error.message);
@@ -184,6 +190,8 @@ export class SupabaseSessionRepository implements SessionRepository {
         ownerId: String(a.owner_id),
         sessionId: String(a.session_id),
         questionVersionId: String(a.question_version_id),
+        questionPromptEn: a.question_prompt_en == null ? undefined : String(a.question_prompt_en),
+        questionCategory: a.question_category == null ? undefined : String(a.question_category),
         position: Number(a.position),
         body: rev?.body ?? "",
         revisionCount: rev?.count ?? 0,

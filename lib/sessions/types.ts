@@ -42,6 +42,8 @@ export interface SessionAnswer {
   ownerId: string;
   sessionId: string;
   questionVersionId: string;
+  questionPromptEn?: string;
+  questionCategory?: string;
   position: number;
   /** Latest revision body, or "" when unanswered. */
   body: string;

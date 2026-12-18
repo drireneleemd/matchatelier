@@ -20,6 +20,7 @@ import type {
  */
 export interface SessionRepository {
   readonly atomicCreditLifecycle?: boolean;
+  startBankSession?(key: string, count: number): Promise<Session>;
   /** Active question_versions rows for the given slugs. */
   listActiveQuestions(slugs: readonly string[]): Promise<QuestionVersion[]>;
   getSession(ownerId: string, sessionId: string): Promise<Session | null>;
