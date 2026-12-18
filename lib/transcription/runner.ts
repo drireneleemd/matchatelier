@@ -1,5 +1,5 @@
 import { createServiceClient } from "@/lib/supabase/service";
-import { createTranscriptionProvider } from "./provider";
+import { createTranscriptionProvider, createTranscriptionFallback } from "./provider";
 import { TranscriptionError } from "./types";
 import { processTranscriptionJob,transcriptionCeiling,type TranscriptionJob } from "./worker";
 export async function runTranscriptionWorker() {
@@ -28,8 +28,8 @@ export async function runTranscriptionWorker() {
    return {audio:new Blob([blob],{type:mime}),filename:`recording.${mime==="audio/mp4"?"mp4":"webm"}`,
      digest:String(a.media_sha256),durationMs:Number(a.duration_ms)};
   },
-  async authorize(j) {
-   const {data,error}=await db.rpc("a2_prepare_transcription_cost",{p_job:j.id,p_token:j.token,p_ceiling:ceiling});
+  async authorize(j,fallback=false) {
+   const {data,error}=await db.rpc(fallback?"a2_prepare_transcription_fallback_cost":"a2_prepare_transcription_cost",{p_job:j.id,p_token:j.token,p_ceiling:ceiling});
    if(error) throw new TranscriptionError("transcription_budget_or_take_unavailable",false);
    return data===true;
   },
@@ -43,5 +43,5 @@ export async function runTranscriptionWorker() {
    if(error) throw new Error("transcription_finish_failed");
    return data===true;
   }
- });
+ },createTranscriptionFallback());
 }

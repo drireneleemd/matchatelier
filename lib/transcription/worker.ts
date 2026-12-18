@@ -1,10 +1,11 @@
+import { canFallbackToOpenAi } from "./provider";
 import { createHash } from "node:crypto";
 import { TranscriptionError, type TranscriptionInput, type TranscriptionProvider, type TranscriptionResult } from "./types";
 export interface TranscriptionJob { id:string; ownerId:string; sessionId:string; token:string; attemptId:string; }
 export interface WorkerAudio { audio:Blob; filename:string; digest:string; durationMs:number; }
 export interface TranscriptionWorkerPorts {
  load(job:TranscriptionJob):Promise<WorkerAudio>;
- authorize(job:TranscriptionJob):Promise<boolean>;
+ authorize(job:TranscriptionJob, fallback?:boolean):Promise<boolean>;
  publish(job:TranscriptionJob,result:TranscriptionResult):Promise<void>;
  finish(job:TranscriptionJob,code:string,retryable:boolean):Promise<boolean>;
 }
@@ -14,7 +15,7 @@ export function transcriptionCeiling(env:Record<string,string|undefined>):number
   throw new TranscriptionError("transcription_ceiling_not_configured",false);
  return Number(raw);
 }
-export async function processTranscriptionJob(job:TranscriptionJob,provider:TranscriptionProvider,ports:TranscriptionWorkerPorts) {
+export async function processTranscriptionJob(job:TranscriptionJob,provider:TranscriptionProvider,ports:TranscriptionWorkerPorts,fallback?:()=>TranscriptionProvider) {
  try {
   const media=await ports.load(job);
   if(!Number.isFinite(media.durationMs)||media.durationMs<=0||media.durationMs>1442000||
@@ -25,7 +26,15 @@ export async function processTranscriptionJob(job:TranscriptionJob,provider:Tran
   // No external request without current lease + atomic session/app cost authorization.
   if(!await ports.authorize(job)) return {status:"stale" as const};
   const input:TranscriptionInput={audio:media.audio,filename:media.filename};
-  const result=await provider.transcribe(input);
+  let result:TranscriptionResult;
+  try { result=await provider.transcribe(input); }
+  catch(error) {
+   if(provider.name!=="groq"||!fallback||!canFallbackToOpenAi(error)) throw error;
+   const secondary=fallback();
+   // Independent atomic hold; never reuse the dispatched Groq authorization.
+   if(!await ports.authorize(job,true)) return {status:"stale" as const};
+   result=await secondary.transcribe(input);
+  }
   await ports.publish(job,result);
   // Unknown billed amount: keep full dispatched hold, including after success.
   return {status:"succeeded" as const};

@@ -20,20 +20,20 @@ describe("A2 transcription adapters", () => {
       expect((init.headers as Record<string,string>)["Content-Type"]).toBeUndefined();
     });
   }
-  it("defaults to OpenAI and fails closed on missing key/unknown provider", () => {
-    expect(createTranscriptionProvider({ OPENAI_API_KEY: "test-only" }).name).toBe("openai");
+  it("defaults to Groq and fails closed on missing key/unknown provider", () => {
+    expect(createTranscriptionProvider({ GROQ_API_KEY: "test-only" }).name).toBe("groq");
     expect(() => createTranscriptionProvider({})).toThrow("transcription_not_configured");
     expect(() => createTranscriptionProvider({ TRANSCRIPTION_PROVIDER: "other" })).toThrow("transcription_provider_unsupported");
   });
   it("does not leak provider error bodies or retry internally", async () => {
     const fetchFn = vi.fn(async () => new Response("private echoed audio text", { status: 429 }));
-    const provider = createTranscriptionProvider({ OPENAI_API_KEY: "test-only" }, fetchFn as typeof fetch);
+    const provider = createTranscriptionProvider({ TRANSCRIPTION_PROVIDER: "openai", OPENAI_API_KEY: "test-only" }, fetchFn as typeof fetch);
     await expect(provider.transcribe({ audio: new Blob(["x"], { type: "audio/webm" }), filename: "a.webm" })).rejects.toThrow("transcription_http_429");
     expect(fetchFn).toHaveBeenCalledTimes(1);
   });
   it("rejects oversized/invalid input before network", async () => {
     const fetchFn = vi.fn();
-    const provider = createTranscriptionProvider({ OPENAI_API_KEY: "test-only" }, fetchFn);
+    const provider = createTranscriptionProvider({ TRANSCRIPTION_PROVIDER: "openai", OPENAI_API_KEY: "test-only" }, fetchFn);
     await expect(provider.transcribe({ audio: new Blob([]), filename: "../x" })).rejects.toThrow("transcription_invalid_audio");
     expect(fetchFn).not.toHaveBeenCalled();
   });

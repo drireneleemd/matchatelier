@@ -58,9 +58,23 @@ export function createTranscriptionProvider(
   env: Record<string, string | undefined> = process.env,
   fetchFn: typeof fetch = fetch,
 ): TranscriptionProvider {
-  const name = env.TRANSCRIPTION_PROVIDER?.trim().toLowerCase() || "openai";
+  const name = env.TRANSCRIPTION_PROVIDER?.trim().toLowerCase() || "groq";
   if (name !== "openai" && name !== "groq") throw new TranscriptionError("transcription_provider_unsupported", false);
   const key = (name === "openai" ? env.OPENAI_API_KEY : env.GROQ_API_KEY)?.trim();
   if (!key) throw new TranscriptionError("transcription_not_configured", false);
   return name === "openai" ? new OpenAiTranscriptionProvider(key, fetchFn) : new GroqTranscriptionProvider(key, fetchFn);
+}
+
+/** Lazy fallback: a missing OpenAI key must not prevent healthy Groq calls. */
+export function createTranscriptionFallback(
+  env: Record<string, string | undefined> = process.env,
+  fetchFn: typeof fetch = fetch,
+): () => TranscriptionProvider {
+  return () => createTranscriptionProvider({ ...env, TRANSCRIPTION_PROVIDER: "openai" }, fetchFn);
+}
+export function canFallbackToOpenAi(error: unknown): boolean {
+  return error instanceof TranscriptionError && (
+    /^transcription_http_[45][0-9]{2}$/.test(error.code) ||
+    ["transcription_outcome_unknown", "transcription_bad_response"].includes(error.code)
+  );
 }
