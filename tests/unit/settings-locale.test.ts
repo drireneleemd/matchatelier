@@ -15,7 +15,7 @@ beforeEach(()=>{
 it.each(["en","zh-Hant"])("persists profile-owned %s and invalidates the shared layout",async locale=>{
  const data=new FormData();data.set("displayName","Tester");data.set("feedbackLanguage",locale);
  expect(await updateSettings({},data)).toEqual({saved:true});
- expect(mocks.upsert).toHaveBeenCalledWith({id:"owner",display_name:"Tester",feedback_language:locale});
+ expect(mocks.upsert).toHaveBeenCalledWith({id:"owner",display_name:"Tester",feedback_language:locale,specialty:null});
  expect(mocks.revalidate).toHaveBeenCalledWith("/","layout");
 });
 it("rejects unsupported languages without persisting or invalidating",async()=>{
@@ -23,4 +23,9 @@ it("rejects unsupported languages without persisting or invalidating",async()=>{
  expect((await updateSettings({},data)).error).toBe("Choose a feedback language (English or 繁體中文).");
  expect(mocks.upsert).not.toHaveBeenCalled();
  expect(mocks.revalidate).not.toHaveBeenCalled();
+});
+it("saves specialty on the authenticated profile",async()=>{
+ const data=new FormData();data.set("displayName","Tester");data.set("feedbackLanguage","en");data.set("specialty","Radiology");
+ expect(await updateSettings({},data)).toEqual({saved:true});
+ expect(mocks.upsert).toHaveBeenCalledWith({id:"owner",display_name:"Tester",feedback_language:"en",specialty:"Radiology"});
 });

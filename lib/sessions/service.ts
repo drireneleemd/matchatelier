@@ -77,6 +77,11 @@ export class SessionService {
       return { detail: await this.getSessionDetail(ownerId, active.id), created: false };
     }
 
+    if (this.repo.startBankSession) {
+      const session = await this.repo.startBankSession(existing ? `${key}:after-abandon:${existing.id}` : key, questionCount);
+      return { detail: await this.getSessionDetail(ownerId, session.id), created: true };
+    }
+
     // Resolve the question snapshot before consuming any allowance:
     // a missing seed must fail without touching the pilot grant.
     const questions = resolvePilotQuestions(
@@ -140,7 +145,7 @@ export class SessionService {
       questions: answers.map((a) => {
         const q = byId.get(a.questionVersionId);
         if (!q) throw new Error(`Question ${a.questionVersionId} missing`);
-        return q;
+        return { ...q, promptEn: a.questionPromptEn ?? q.promptEn, category: a.questionCategory ?? q.category };
       }),
       answeredCount: answers.filter((a) => a.body.trim()).length,
     };
