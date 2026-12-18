@@ -1,3 +1,51 @@
+A1 scheduler checkpoint: ce35166 CI 50191904175 GREEN across verification/browser/PostgreSQL concurrency. Scheduler selected: Vercel Cron only (existing daily 06:00 UTC config), explicit activation switch after DB/env wiring, auth tests, bounded service requests, backlog failure signal and runbook in docs/A1_RETENTION_RUNBOOK.md. Finalized upload receipt fixes response-loss recovery without re-signing. This head CI pending. Remaining: live Supabase/browser/media deployment validation and deployment-owned scheduler activation/observed run + alarm wiring. PR #3 remains draft; A0 closed; no live activation/deploy/migration.
+
+CI correction: a307432 run 50190444878 passed all existing checks but browser installation failed because ubuntu-latest is now 26.04, unsupported by pinned Playwright 1.58.2. Pin runner ubuntu-24.04; no assertions removed. Native browser checkpoint remains pending; same remaining race/SQL/scheduler/live items.
+
+A1 native-browser/DOM test checkpoint: previous 545ede0 CI 50190133091 green. Native Chromium IndexedDB reload, cross-tab Web Lock, cap/retry and actual recorder DOM synthetic-media recovery now execute in CI; this head pending. Ended sessions retain recovery access even if finalization succeeded but local cleanup/response failed. Remaining: orphan/token + cleanup/finalization races; executable SQL concurrency; scheduler configuration/runbook; live Supabase/browser/deployment media validation. A0 closed, PR #3 draft.
+
+## A1 recorder integration checkpoint
+Recorder now uses CaptureRecovery with serialized IndexedDB snapshots, Web Lock before begin/recovery, explicit original-answer recovery, retained bytes until finalize, cap-preserving partial countdown. Five executable injected-storage behavioral cases added; these are not native-browser IndexedDB/React DOM evidence. Previous head 7849423 CI 50189421894 green. This head CI pending. Remaining: native IndexedDB/recorder UI tests; orphan/token and cleanup/finalization races; executable SQL concurrency; scheduler configuration/activation runbook; live Supabase/browser/deployment media validation. PR #3 draft; A0 closed; no live changes.
+
+## A1 recovery foundation checkpoint
+Added transactional IndexedDB capture storage and browser-owned origin-wide Web Lock primitives. Unsupported browsers fail closed. This checkpoint is foundation only: recorder integration, tests, partial-cap recovery, SQL races/orphans and scheduler remain OPEN. CI pending. PR #3 remains draft; no live changes.
+
+## A1 deletion-audit checkpoint (partial; supersedes migration uncertainty)
+PM confirms NO migrations applied; 000001-000007 + seed tonight, 000008 only after A1 merge. Added service-only audio_mark_deleted RPC: session-before-attempt lock order, expiry guard, idempotent receipt, metadata + audit atomic transaction, active-slot release. Worker calls RPC only after Storage API removal and now propagates failure-log errors. No SQL Storage deletion. Daily cleanup approval and 24h lag target recorded in ADR; scheduler choice/activation still pending. IndexedDB/recovery, partial-cap preservation, orphan/token races, executable SQL concurrency tests and deployment media validation remain OPEN. No acceptance-complete claim; PR #3 draft, release gate closed, no live changes. Final-head CI pending.
+
+## Current settlement checkpoint (supersedes earlier wall-time/expiry statements)
+Verified media duration and SHA-256 now flow through locked SQL settlement; stop no longer charges wall time; finalized expiry anchored to immutable upload creation. Retry uses persisted inspection. CI 50187617266 passed only the earlier packet checkpoint; final-head CI pending. Recovery/cap persistence/orphans/concurrency and release validation are NOT complete. See docs/A1_ACCEPTANCE.md. PR #3 stays draft/unmerged.
+
+## A1 recorded navigation checkpoint (still incomplete)
+Mounted RecordedSession instead of text SessionAnswers behind unchanged closed A0 gate. Owner-filtered server state provides saved-answer IDs only; replay uses private proxy. Question navigation locks during recording/upload/unsaved capture. Recorder blocks save/retake while stop acknowledgement is pending. Static wiring regressions added; not browser proof. Consent/preflight implemented in preceding commits. Outstanding: authoritative media-time ledger, IndexedDB recovery and safe stale-attempt UX, mid-answer save at cap, upload-anchored retention/orphans and live DB/browser tests. Current active-attempt guard intentionally fails closed instead of silently stopping another tab. A2 untouched; PR #3 remains draft/unmerged. Final CI pending.
+
+## A1 local mic preflight checkpoint
+Added RecordingPreflight to /practice: approved consent before getUserMedia, local test record/replay, explicit heard-voice confirmation and Start disabled until successful test. Test audio is not uploaded; no session/reservation action runs on mic denial. Start action requires consent version and preflight acknowledgement before createPilotSession (client acknowledgement is not cryptographic hardware proof). Public A0 gate remains false. Added STATIC regression tests; real-browser verification and remaining A1 recorder/navigation/media ledger/recovery/retention work are still outstanding. PR #3 draft/unmerged; no live DB/deploy; A2 untouched. Final-head CI pending.
+
+## A1 consent continuation checkpoint
+PM supplied approved copy and checkbox label verbatim; stored in ADR-0007 and UI constants with exact-match regression assertions. Missing-consent-copy blocker resolved. Remaining A1 acceptance work is NOT complete; recorder/navigation, pre-reservation preflight, media-time accounting/recovery/cap, upload-anchored retention/orphans and live verification remain outstanding. PR #3 stays draft/unmerged, A0 gate stays closed, A2 untouched. No production migration/deploy/provider call. Final-head CI pending.
+
+## A1 CI correction
+Run 50186357794: lint/typecheck passed; 145/146 unit tests passed; schema inventory omitted two newly approved A1 tables. Extend inventory/owner/RLS assertions to recording_sessions and audio_attempts (do not remove checks). Final-head CI pending. A1 remains incomplete; all blockers below still apply.
+
+## A1 engineering checkpoint (INCOMPLETE — do not merge/release)
+Branch engineering/a1-recording-20261217; base main 8ac979d. PR #2 merged per PM.
+Added private interview-audio schema draft (migration 000008; PM must confirm number), immutable server-issued upload paths, owner/expiry-checked playback proxy, serialized recording ledger RPCs, MediaRecorder component, ffprobe validation boundary, retryable expiry cleanup endpoint + daily cron declaration, and unit tests.
+A0 start/complete gate remains false; direct audio begin also gated. No feature enabled on live site. Vercel deployment remains PM-owned.
+
+### Outstanding A1 acceptance blockers (not deferred to A2)
+- RESOLVED: exact approved recording consent and label supplied by PM; recorded verbatim in ADR-0007 and UI.
+- Mount recorder in question navigation and implement pre-session mic recording/replay preflight BEFORE allowance reservation. Current component is not mounted.
+- Persist/recover local capture chunks across reload/interruption and provide explicit stale-attempt recovery UX without stopping another active tab.
+- Replace conservative server wall-time accounting with verified cumulative recorded-media accounting and persist measured durations; current ledger includes begin/stop network delay and cannot claim exact recorded time.
+- Streaming/chunked transport/browser spike: full 24-minute capture may exceed Vercel request/memory or 25 MiB bucket constraints; ffprobe must be bundled/configured and support actual MediaRecorder WebM without duration metadata.
+- End-to-end six-question/time-cap capture completion state, keep final partial answer, unreached labels. A2 handles summary/feedback, not recorder correctness.
+- Harden finalize concurrency/idempotency so stale retries cannot select an earlier take after a later take; bind validated media digest/duration to finalization.
+- Retention: anchor expiry to actual immutable Storage upload creation, not attempt start; audit+settlement atomicity, orphan scan, stale signed-upload token handling and cleanup/backlog alarms. Daily cron means deletion occurs on next sweep, not exactly at seven days; playback expires independently.
+- Actual Supabase migration/RLS/two-user/concurrency tests and real-browser mic-denial/reload/mid-answer-cap/upload smoke.
+Local dependency/test/build execution not performed. CI status must be inspected on exact final head; primitive/mock tests are not browser or DB proof. No production migration, provider call, or deploy performed.
+A2 remains unstarted (transcription/metrics/durable jobs/budget reservations).
+
 ## PR #2 CI correction checkpoint
 PR #1 is merged to main (5be6137); PR #2 targets main. Updated tests/unit/stories.test.tsx to assert included pace/filler feedback, recording setup pending, and absence of the obsolete locked-audio label. No runtime, migration or deployment changes. Previous PR CI run 50183655357 failed at this stale assertion; new-head CI pending at commit creation. Local tests not run. PM retains merge/deployment ownership.
 
@@ -34,3 +82,5 @@ No production migration/deploy was performed.
 
 ## Next engineering
 Fix verification failures first. Then session settlement-on-delivery + durable job claiming/leases/recovery and retries; concurrent budget reservation; synthetic feedback-quality evaluation in both explanation languages; privacy/export/deletion implementation after director retention decisions. Payments/paid allowances remain blocked on approval.
+
+A1 packet-validation checkpoint: see docs/A1_ACCEPTANCE.md. A1 is still in_progress; not acceptance-complete. Live tests deferred, other engineering blockers remain. Final-head CI must be checked; PR #3 stays draft/unmerged.

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { randomUUID } from "crypto";
+import { RecordingPreflight } from "@/components/RecordingPreflight";
 import { requireUser } from "@/lib/auth/require-user";
 import {
   PILOT_FULL_SESSION_QUESTION_COUNT,
@@ -75,12 +76,7 @@ export default async function Page({
           <p>
             {PILOT_RECORDING_UNAVAILABLE_TEXT}
           </p>
-          <form action={startSession}>
-            <input type="hidden" name="idempotencyKey" value={randomUUID()} />
-            <button type="submit" className="button-cta" disabled={!PILOT_RECORDING_READY}>
-              🎙 Start Mock Interview →
-            </button>
-          </form>
+          <RecordingPreflight idempotencyKey={randomUUID()} enabled={PILOT_RECORDING_READY} startSession={startSession} />
         </div>
       ) : null}
 

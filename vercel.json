@@ -1,0 +1,1 @@
+{ "crons": [{ "path": "/api/cron/audio-retention", "schedule": "0 6 * * *" }] }
