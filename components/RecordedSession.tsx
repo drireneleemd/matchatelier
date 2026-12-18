@@ -19,8 +19,8 @@ export function RecordedSession({ sessionId, items, state }: {
     {state.active ? <p role="alert">A recording attempt is active or interrupted. Keep its original tab open. Do not start another recording until it is recovered.</p> : null}
     <h2>Q{item.position}. {item.prompt}</h2>
     {saved ? saved.expired ? <p>Raw audio has expired.</p> : <audio controls src={`/api/audio/${saved.id}`} aria-label="Replay saved answer" /> : <p>{state.ended ? "Unreached or not yet saved." : "No recorded answer saved yet."}</p>}
-    {!state.ended || state.active ? <AudioRecorder sessionId={sessionId} answerId={item.id}
-      ended={state.ended} onRecover={id => { const target = items.findIndex(q => q.id === id); if (target >= 0) setIndex(target); }} usedMs={state.usedMs} onActivity={activity} onSaved={() => router.refresh()} /> : null}
+    {<AudioRecorder sessionId={sessionId} answerId={item.id}
+      ended={state.ended} onRecover={id => { const target = items.findIndex(q => q.id === id); if (target >= 0) setIndex(target); }} usedMs={state.usedMs} onActivity={activity} onSaved={() => router.refresh()} />}
     <nav aria-label="Question navigation">
       <button type="button" disabled={locked || index === 0} onClick={() => setIndex(index - 1)}>Previous question</button>
       <button type="button" disabled={locked || index >= items.length - 1 || (!state.ended && !saved)}

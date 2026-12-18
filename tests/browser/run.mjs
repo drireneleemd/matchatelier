@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { build } from "esbuild";
+import { chromium } from "./node_modules/playwright/index.mjs";
+const bundle = await build({ stdin: { contents: `
+import React from "react";
+import { createRoot } from "react-dom/client";
+import { AudioRecorder } from "./components/AudioRecorder";
+import { CaptureRecovery } from "./lib/audio/capture-recovery";
+import * as storage from "./lib/audio/local-capture";
+window.capture = { CaptureRecovery, ...storage };
+window.mount = props => createRoot(document.getElementById("root")).render(React.createElement(AudioRecorder, props));
+`, resolveDir: process.cwd(), loader: "tsx" }, bundle: true, write: false, jsx: "automatic",
+ plugins: [{ name: "fake-storage-upload-only", setup(b) { b.onResolve({filter: /^@\/lib\/supabase\/client$/}, () => ({ path: "upload", namespace: "fake" }));
+ b.onLoad({filter: /.*/, namespace: "fake"}, () => ({contents: 'export const createClient = () => ({ storage: { from: () => ({ uploadToSignedUrl: async () => ({ error: null }) }) } });', loader: "js"})); }}] });
+const server = createServer((req,res) => { res.setHeader("Content-Type", req.url === "/bundle.js" ? "text/javascript" : "text/html"); res.end(req.url === "/bundle.js" ? bundle.outputFiles[0].text : '<div id="root"></div><script src="/bundle.js"></script>'); });
+await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
+const url = "http://127.0.0.1:" + server.address().port;
+const browser = await chromium.launch({headless:true});
+const context = await browser.newContext();
+async function page() { const p = await context.newPage(); p.on("pageerror", e => { console.error(e); }); await p.goto(url); await p.waitForFunction(() => window.capture); return p; }
+try {
+ const a = await page(), b = await page();
+ await a.evaluate(async () => {
+  const { CaptureRecovery } = window.capture; window.c = new CaptureRecovery("native");
+  await window.c.begin({attemptId:"native-attempt",sessionId:"native",answerId:"q3",mime:"audio/webm",chunks:[],elapsedMs:0,remainingMs:1000,stopped:false,expiresAt:Date.now()+60000});
+  await window.c.append(new Blob(["committed-audio"]),1000);
+ });
+ assert.match(await b.evaluate(async () => {
+  const c = new window.capture.CaptureRecovery("native");
+  try { await c.recover(async () => { throw new Error("MUST NOT STOP OWNER"); }); return "unexpected"; } catch(e) { return e.message; }
+ }), /Another tab/);
+ await a.reload(); await a.waitForFunction(() => window.capture);
+ assert.deepEqual(await a.evaluate(async () => {
+  const c = new window.capture.CaptureRecovery("native"); const d = await c.recover(async () => {});
+  const result = {answer:d.answerId,remaining:c.remaining(),text:await d.chunks[0].text()};
+  try { await c.settle(async () => { throw new Error("offline"); }); } catch {}
+  if (!(await window.capture.loadCaptures("native")).length) throw new Error("lost bytes");
+  await c.settle(async () => ({})); await c.close(); return result;
+ }),{answer:"q3",remaining:0,text:"committed-audio"});
+ console.log("PASS native IndexedDB reload + cross-tab Web Lock + cap + retry");
+ // Real DOM/component, native persistence/locks; media and network deliberately synthetic.
+ const ui = await page();
+ await ui.evaluate(() => {
+  window.ops=[]; window.failFinalize=true;
+  window.fetch=async (_url,init) => {
+   const body=JSON.parse(init.body); window.ops.push(body);
+   if(body.op==="finalize" && window.failFinalize) return new Response(JSON.stringify({error:"offline"}),{status:503});
+   return new Response(JSON.stringify(body.op==="begin" ? {attemptId:"ui-attempt",remainingMs:150} : body.op==="upload" ? {path:"p",token:"t"} : {usedMs:1440000,ended:true}));
+  };
+  const track={readyState:"live",stop(){this.readyState="ended";},onended:null};
+  Object.defineProperty(navigator,"mediaDevices",{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[track],getAudioTracks:()=>[track]})}});
+  window.MediaRecorder=class {
+   static isTypeSupported(){return true;}
+   state="inactive";
+   start(){this.state="recording";}
+   stop(){this.state="inactive";this.ondataavailable({data:new Blob(["final-partial"])});this.onstop();}
+  };
+  window.mount({sessionId:"ui",answerId:"q6",usedMs:1439850});
+ });
+ await ui.getByRole("checkbox").check(); await ui.getByRole("button",{name:"Check microphone",exact:true}).click();
+ await ui.getByRole("button",{name:"Record answer",exact:true}).click();
+ await ui.getByText("Recording time remaining: 0 seconds.",{exact:false}).waitFor();
+ await ui.getByRole("button",{name:"Save recorded answer",exact:true}).click();
+ await ui.getByRole("status").filter({hasText:"offline"}).waitFor();
+ assert.equal(await ui.evaluate(async()=> (await window.capture.loadCaptures("ui"))[0].chunks.length),1);
+ assert.equal(await ui.getByRole("button",{name:"Record answer",exact:true}).count(),0);
+ await ui.reload(); await ui.waitForFunction(() => window.capture);
+ await ui.evaluate(() => {
+  window.ops=[];window.fetch=async (_url,init)=>{const b=JSON.parse(init.body);window.ops.push(b);return new Response(JSON.stringify(b.op==="upload"?{path:"p",token:"t"}:{usedMs:1440000,ended:true}));};
+  window.mount({sessionId:"ui",answerId:"q1",usedMs:1440000,ended:true,onRecover:id=>{window.recoveredAnswer=id;}});
+ });
+ await ui.getByRole("button",{name:"Recover interrupted answer",exact:true}).click();
+ await ui.getByRole("status").filter({hasText:"Interrupted answer recovered"}).waitFor();
+ assert.equal(await ui.evaluate(()=>window.recoveredAnswer),"q6");
+ await ui.getByRole("button",{name:"Save recorded answer",exact:true}).click();
+ await ui.getByRole("status").filter({hasText:"Answer saved privately"}).waitFor();
+ assert.equal(await ui.evaluate(async()=> (await window.capture.loadCaptures("ui")).length),0);
+ assert.ok(await ui.getByRole("button",{name:"Record answer",exact:true}).isDisabled());
+ console.log("PASS recorder DOM auto-cap -> failed save -> reload -> recover original answer -> save at ended cap");
+} finally { await context.close(); await browser.close(); await new Promise(resolve=>server.close(resolve)); }
