@@ -10,7 +10,6 @@ import { requireUser } from "@/lib/auth/require-user";
 import {
   PILOT_FULL_SESSION_QUESTION_COUNT,
   PILOT_RECORDING_UNAVAILABLE_TEXT,
-  PILOT_SESSION_SCOPE_TEXT,
   UPGRADE_BLOCK_TEXT,
 } from "@/lib/pilot";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
@@ -55,9 +54,6 @@ export default async function Page({
   return (
     <section aria-labelledby="practice-heading">
       <h1 id="practice-heading"><CoachingCopy text="Mock Interview" /></h1>
-      <p className="lede">
-        <CoachingCopy text={PILOT_SESSION_SCOPE_TEXT} /> <CoachingCopy text="Per-answer feedback and a comprehensive summary include speech pace and filler-word analysis." />
-      </p>
 
       {error ? <p className="form-error" role="alert"><CoachingCopy text={error} /></p> : null}
       {finished ? (
@@ -72,8 +68,6 @@ export default async function Page({
 
       {state?.kind === "available" ? (
         <div className="card">
-          <h2><CoachingCopy text="Your free pilot session" /></h2>
-          <p>{Math.round(state.remaining * 6)} <CoachingCopy text="question credits available" /></p>
           <p>
             {!recordingReady ? <CoachingCopy text={PILOT_RECORDING_UNAVAILABLE_TEXT} /> : null}
           </p>

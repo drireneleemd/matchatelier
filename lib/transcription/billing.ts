@@ -2,7 +2,7 @@ import { TranscriptionError } from "./types";
 
 export type DurationProvider = "groq" | "openai";
 export function billedSeconds(durationMs: number, provider: DurationProvider): number {
-  if (!Number.isSafeInteger(durationMs) || durationMs <= 0 || durationMs > 1_442_000)
+  if (!Number.isSafeInteger(durationMs) || durationMs <= 0 || durationMs > 1_802_000)
     throw new TranscriptionError("transcription_duration_invalid", false);
   return Math.max(provider === "groq" ? 10 : 1, Math.ceil(durationMs / 1000));
 }

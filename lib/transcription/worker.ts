@@ -19,7 +19,7 @@ export function transcriptionCeiling(env:Record<string,string|undefined>):number
 export async function processTranscriptionJob(job:TranscriptionJob,provider:TranscriptionProvider,ports:TranscriptionWorkerPorts,fallback?:()=>TranscriptionProvider) {
  try {
   const media=await ports.load(job);
-  if(!Number.isFinite(media.durationMs)||media.durationMs<=0||media.durationMs>1442000||
+  if(!Number.isFinite(media.durationMs)||media.durationMs<=0||media.durationMs>1802000||
     !media.audio.size||media.audio.size>25000000||!media.digest.match(/^[a-f0-9]{64}$/))
     throw new TranscriptionError("transcription_invalid_media",false);
   const digest=createHash("sha256").update(Buffer.from(await media.audio.arrayBuffer())).digest("hex");

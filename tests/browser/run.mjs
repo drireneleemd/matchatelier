@@ -8,6 +8,8 @@ import { createRoot } from "react-dom/client";
 import { LocaleProvider } from "./components/LocaleProvider";
 import { TranscriptReview } from "./components/TranscriptReview";
 import { AudioRecorder } from "./components/AudioRecorder";
+import { RecordingPreflight } from "./components/RecordingPreflight";
+window.mountPreflight = locale => createRoot(document.getElementById("root")).render(React.createElement(LocaleProvider,{locale},React.createElement(RecordingPreflight,{enabled:true,idempotencyKey:"fixture",availableCredits:6,startSession:async data=>{window.starts=(window.starts||0)+1;window.selected=data.get("questionCount");}})));
 import { CaptureRecovery } from "./lib/audio/capture-recovery";
 import * as storage from "./lib/audio/local-capture";
 window.mountReview = props => createRoot(document.getElementById("root")).render(React.createElement(TranscriptReview, props));
@@ -50,7 +52,7 @@ try {
   window.fetch=async (_url,init) => {
    const body=JSON.parse(init.body); window.ops.push(body);
    if(body.op==="finalize" && window.failFinalize) return new Response(JSON.stringify({error:"offline"}),{status:503});
-   return new Response(JSON.stringify(body.op==="begin" ? {attemptId:"ui-attempt",remainingMs:150} : body.op==="upload" ? {path:"p",token:"t"} : {usedMs:1440000,ended:true}));
+   return new Response(JSON.stringify(body.op==="begin" ? {attemptId:"ui-attempt",remainingMs:150} : body.op==="upload" ? {path:"p",token:"t"} : {usedMs:1800000,ended:true}));
   };
   const track={readyState:"live",stop(){this.readyState="ended";},onended:null};
   Object.defineProperty(navigator,"mediaDevices",{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[track],getAudioTracks:()=>[track]})}});
@@ -60,7 +62,7 @@ try {
    start(){this.state="recording";}
    stop(){this.state="inactive";this.ondataavailable({data:new Blob(["final-partial"])});this.onstop();}
   };
-  window.mount({sessionId:"ui",answerId:"q6",usedMs:1439850});
+  window.mount({sessionId:"ui",answerId:"q6",usedMs:1799850});
  });
  await ui.getByRole("checkbox").check(); await ui.getByRole("button",{name:"Check microphone",exact:true}).click();
  await ui.getByRole("button",{name:"Record answer",exact:true}).click();
@@ -71,8 +73,8 @@ try {
  assert.equal(await ui.getByRole("button",{name:"Record answer",exact:true}).count(),0);
  await ui.reload(); await ui.waitForFunction(() => window.capture);
  await ui.evaluate(() => {
-  window.ops=[];window.fetch=async (_url,init)=>{const b=JSON.parse(init.body);window.ops.push(b);return new Response(JSON.stringify(b.op==="upload"?{path:"p",token:"t"}:{usedMs:1440000,ended:true}));};
-  window.mount({sessionId:"ui",answerId:"q1",usedMs:1440000,ended:true,onRecover:id=>{window.recoveredAnswer=id;}});
+  window.ops=[];window.fetch=async (_url,init)=>{const b=JSON.parse(init.body);window.ops.push(b);return new Response(JSON.stringify(b.op==="upload"?{path:"p",token:"t"}:{usedMs:1800000,ended:true}));};
+  window.mount({sessionId:"ui",answerId:"q1",usedMs:1800000,ended:true,onRecover:id=>{window.recoveredAnswer=id;}});
  });
  await ui.getByRole("button",{name:"Recover interrupted answer",exact:true}).click();
  await ui.getByRole("status").filter({hasText:"Interrupted answer recovered"}).waitFor();
@@ -116,4 +118,103 @@ try {
  await bilingual.evaluate(()=>window.mountLocalizedReview("zh-Hant",window.localizedProps));
  assert.equal(await bilingual.getByLabel("用於回饋的逐字稿",{exact:true}).inputValue(),"uh My edited English answer.");
  console.log("PASS bilingual live locale switch preserves edited performance text");
+ for(const locale of ["en","zh-Hant"]) {
+  const setup=await page();
+  await setup.evaluate(locale=>window.mountPreflight(locale),locale);
+  const select=setup.locator('select[name="questionCount"]');
+  await select.waitFor();
+  assert.equal(await setup.getByRole("dialog").count(),0);
+  for(const count of ["4","5","6","1"]) {
+   await select.selectOption(count);
+   const modal=setup.getByRole("dialog");
+   await modal.waitFor();
+   assert.match(await modal.innerText(),locale==="en"?(Number(count)<5?/Per-answer feedback only/:/Per-question feedback plus/):(Number(count)<5?/僅提供逐題回饋/:/另提供綜合評估/));
+   assert.match(await modal.innerText(),/30/);
+   assert.ok(await modal.locator('button[type="submit"]').isDisabled());
+   assert.equal(await setup.evaluate(()=>window.starts||0),0);
+   await modal.getByRole("button",{name:locale==="en"?"Cancel":"取消",exact:true}).click();
+  }
+  await setup.getByRole("button",{name:locale==="en"?"Continue":"繼續",exact:true}).click();
+  await setup.getByRole("dialog").waitFor();
+  await setup.keyboard.press("Escape");
+  assert.equal(await setup.getByRole("dialog").count(),0);
+  assert.equal(await setup.evaluate(()=>window.starts||0),0);
+ }
+ console.log("PASS bilingual selector popup 1/4/5/6 + Continue/Escape/cancel; no reservation or premature Start");
+
+ // Native MediaRecorder + decodable oscillator stream + actual HTML audio playback.
+ for (const locale of ["en","zh-Hant"]) {
+  const mic = await page();
+  await mic.evaluate(() => localStorage.clear());
+  async function mountMic() {
+   await mic.evaluate(locale => {
+    window.deviceVersion = window.deviceVersion || "one";
+    window.networkCalls=0; window.fetch=async()=>{window.networkCalls++;throw Error("no preflight network");};
+    const devices = new EventTarget();
+    devices.enumerateDevices=async()=>[{kind:"audioinput",deviceId:window.deviceVersion,groupId:"g"}];
+    devices.getUserMedia=async()=>{
+     if(window.denyMic) throw new DOMException("denied","NotAllowedError");
+     const ac=new AudioContext(); window.ac=ac;
+     const oscillator=ac.createOscillator(); const dest=ac.createMediaStreamDestination();
+     oscillator.connect(dest);oscillator.start();ac.resume();
+     const track=dest.stream.getAudioTracks()[0];
+     track.getSettings=()=>({deviceId:window.deviceVersion});
+     window.lastTrack=track; return dest.stream;
+    };
+    Object.defineProperty(navigator,"mediaDevices",{configurable:true,value:devices});
+    window.mountPreflight(locale);
+   },locale);
+   await mic.getByRole("button",{name:locale==="en"?"Continue":"繼續",exact:true}).click();
+   await mic.locator('[name="recordingConsent"]').check();
+  }
+  async function recordReplay() {
+   const toggle=mic.getByRole("button",{name:locale==="en"?"Test my microphone":"測試我的麥克風",exact:true});
+   await toggle.click();
+   const stop=mic.getByRole("button",{name:locale==="en"?"Stop microphone test":"停止麥克風測試",exact:true});
+   await stop.waitFor();
+   assert.match(await stop.innerText(),/■/);
+   await mic.waitForTimeout(650);
+   await stop.click();
+   await mic.locator("audio").waitFor();
+   assert.ok(await mic.locator('[name="micPreflight"]').isDisabled());
+   await mic.locator("audio").evaluate(async audio=>{await audio.play();});
+   await mic.waitForFunction(()=>document.querySelector("audio")?.currentTime>0);
+   await mic.waitForFunction(()=>!document.querySelector('[name="micPreflight"]').disabled);
+   await mic.locator('[name="micPreflight"]').check();
+   assert.equal(await mic.evaluate(()=>window.lastTrack.readyState),"ended");
+   assert.equal(await mic.evaluate(()=>window.networkCalls),0);
+  }
+  await mountMic();
+  await recordReplay();
+  assert.ok(await mic.locator('button[type="submit"]').isDisabled());
+  await mic.locator("fieldset input").check();
+  assert.ok(await mic.locator('button[type="submit"]').isEnabled());
+  await mic.locator('button[type="submit"]').click();
+  await mic.waitForFunction(()=>window.starts===1);
+  // New session: environment remembered, but recording/playback confirmation never reused.
+  await mic.reload(); await mic.waitForFunction(()=>window.capture);
+  await mountMic();
+  assert.ok(await mic.locator('button[type="submit"]').isDisabled());
+  await recordReplay();
+  assert.equal(await mic.locator("fieldset").count(),0);
+  assert.ok(await mic.locator('button[type="submit"]').isEnabled());
+  await mic.evaluate(()=>{window.deviceVersion="two";navigator.mediaDevices.dispatchEvent(new Event("devicechange"));});
+  // Native EventTarget updates are batched; await the React commit, not a fixed delay.
+  await mic.waitForFunction(()=>document.querySelector('button[type="submit"]').disabled);
+  assert.ok(await mic.locator('button[type="submit"]').isDisabled());
+  await recordReplay();
+  assert.equal(await mic.locator("fieldset").count(),1);
+  assert.ok(await mic.locator('button[type="submit"]').isDisabled());
+  await mic.getByRole("button",{name:locale==="en"?"Cancel":"取消",exact:true}).click();
+  await mic.getByRole("button",{name:locale==="en"?"Continue":"繼續",exact:true}).click();
+  await mic.locator('[name="recordingConsent"]').check();
+  await mic.evaluate(()=>{window.denyMic=true;});
+  await mic.getByRole("button",{name:locale==="en"?"Test my microphone":"測試我的麥克風",exact:true}).click();
+  await mic.getByRole("status").filter({hasText:locale==="en"?"No credits were reserved":"尚未預留任何額度"}).waitFor();
+  assert.ok(await mic.locator('button[type="submit"]').isDisabled());
+  assert.equal(await mic.evaluate(()=>window.networkCalls),0);
+  await mic.close();
+ }
+ console.log("PASS native microphone toggle, decoded playback, checkbox gate, per-session reset, remembered environment, device change and denial (en/zh-Hant)");
+
 } finally { await context.close(); await browser.close(); await new Promise(resolve=>server.close(resolve)); }

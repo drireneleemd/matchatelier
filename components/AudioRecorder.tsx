@@ -98,7 +98,7 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved, onActivity
         setStopPending(true); setRecording(false); preview(new Blob(chunks, { type: mime }));
         void recovery.current!.stopped(performance.now() - started).then(() => call("stop", { attemptId: data.attemptId })).then(s => {
           setStopPending(false); setUsed(s.usedMs); setLeft(recovery.current!.remaining() ?? remainingMs(s.usedMs));
-          setMessage((recovery.current!.remaining() === 0 || s.ended) ? "Recording time reached. Save this captured answer; remaining questions will be marked unreached." : "Replay, save, or re-record. Retakes count toward your 24 minutes.");
+          setMessage((recovery.current!.remaining() === 0 || s.ended) ? "Recording time reached. Save this captured answer; remaining questions will be marked unreached." : "Replay, save, or re-record. Retakes count toward your 30 minutes.");
         }).catch(() => setMessage("Stop could not be confirmed. Keep this tab open and retry recovery before recording again."));
       };
       recorder.current = rec; setBlob(null);

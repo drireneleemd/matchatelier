@@ -2,11 +2,11 @@ import { describe, it, expect, vi } from "vitest";
 import { remainingMs, validateMedia, isExpired, AUDIO_MAX_BYTES, RECORDING_CONSENT_COPY, RECORDING_CONSENT_LABEL } from "@/lib/audio/contract";
 import { deleteExpiredAudio, type RetentionStore } from "@/lib/audio/retention";
 describe("A1 audio boundaries", () => {
-  it("has only a cumulative 24 minute limit", () => {
-    expect(remainingMs(0)).toBe(1440000);
-    expect(remainingMs(1440000)).toBe(0);
+  it("has only a cumulative 30 minute limit", () => {
+    expect(remainingMs(0)).toBe(1800000);
+    expect(remainingMs(1800000)).toBe(0);
     expect(remainingMs(2000000)).toBe(0);
-    expect(remainingMs(1000000 + 400000)).toBe(40000);
+    expect(remainingMs(1000000 + 400000)).toBe(400000);
   });
   it.each([-1, NaN, Infinity])("rejects invalid ledger %s", value => {
     expect(() => remainingMs(value)).toThrow();
