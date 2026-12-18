@@ -1,5 +1,15 @@
 import type { Locale } from "./messages";
 export const coachingZh: Readonly<Record<string, string>> = {
+"Enter a valid email address.":"請輸入有效的電子郵件地址。",
+"Display name must be 80 characters or fewer.":"顯示名稱不得超過 80 個字元。",
+"Choose a feedback language (English or 繁體中文).":"請選擇回饋語言（English 或繁體中文）。",
+"You must accept the terms to continue.":"您必須接受使用條款才能繼續。",
+"AI processing consent is required: your answers are sent to an AI provider to generate feedback.":"必須同意 AI 處理：您的回答將傳送至 AI 服務供應商以產生回饋。",
+"Could not save consents. Please retry.":"無法儲存同意事項。請重試。",
+"Accounts are not configured yet on this deployment.":"此部署尚未完成帳號設定。",
+"The delivered report could not be verified. Contact support; do not request another analysis.":"無法驗證已送達的回饋。請聯絡支援，不要再次要求分析。",
+"Feedback is paused. Your allowance has not been settled. Contact support for recovery; repeated requests do not reset this job.":"回饋已暫停，您的額度尚未結算。請聯絡支援以復原；重複要求不會重設此工作。",
+"Your account is ready. The pilot is invite-only right now — if you were selected, make sure you signed up with the email you were invited with. Pilot spots are offered through our survey; watch for the next round.":"帳號已就緒。目前僅開放受邀試用；若您已受邀，請使用受邀電子郵件註冊。試用名額透過問卷提供，請留意下一輪開放。",
 "Session length":"面試題數",
 "questions":"題",
 "Choose between 1 and 6 questions.":"請選擇 1 至 6 題。",
