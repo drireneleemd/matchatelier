@@ -2,8 +2,8 @@ import {describe,it,expect,vi} from "vitest";
 import {tickWorkers} from "../../scripts/a2-scheduler.mjs";
 describe("scheduler contract",()=>{
  it("awaits authenticated POSTs and refuses redirects",async()=>{
-  const send=vi.fn(async(url:URL,options:RequestInit)=>{
-   expect(options.method).toBe("POST");expect(options.redirect).toBe("error");
+  const send=vi.fn(async(url:RequestInfo|URL,options?:RequestInit)=>{
+   expect(options?.method).toBe("POST");expect(options.redirect).toBe("error");
    expect(options.headers).toEqual({authorization:"Bearer fixture"});
    return Response.json(url.pathname.endsWith("analysis")?{kind:"checkpointed"}:{status:"idle"});
   });

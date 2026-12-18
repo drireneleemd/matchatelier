@@ -51,7 +51,7 @@ describe.skipIf(!url)("PostgreSQL synthetic worker-to-report delivery",()=>{
    sql(`begin;set local role authenticated;set local request.jwt.claim.sub='${owner}';select public.a2_confirm_transcript('${transcript}',0,'Confirmed answer ${pos}.');commit;`);
   }
   const job=sql(`begin;set local role authenticated;set local request.jwt.claim.sub='${owner}';select public.a2_request_analysis('${session}');commit;`);
-  const settled=()=>Number(sql(`select count(*) from public.usage_ledger where session_id='${session}' and entry_type='settle'`));
+  const settled=()=>Number(sql(`select count(*) from public.usage_ledger where reservation_id=(select reservation_id from public.sessions where id='${session}') and entry_type='settle'`));
   expect(settled()).toBe(0);
   const feedback={whatWorked:language==="en"?"Clear":"表達清楚",whatToImprove:language==="en"?"Add examples":"增加實例",suggestedReplacementEn:"[Add your own specific example here]",followUpQuestions:["What did you learn?"],scores};
   const provider:AiProvider={name:"synthetic",model:"fixture",analyzeAnswer:vi.fn(async input=>{
