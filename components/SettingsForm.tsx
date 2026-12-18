@@ -2,7 +2,7 @@
 import { CoachingCopy } from "./CoachingCopy";
 
 import { useMessages } from "./LocaleProvider";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { updateSettings, type SettingsState } from "@/app/auth/actions";
 import { FEEDBACK_LANGUAGES } from "@/lib/site";
 
@@ -14,6 +14,12 @@ export default function SettingsForm({
   feedbackLanguage: string;
 }) {
   const t = useMessages();
+  // Controlled input survives React action form resets. A refreshed server
+  // profile remains authoritative without remounting or losing other fields.
+  const [language, setLanguage] = useState({ source: feedbackLanguage, value: feedbackLanguage });
+  if (language.source !== feedbackLanguage) {
+    setLanguage({ source: feedbackLanguage, value: feedbackLanguage });
+  }
   const [state, action, pending] = useActionState<SettingsState, FormData>(
     updateSettings, {});
   return (
@@ -24,7 +30,8 @@ export default function SettingsForm({
         maxLength={80} autoComplete="name" defaultValue={displayName} />
       <label htmlFor="feedbackLanguage">{t.language}</label>
       <select id="feedbackLanguage" name="feedbackLanguage"
-        defaultValue={feedbackLanguage}>
+        value={language.value} disabled={pending}
+        onChange={event => setLanguage({ source: feedbackLanguage, value: event.target.value })}>
         {FEEDBACK_LANGUAGES.map((l) => (
           <option key={l.code} value={l.code}>{l.label}</option>
         ))}

@@ -44,6 +44,9 @@ try{
  await page.locator("#feedbackLanguage").selectOption("zh-Hant");
  await page.locator("form.auth-form button[type=submit]").click();
  await page.getByRole("heading",{name:"帳號設定",exact:true}).waitFor();
+ await page.waitForFunction(()=>!document.querySelector('button[type="submit"]').disabled);
+ assert.equal(await page.locator("#feedbackLanguage").inputValue(),"zh-Hant");
+ assert.equal(await page.locator("#feedbackLanguage option:checked").innerText(),"繁體中文");
  assert.equal(profiles.get(ids[0]).feedback_language,"zh-Hant");
  await page.reload();assert.equal(await page.locator("#feedbackLanguage").inputValue(),"zh-Hant");
  await page.goto("http://127.0.0.1:3101/story");await page.getByRole("heading",{name:"故事庫",exact:true}).waitFor();
@@ -53,7 +56,15 @@ try{
  await page.locator("#feedbackLanguage").selectOption("en");
  await page.locator("form.auth-form button[type=submit]").click();
  await page.getByRole("heading",{name:"Account settings",exact:true}).waitFor();
+ await page.waitForFunction(()=>!document.querySelector('button[type="submit"]').disabled);
+ // Director regression: heading changed but uncontrolled select reset to zh-Hant.
+ assert.equal(await page.locator("#feedbackLanguage").inputValue(),"en");
+ assert.equal(await page.locator("#feedbackLanguage option:checked").innerText(),"English");
+ assert.equal(profiles.get(ids[0]).feedback_language,"en");
+ await page.locator("form.auth-form").evaluate(form=>form.reset());
+ assert.equal(await page.locator("#feedbackLanguage").inputValue(),"en");
  await page.reload();assert.equal(await page.locator("#feedbackLanguage").inputValue(),"en");
+ assert.equal(await page.locator("#feedbackLanguage option:checked").innerText(),"English");
  assert.equal(writes.length,2);assert.deepEqual(errors,[]);
  await a.close();await b.close();
  console.log("PASS production settings action -> SSR layout -> reload/navigation, en/zh-Hant, two-account isolation (synthetic external boundary)");
