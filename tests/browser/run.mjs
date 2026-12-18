@@ -8,6 +8,8 @@ import { createRoot } from "react-dom/client";
 import { LocaleProvider } from "./components/LocaleProvider";
 import { TranscriptReview } from "./components/TranscriptReview";
 import { AudioRecorder } from "./components/AudioRecorder";
+import { RecordingPreflight } from "./components/RecordingPreflight";
+window.mountPreflight = locale => createRoot(document.getElementById("root")).render(React.createElement(LocaleProvider,{locale},React.createElement(RecordingPreflight,{enabled:true,idempotencyKey:"fixture",availableCredits:6,startSession:async data=>{window.starts=(window.starts||0)+1;window.selected=data.get("questionCount");}})));
 import { CaptureRecovery } from "./lib/audio/capture-recovery";
 import * as storage from "./lib/audio/local-capture";
 window.mountReview = props => createRoot(document.getElementById("root")).render(React.createElement(TranscriptReview, props));
@@ -116,4 +118,27 @@ try {
  await bilingual.evaluate(()=>window.mountLocalizedReview("zh-Hant",window.localizedProps));
  assert.equal(await bilingual.getByLabel("用於回饋的逐字稿",{exact:true}).inputValue(),"uh My edited English answer.");
  console.log("PASS bilingual live locale switch preserves edited performance text");
+ for(const locale of ["en","zh-Hant"]) {
+  const setup=await page();
+  await setup.evaluate(locale=>window.mountPreflight(locale),locale);
+  const select=setup.locator('select[name="questionCount"]');
+  await select.waitFor();
+  assert.equal(await setup.getByRole("dialog").count(),0);
+  for(const count of ["4","5","6","1"]) {
+   await select.selectOption(count);
+   const modal=setup.getByRole("dialog");
+   await modal.waitFor();
+   assert.match(await modal.innerText(),locale==="en"?(Number(count)<5?/Per-answer feedback only/:/Per-question feedback plus/):(Number(count)<5?/僅提供逐題回饋/:/另提供綜合評估/));
+   assert.match(await modal.innerText(),/30/);
+   assert.ok(await modal.locator('button[type="submit"]').isDisabled());
+   assert.equal(await setup.evaluate(()=>window.starts||0),0);
+   await modal.getByRole("button",{name:locale==="en"?"Cancel":"取消",exact:true}).click();
+  }
+  await setup.getByRole("button",{name:locale==="en"?"Continue":"繼續",exact:true}).click();
+  await setup.getByRole("dialog").waitFor();
+  await setup.keyboard.press("Escape");
+  assert.equal(await setup.getByRole("dialog").count(),0);
+  assert.equal(await setup.evaluate(()=>window.starts||0),0);
+ }
+ console.log("PASS bilingual selector popup 1/4/5/6 + Continue/Escape/cancel; no reservation or premature Start");
 } finally { await context.close(); await browser.close(); await new Promise(resolve=>server.close(resolve)); }
