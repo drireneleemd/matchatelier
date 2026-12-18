@@ -1,5 +1,6 @@
 import type { Locale } from "./messages";
 export const coachingZh: Readonly<Record<string, string>> = {
+ "Accounts are not configured yet on this deployment. Please check back soon.": "此部署尚未完成帳號設定。請稍後再試。",
   "Please check your email address.": "請檢查電子郵件地址。",
   "Please check your email and password. Password must be at least 8 characters.": "請檢查電子郵件與密碼。密碼至少需有 8 個字元。",
   "Mock Interview": "模擬面試",

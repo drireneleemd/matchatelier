@@ -29,7 +29,7 @@ export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) 
     e.preventDefault();
     setError(null); setNotice(null);
     const supabase = createClient();
-    if (!supabase) { setError(t("Authentication is temporarily unavailable. Please try again later.")); return; }
+    if (!supabase) { setError(t("Accounts are not configured yet on this deployment. Please check back soon.")); return; }
     const errors = mode === "forgot"
       ? validateEmail(email) : validateCredentials({ email, password });
     if (errors.length) { setError(t(mode === "forgot" ? "Please check your email address." : "Please check your email and password. Password must be at least 8 characters.")); return; }
@@ -64,7 +64,7 @@ export default function AuthForm({ mode, next }: { mode: Mode; next?: string }) 
   }
 
   if (!configured)
-    return <p role="status" className="card">{t("Authentication is temporarily unavailable. Please try again later.")}</p>;
+    return <p role="status" className="card">{t("Accounts are not configured yet on this deployment. Please check back soon.")}</p>;
 
   return (
     <form onSubmit={onSubmit} className="auth-form" noValidate>

@@ -13,7 +13,7 @@ function Inner() {
   const code = useSearchParams().get("code");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(
-    createClient() ? null : t("Authentication is temporarily unavailable. Please try again later."));
+    createClient() ? null : t("Accounts are not configured yet on this deployment. Please check back soon."));
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
 

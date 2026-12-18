@@ -7,7 +7,7 @@ export default async function Page({ searchParams }:
   const { next, error } = await searchParams;
   return (<>
     {error === "auth-not-configured" &&
-      <p role="status" className="card"><CoachingCopy text="Authentication is temporarily unavailable. Please try again later." /></p>}
+      <p role="status" className="card"><CoachingCopy text="Accounts are not configured yet on this deployment. Please check back soon." /></p>}
     <AuthForm mode="login" next={next} />
   </>);
 }
