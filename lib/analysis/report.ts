@@ -25,7 +25,7 @@ export function assembleAnalysisReport(row: Row, inputs: Row[], feedback: Row[],
 export async function getAnalysisFeedbackState(db: SupabaseClient, ownerId: string, sessionId: string): Promise<FeedbackState> {
   const {data:session,error:se}=await db.from("sessions").select("id").eq("id",sessionId).eq("owner_id",ownerId).maybeSingle();
   if(se) throw new Error("analysis_session_unavailable");
-  if(!session) throw new SessionNotFoundError();
+  if(!session) throw new SessionNotFoundError(sessionId);
   const {data:report,error:re}=await db.from("reports").select("id,owner_id,session_id,version,summary,language,provider,model,created_at,job_id,publication_token").eq("session_id",sessionId).eq("owner_id",ownerId).eq("status","delivered").order("version",{ascending:false}).limit(1).maybeSingle();
   if(re) throw new Error("analysis_report_unavailable");
   if(report) {
