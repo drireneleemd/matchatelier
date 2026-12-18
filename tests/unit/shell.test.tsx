@@ -59,9 +59,9 @@ describe("shell components render accessibly", () => {
   });
   it("landing has no pilot/free-account card (invite-only via survey)", () => {
     const html = renderToString(<HomePage />);
-    expect(html).toMatch(/Refine your answers/);
-    expect(html).toMatch(/Three workspaces/);
-    expect(html).toMatch(/Human feedback/);
+    expect(html).toMatch(/Practice your residency interview/);
+    expect(html).toMatch(/Bilingual coaching/);
+    expect(html).toMatch(/Story Bank/);
     expect(html).not.toMatch(/pilot/i);
     expect(html).not.toMatch(/Create free account/i);
   });

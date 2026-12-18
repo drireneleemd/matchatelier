@@ -87,7 +87,7 @@ try{
  await page.reload();assert.equal(await page.locator("#feedbackLanguage").inputValue(),"en");
  assert.equal(await page.locator("#feedbackLanguage option:checked").innerText(),"English");
 
- assert.equal(writes.length,2);
+ assert.equal(writes.length,4); // public locale preference plus two Settings saves
  // Expanded profile: search, three interests, custom slot, optional scores, save/reload.
  assert.equal(await page.locator("#contactEmail").inputValue(),ids[0]+"@example.test");
  await page.locator("#specialtySearch0").fill("radiology");
