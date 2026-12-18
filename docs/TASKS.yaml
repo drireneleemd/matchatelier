@@ -114,7 +114,7 @@ tasks:
   - id: DOCS-20261218
     title: Consolidate director decisions, PRD and current handoff through merged PR14
     depends_on: [A2]
-    status: in_progress  # content complete; exact docs-head CI and PM review required
+    status: done  # PR15 merged 4ffa712; head 20de9ed push/PR CI green
   - id: RELEASE-DIRECTOR-SMOKE
     title: Verify migrations 20-27, director credits and physical one-question provider smoke
     depends_on: [A2]
@@ -123,3 +123,8 @@ tasks:
     title: Owner checks GitHub Actions billing capacity, returns repo private and reruns CI
     depends_on: [DOCS-20261218]
     status: deferred  # after development; never silently change visibility
+
+  - id: DEV-PRE-PUSH
+    title: Husky pre-push and identical API-transport verification before PR creation
+    depends_on: [B00]
+    status: in_progress  # implementation complete; exact-head CI pending

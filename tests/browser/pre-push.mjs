@@ -27,6 +27,8 @@ try {
   assert.ok(ready, "production server did not become ready within 10 seconds");
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
+  page.setDefaultTimeout(5000);
+  await page.route("https://pre-push.synthetic.supabase.co/**", route => route.abort());
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   const response = await page.goto(origin + "/login", { waitUntil: "domcontentloaded" });
@@ -35,6 +37,8 @@ try {
   await page.locator("#email").waitFor();
   await page.locator("#password").waitFor();
   assert.equal(await page.getByRole("link", { name: "Create account", exact: true }).count(), 1);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "Please check your email and password." }).waitFor();
   assert.deepEqual(pageErrors, []);
   console.log("PASS short production Playwright smoke: /login SSR, hydration, credentials and signup navigation");
 } finally {
@@ -42,6 +46,8 @@ try {
   if (server.exitCode === null) {
     const exited = new Promise(resolve => server.once("exit", resolve));
     server.kill("SIGTERM");
+    const killTimer = setTimeout(() => server.kill("SIGKILL"), 3000);
     await exited;
+    clearTimeout(killTimer);
   }
 }
