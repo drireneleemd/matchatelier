@@ -28,7 +28,7 @@ Use scripts/a2-recover.mjs with SUPABASE_URL (HTTPS origin), SUPABASE_SERVICE_RO
 A2_RECOVERY_JOB (UUID), A2_RECOVERY_REQUEST (fresh UUID), A2_RECOVERY_OPERATOR (operator UUID), A2_RECOVERY_ACTION (retry or release), A2_RECOVERY_REASON (3-80 lowercase alphanumeric/underscore reason code), A2_RECOVERY_CONFIRM (exact job UUID).
 Run node scripts/a2-recover.mjs from a trusted private shell; never paste secrets in chat or commit them.
 Retry requires failed state, reserved allowance and valid selected audio / immutable analysis inputs. It preserves monotonic attempt audit and checkpoints, resets only analysis failure counter, allows at most two manual retry receipts per job, and never resets spending. Repeat the SAME request UUID after response loss; altered action/reason/operator conflicts.
-Release is only for failed A2 analysis jobs with no delivered report. It atomically cancels session jobs, releases reserved allowance once and appends audit; audit failure rolls the operation back. It is terminal, not a provider-cost refund. Transcription failures before analysis use retry; permanent abandonment before analysis needs a separately reviewed cancellation path, not direct SQL mutations.
+Release accepts a failed A2 transcription or analysis job with no delivered report. It atomically cancels session jobs, releases reserved allowance once and appends audit; audit failure rolls the operation back. It is terminal, not a provider-cost refund. It also supports permanent abandonment before analysis after transcription exhaustion, without direct SQL mutations.
 Re-enable only after privately verifying receipt, job state, unchanged dispatched holds and allowance ledger.
 
 ## Synthetic evidence versus live acceptance

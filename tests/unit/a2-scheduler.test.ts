@@ -14,4 +14,9 @@ describe("scheduler contract",()=>{
   await expect(tickWorkers({NODE_ENV:"test",A2_WORKER_ORIGIN:"https://example.test",CRON_SECRET:"fixture",JOBS_WORKER_SECRET:"fixture"},async()=>new Response("sensitive",{status:503}))).rejects.toThrow("http_503");
   await expect(tickWorkers({NODE_ENV:"test",A2_WORKER_ORIGIN:"http://example.test",CRON_SECRET:"fixture",JOBS_WORKER_SECRET:"fixture"},vi.fn())).rejects.toThrow("configuration_invalid");
  });
+ it("attempts health and both workers and alarms on HTTP-200 failure payload",async()=>{
+  const send=vi.fn(async(url:RequestInfo|URL)=>Response.json(new URL(String(url)).pathname.endsWith("health")?{healthy:true}:{status:"failed"}));
+  await expect(tickWorkers({A2_WORKER_ORIGIN:"https://example.test",CRON_SECRET:"fixture",JOBS_WORKER_SECRET:"other"},send)).rejects.toThrow("worker_failed");
+  expect(send).toHaveBeenCalledTimes(3);
+ });
 });

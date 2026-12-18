@@ -36,7 +36,6 @@ begin
    lease_token=null,lease_expires_at=null,error_code=null,available_at=clock_timestamp() where id=p_job;
  else
   -- Release is terminal for the analysis session, never a refund of provider spend.
-  if j.kind<>'analyze_session' then raise exception 'recovery_release_requires_analysis'; end if;
   perform 1 from public.jobs where session_id=j.session_id order by id for update;
   update public.job_attempts set status='failed',finished_at=clock_timestamp(),error_code='operator_cancelled'
    where status='running' and job_id in (select id from public.jobs where session_id=j.session_id);

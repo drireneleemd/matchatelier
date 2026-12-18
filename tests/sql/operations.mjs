@@ -43,6 +43,7 @@ console.log("PASS recovery service isolation, 12-way idempotency, terminal cance
 
 const take=randomUUID(),answer=randomUUID(),retryJob=randomUUID();
 sql(`update public.sessions set status='submitted' where id='${rollbackSession}';
+insert into public.recording_sessions(session_id,owner_id,consent_version,consent_at) values('${rollbackSession}','${owner}','fixture',now());
 insert into public.answers(id,owner_id,session_id,position,question_version_id)
 select '${answer}','${owner}','${rollbackSession}',1,id from public.question_versions limit 1;
 insert into public.audio_attempts(id,owner_id,session_id,answer_id,object_path,mime,status,selected,expires_at,duration_ms,stopped_at)
@@ -63,5 +64,7 @@ sql(retryCall(randomUUID()));
 assert.equal(sql(`select transcription_attempt_limit from public.jobs where id='${retryJob}'`),"9");
 sql(`update public.jobs set status='failed',attempt_count=9 where id='${retryJob}'`);
 assert.throws(()=>sql(retryCall(randomUUID())));
-sql(`update public.jobs set status='cancelled' where id='${retryJob}'`);
+sql(`select public.a2_recover_job('${retryJob}','${randomUUID()}','release','${owner}','permanent_failure')`);
+assert.equal(sql(`select status from public.jobs where id='${retryJob}'`),'cancelled');
+assert.equal(sql(`select status from public.usage_reservations where session_id='${rollbackSession}'`),'released');
 console.log("PASS audited 12-way retry, monotonic attempts, extended retry finish, bounded two manual recoveries");
