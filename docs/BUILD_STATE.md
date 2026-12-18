@@ -1,3 +1,6 @@
+## A1 recovery foundation checkpoint
+Added transactional IndexedDB capture storage and browser-owned origin-wide Web Lock primitives. Unsupported browsers fail closed. This checkpoint is foundation only: recorder integration, tests, partial-cap recovery, SQL races/orphans and scheduler remain OPEN. CI pending. PR #3 remains draft; no live changes.
+
 ## A1 deletion-audit checkpoint (partial; supersedes migration uncertainty)
 PM confirms NO migrations applied; 000001-000007 + seed tonight, 000008 only after A1 merge. Added service-only audio_mark_deleted RPC: session-before-attempt lock order, expiry guard, idempotent receipt, metadata + audit atomic transaction, active-slot release. Worker calls RPC only after Storage API removal and now propagates failure-log errors. No SQL Storage deletion. Daily cleanup approval and 24h lag target recorded in ADR; scheduler choice/activation still pending. IndexedDB/recovery, partial-cap preservation, orphan/token races, executable SQL concurrency tests and deployment media validation remain OPEN. No acceptance-complete claim; PR #3 draft, release gate closed, no live changes. Final-head CI pending.
 
