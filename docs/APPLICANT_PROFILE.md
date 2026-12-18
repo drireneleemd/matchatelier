@@ -1,0 +1,12 @@
+# Applicant profile expansion
+Director request 2026-12-18. Stacked on question bank PR #13. Migration 000025 after 000024, before app deployment. No live migration/deployment/activation.
+
+All new fields optional: up to three unique ordered specialties (search English/Traditional Chinese, Other free text), interview calendar year and Match results year separately, contact email (prefilled from authenticated account until first explicit profile save; editable/clearable), Step1 pass/fail/not taken/pending, Step2 CK and optional Step3 numeric scores. Scores use broad 1-300 storage bounds, NOT passing thresholds or eligibility interpretation.
+Additional relevant fields implemented as optional self-report: graduate background including IMG, graduation year (YOG), visa sponsorship need, prior residency status, qualitative research experience. No citizenship document, visa document, exact birth date, identifiers, school ranking or protected demographic fields collected.
+Proposed next fields (not implemented): US clinical experience type/duration, ECFMG certification status, current training stage, preferred interview practice goals. Require director approval before collection.
+
+Privacy: background opt-in defaults false. Specialty first entry remains legacy primary for question substitution/filtering; other interests retained for feedback context, not silently combined into a single specialty question. Missing values are unknown, not negative. No Match prediction, applicant ranking, access/credit/pricing changes. Contact email is separate from auth email, invite eligibility and marketing consent; never included in AI context.
+Opted-in allowlisted context frozen at session insert, then copied to immutable analysis inputs; profile edits/clear apply to new sessions, not existing snapshots/reports. Existing sessions get empty context. Clear button clears draft optional values; Save persists clearing. No promise of deleting historical reports/snapshots. No profile payload logging.
+Prompt version feedback-v2-profile-context; background treated as untrusted data, no invented replacement facts or score adjustment based on background. Provider quality/bias evaluation still required; prompt tests do not prove model compliance.
+
+Verification: unit/SSR validation and SQL role/constraint tests added to existing CI; exact-head CI must pass before review-ready. Local full app/DB execution unavailable (private GitHub clone DNS failure, no psql). No green claim.

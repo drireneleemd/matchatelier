@@ -19,6 +19,7 @@ update public.profiles set specialties=array[specialty] where specialty is not n
 create function public.validate_applicant_profile() returns trigger language plpgsql set search_path='' as $$
 declare s text; seen text[]:='{}';
 begin
+ if tg_op='INSERT' and cardinality(new.specialties)=0 and new.specialty is not null then new.specialties:=array[new.specialty]; end if;
  if cardinality(new.specialties)>3 then raise exception 'profile_specialty_limit'; end if;
  foreach s in array new.specialties loop
   if s is null or length(trim(s)) not between 1 and 100 or s ~ '[[:cntrl:]]' or lower(trim(s))=any(seen) then raise exception 'profile_specialty_invalid'; end if;
