@@ -1,3 +1,4 @@
+# PM confirms no migrations applied; 000008 after A1 merge. Atomic deletion audit added; remaining A1 gaps OPEN; CI pending.
 # Settlement checkpoint: verified-media SQL and upload-created retention now wired; A1 remains in_progress. See docs/A1_ACCEPTANCE.md; final-head CI pending.
 # A1: recorded navigation wired behind closed release gate; acceptance still incomplete.
 # A1: local preflight wired; static tests added; browser/remaining acceptance pending.

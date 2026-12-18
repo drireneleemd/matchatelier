@@ -19,13 +19,12 @@ export async function GET(request: Request) {
     },
     async remove(path) { const { error } = await db.storage.from(AUDIO_BUCKET).remove([path]); if (error) throw error; },
     async markDeleted(id) {
-      const { error } = await db.from("audio_attempts").update({ status: "deleted", selected: false }).eq("id", id);
+      const { error } = await db.rpc("audio_mark_deleted", { p_attempt: id });
       if (error) throw error;
-      const { error: auditError } = await db.from("audit_events").insert({ event_type: "audio_retention_deleted", entity_type: "audio_attempt", entity_id: id });
-      if (auditError) throw auditError;
     },
     async recordFailure(id) {
-      await db.from("audit_events").insert({ event_type: "audio_retention_retry", entity_type: "audio_attempt", entity_id: id });
+      const { error } = await db.from("audit_events").insert({ event_type: "audio_retention_retry", entity_type: "audio_attempt", entity_id: id });
+      if (error) throw error;
     },
   });
   return Response.json(result, { status: result.failed ? 503 : 200 });

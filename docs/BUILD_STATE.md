@@ -1,3 +1,6 @@
+## A1 deletion-audit checkpoint (partial; supersedes migration uncertainty)
+PM confirms NO migrations applied; 000001-000007 + seed tonight, 000008 only after A1 merge. Added service-only audio_mark_deleted RPC: session-before-attempt lock order, expiry guard, idempotent receipt, metadata + audit atomic transaction, active-slot release. Worker calls RPC only after Storage API removal and now propagates failure-log errors. No SQL Storage deletion. Daily cleanup approval and 24h lag target recorded in ADR; scheduler choice/activation still pending. IndexedDB/recovery, partial-cap preservation, orphan/token races, executable SQL concurrency tests and deployment media validation remain OPEN. No acceptance-complete claim; PR #3 draft, release gate closed, no live changes. Final-head CI pending.
+
 ## Current settlement checkpoint (supersedes earlier wall-time/expiry statements)
 Verified media duration and SHA-256 now flow through locked SQL settlement; stop no longer charges wall time; finalized expiry anchored to immutable upload creation. Retry uses persisted inspection. CI 50187617266 passed only the earlier packet checkpoint; final-head CI pending. Recovery/cap persistence/orphans/concurrency and release validation are NOT complete. See docs/A1_ACCEPTANCE.md. PR #3 stays draft/unmerged.
 

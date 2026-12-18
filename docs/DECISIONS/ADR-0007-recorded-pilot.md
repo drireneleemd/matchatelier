@@ -33,3 +33,9 @@ I understand this session records my voice. My recordings are stored privately, 
 Checkbox label: "I agree to recording for this session."
 
 This resolves the missing-wording blocker only; A1/A2 release gates are unchanged.
+
+
+## PM execution clarification - 2026-12-17
+No migrations have been applied. Tonight PM wires 000001-000007 plus seed; 000008 is applied only after A1 merge. Editing the unapplied 000008 is permitted; engineering has not executed it.
+Daily cleanup approved: expiry is immutable Storage upload creation + 7 days; access is denied at expiry; physical deletion target is within 24 hours after expiry. Failures must be logged and retried next run; any miss is a retention incident, not a silently extended retention period. Consent copy and label remain unchanged.
+Scheduler selection is pending verification of free-tier timing against the strict 24-hour lag budget. Once-daily invocation alone does not guarantee completion inside that budget when scheduling jitter, runtime, outages or backlog intervene. No scheduler activation in this checkpoint.
