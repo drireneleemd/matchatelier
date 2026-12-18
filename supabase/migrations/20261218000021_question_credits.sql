@@ -179,3 +179,19 @@ begin
  end if;
  return jsonb_build_object('usedMs',r.used_ms,'ended',r.end_reason is not null or count_answers>=target);
 end $$;
+
+-- Generic settlement cannot bypass delivery for v2 reservations.
+create or replace function public.settle_reservation(p_owner_id uuid,p_reservation_id uuid)
+returns public.usage_reservations language plpgsql security definer set search_path='' as $$
+declare r public.usage_reservations;
+begin
+ perform pg_advisory_xact_lock(hashtextextended(p_owner_id::text,0));
+ select * into r from public.usage_reservations where id=p_reservation_id and owner_id=p_owner_id for update;
+ if not found then raise exception 'reservation_not_found'; end if;
+ if r.status='settled' then return r; end if;
+ if r.credit_version=2 then raise exception 'delivery_settlement_required'; end if;
+ if r.status<>'reserved' then raise exception 'invalid_reservation_transition'; end if;
+ update public.usage_reservations set status='settled',settled_credits=6,settled_at=now() where id=r.id returning * into r;
+ insert into public.usage_ledger(owner_id,grant_id,reservation_id,entry_type,quantity) values(p_owner_id,r.grant_id,r.id,'settle',0);
+ return r;
+end $$;

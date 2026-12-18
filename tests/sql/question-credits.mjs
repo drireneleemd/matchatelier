@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import {execFile,execFileSync} from "node:child_process";
+import {promisify} from "node:util";
+import {randomUUID} from "node:crypto";
+const url=process.env.TEST_DATABASE_URL;if(!url)throw Error("test database required");
+const sql=s=>execFileSync("psql",[url,"-X","-qAt","-v","ON_ERROR_STOP=1","-c",s],{encoding:"utf8",stdio:["pipe","pipe","pipe"]}).trim();
+const race=s=>promisify(execFile)("psql",[url,"-X","-qAt","-v","ON_ERROR_STOP=1","-c",s]).then(r=>r.stdout.trim());
+const user=(id,s)=>"begin;set local role authenticated;set local request.jwt.claim.sub='"+id+"';"+s+";commit;";
+const fails=(s,re)=>assert.throws(()=>sql(s),e=>re.test(String(e.stderr)));
+const owner=randomUUID(),other=randomUUID(),grant=randomUUID();
+sql("insert into auth.users(id,email,email_confirmed_at) values('"+owner+"','credits@example.test',now()),('"+other+"','othercredits@example.test',now());insert into public.grants(id,owner_id,plan_id,source,session_allowance) values('"+grant+"','"+owner+"','pilot_free','pilot',1);");
+const qs=sql("select array_agg(id order by slug)::text from public.question_versions where is_active");
+const arr=qs.replace("{","array['").replace("}","']::uuid[]").replaceAll(",","','");
+const start=(key,n)=>"select (public.start_credit_session('"+key+"',("+arr+")[1:"+n+"])).id";
+for(let n=1;n<=6;n++){
+ const key="length-"+n;
+ const ids=await Promise.all(Array.from({length:12},()=>race(user(owner,start(key,n)))));
+ assert.equal(new Set(ids).size,1);const session=ids[0];
+ assert.equal(sql("select question_count from public.sessions where id='"+session+"'"),String(n));
+ assert.equal(sql("select count(*) from public.answers where session_id='"+session+"'"),String(n));
+ assert.equal(sql("select reserved_credits from public.usage_reservations where session_id='"+session+"'"),String(n));
+ assert.equal(sql("select sum(quantity) from public.usage_ledger where reservation_id in(select id from public.usage_reservations where session_id='"+session+"')"),String(-n));
+ fails(user(other,"select public.abandon_credit_session('"+session+"')"),/session_not_found/);
+ const rid=sql("select id from public.usage_reservations where session_id='"+session+"'");
+ fails("select public.settle_reservation('"+owner+"','"+rid+"')",/delivery_settlement_required/);
+ await Promise.all(Array.from({length:12},()=>race(user(owner,"select (public.abandon_credit_session('"+session+"')).id"))));
+ assert.equal(sql("select sum(quantity) from public.usage_ledger where reservation_id='"+rid+"'"),"0");
+ assert.equal(sql("select count(*) from public.usage_ledger where reservation_id='"+rid+"' and entry_type='release'"),"1");
+}
+fails(user(owner,"select public.start_credit_session('zero',array[]::uuid[])"),/invalid_question_count/);
+fails(user(owner,"select public.start_credit_session('seven',array_fill(("+arr+")[1],array[7]))"),/invalid_question_count/);
+const admin=randomUUID();sql("insert into public.grants(id,owner_id,plan_id,source,session_allowance) values('"+admin+"','"+owner+"','pilot_free','admin',100)");
+assert.equal(sql("select sum(question_credits) from public.grants where owner_id='"+owner+"'"),"606");
+// Reserve races cannot overspend a six-credit bucket, including different keys.
+const poor=randomUUID(),pg=randomUUID();
+sql("insert into auth.users(id,email,email_confirmed_at) values('"+poor+"','poorcredits@example.test',now());insert into public.grants(id,owner_id,plan_id,source,session_allowance) values('"+pg+"','"+poor+"','pilot_free','pilot',1)");
+const holds=await Promise.allSettled(Array.from({length:20},(_,i)=>race("select (public.reserve_full_session('"+poor+"','race-"+i+"',null)).id")));
+assert.equal(holds.filter(x=>x.status==="fulfilled").length,1);
+assert.equal(sql("select sum(quantity) from public.usage_ledger where grant_id='"+pg+"'"),"-6");
+console.log("PASS credits: lengths 1-6, 12-way start/abandon idempotency, owner isolation, delivery-only settle, grant conversion, overspend race");
