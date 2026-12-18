@@ -1,3 +1,5 @@
+Duration-reservation follow-up: PR #6 DRAFT, migration 000020 unapplied. Read A2_DURATION_RESERVATIONS.md for current reservation arithmetic, usage settlement, exact-head CI status and Vercel binary prerequisites. OpenAI transcription adapter gpt-transcribe matches approved $0.0045/min; whisper-1 references below are historical. FFMPEG_PATH is not read at runtime; AUDIO_FFMPEG_PATH is test-fixture-only. No live merge/deploy/activation performed.
+
 # A2 engineering completion / live-validation handoff
 
 This checkpoint supersedes earlier "remaining engineering open" notes in BUILD_STATE.md, HANDOFF.md and TASKS.yaml. A2 remains in_progress until live acceptance, not because the listed implementation gates are unfinished.

@@ -40,14 +40,17 @@ usage is reconciled here; all other variants retain their complete hold:
 https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create
 
 ## Vercel AUDIO_FFPROBE_PATH / FFMPEG_PATH
-Repository inspection: inspectAudio executes AUDIO_FFPROBE_PATH; pcmMetrics executes
-FFMPEG_PATH. Setting these variables does NOT install either executable. package.json
+Repository inspection: inspectAudio executes AUDIO_FFPROBE_PATH. There is no runtime
+FFMPEG_PATH reader or pcmMetrics implementation in this repository. AUDIO_FFMPEG_PATH
+is used by the integration fixture generator only. Current pace/filler metrics are
+transcript-derived, not PCM/acoustic metrics. Setting FFMPEG_PATH will do nothing.
+Setting AUDIO_FFPROBE_PATH does NOT install its executable. package.json
 does not bundle them and next.config.ts currently has no native-file tracing configuration.
 No deployed Vercel artifact or runtime execution has been inspected in this task.
 Do not certify a guessed /usr/bin path or a build-machine path as production-ready.
 
 Recommended deployment approach: PM supplies pinned, checksum-verified, licensed,
-Linux/runtime-architecture-compatible static ffprobe AND ffmpeg artifacts at build
+Linux/runtime-architecture-compatible static ffprobe artifact (and ffmpeg only if later runtime functionality requires it) at build
 time (not downloaded from a user URL or installed at request time). Include the
 actual artifact files in Next outputFileTracingIncludes on every server route using
 probe/metrics, including server-action routes. Resolve the packaged runtime path,
@@ -64,9 +67,9 @@ Do not assume Large Functions beta is enabled. Standard bundles should stay belo
 250MB; opt-in beta has different eligibility. Native subprocesses require Node,
 not Edge. Inspect actual build traces/function bundles before activation.
 
-PM acceptance required on an approved deployment: both binaries -version, actual
+PM acceptance required on an approved deployment: packaged ffprobe -version, actual
 browser MediaRecorder WebM without finalized duration, Safari MP4, 24-minute synthetic
-fixture, PCM metrics, malformed/extra-stream rejection, /tmp cleanup, peak memory
+fixture, transcript pace/filler metrics, malformed/extra-stream rejection, /tmp cleanup, peak memory
 and endpoint timeout. Verify binary trace inclusion, permissions, architecture and
 configured runtime paths. CI host ffmpeg is NOT a Vercel runtime receipt.
 
@@ -76,5 +79,5 @@ seven-day retention protections. This is additional scope, not implemented here.
 Client duration or provider-only duration is NOT an acceptable verification substitute.
 
 ## Verification
-Unit/worker and executable PostgreSQL coverage being added; exact-head CI pending.
+Unit/worker and executable PostgreSQL reconciliation coverage added; exact-head CI pending.
 No live/provider validation claimed.
