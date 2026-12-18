@@ -45,9 +45,9 @@ tasks:
     depends_on: [B07]
     status: done
   - id: B09
-    title: Per-answer and summary reports, upgrade block after one free full session, retry comparison
+    title: Per-answer and >=5 assessment reports implemented; broader retry comparison remains open
     depends_on: [B08]
-    status: todo
+    status: in_progress
   - id: B10
     title: AI evaluation fixtures and reviewer workflow
     depends_on: [B08, B09]
@@ -71,19 +71,19 @@ tasks:
   - id: B15
     title: Audio/browser spike and worker-runner decision
     depends_on: [B07]
-    status: todo
+    status: done  # engineering covered by A1/A2; live acceptance tracked separately
   - id: B16
     title: Private upload, recording, playback, deletion
     depends_on: [B15]
-    status: todo
+    status: done  # engineering covered by A1/A2; live acceptance tracked separately
   - id: B17
     title: Transcription confirmation and audio analysis jobs
     depends_on: [B08, B16]
-    status: todo
+    status: done  # engineering covered by A1/A2; live acceptance tracked separately
   - id: B18
     title: Local preflight and delivery observations
     depends_on: [B16, B17]
-    status: todo
+    status: done  # engineering covered by A1/A2; live acceptance tracked separately
   - id: B19
     title: Hosted checkout and webhook inbox/reconciliation
     depends_on: [B04]
@@ -108,8 +108,6 @@ tasks:
     title: Launch checklist and bounded pilot review
     depends_on: [B23]
     status: todo
-  # UI fix 2026-12-17 (CEO feedback): milestone labels + landing
-  # bilingual claims removed; feedback language in /settings.
 
   - id: DOCS-20261218
     title: Consolidate director decisions, PRD and current handoff through merged PR14
