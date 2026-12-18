@@ -46,7 +46,7 @@ export default async function Page({
 
   return (
     <section aria-labelledby="practice-heading">
-      <header className="page-heading practice-heading"><p className="eyebrow"><CoachingCopy text="PRACTICE" /></p><h1 id="practice-heading"><CoachingCopy text="Mock Interview" /></h1>
+      <header className="page-heading practice-heading"><p className="eyebrow"><CoachingCopy text="PRACTICE" /></p><h1 id="practice-heading"><CoachingCopy text="Mock Interview" /></h1></header>
 
       {error ? <p className="form-error" role="alert"><CoachingCopy text={error} /></p> : null}
       {finished ? (

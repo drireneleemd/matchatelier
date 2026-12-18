@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import {createServer} from "node:http";
 import {spawn} from "node:child_process";
 import {setTimeout as delay} from "node:timers/promises";
+import {mkdir} from "node:fs/promises";
 import {chromium} from "playwright";
 // Real Next production SSR/actions/navigation; only the external auth/REST boundary is synthetic.
 // This is not a live Supabase/RLS acceptance claim.
 const ids=["11111111-1111-4111-8111-111111111111","22222222-2222-4222-8222-222222222222"];
 const profiles=new Map(ids.map(id=>[id,{id,display_name:"Synthetic Tester",feedback_language:"en"}]));
 const writes=[];
+const screenshotDir="artifacts/ui";
+await mkdir(screenshotDir,{recursive:true});
 const stub=createServer(async(req,res)=>{
  res.setHeader("Content-Type","application/json");
  let owner;try{owner=JSON.parse(Buffer.from((req.headers.authorization??"").split(".")[1],"base64url").toString()).sub;}catch{}
@@ -40,7 +43,17 @@ try{
  }
  const a=await context(ids[0]),b=await context(ids[1]),page=await a.newPage(),other=await b.newPage();
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.goto("http://127.0.0.1:3101/");
+ await page.screenshot({path:screenshotDir+"/landing.png",fullPage:true});
+ await page.goto("http://127.0.0.1:3101/dashboard");
+ await page.screenshot({path:screenshotDir+"/dashboard.png",fullPage:true});
+ await page.goto("http://127.0.0.1:3101/practice");
+ await page.screenshot({path:screenshotDir+"/practice.png",fullPage:true});
+ assert.equal(await page.getByText(/on this deployment|allowance is unchanged|no credits were reserved/i).count(),0);
+ await page.goto("http://127.0.0.1:3101/feedback");
+ await page.screenshot({path:screenshotDir+"/feedback.png",fullPage:true});
  await page.goto("http://127.0.0.1:3101/settings");
+ await page.screenshot({path:screenshotDir+"/settings-en.png",fullPage:true});
  await page.locator("#feedbackLanguage").selectOption("zh-Hant");
  await page.locator("form.auth-form button[type=submit]").click();
  await page.getByRole("heading",{name:"帳號設定",exact:true}).waitFor();
@@ -49,6 +62,7 @@ try{
  assert.equal(await page.locator("#feedbackLanguage option:checked").innerText(),"繁體中文");
  assert.equal(profiles.get(ids[0]).feedback_language,"zh-Hant");
  await page.reload();assert.equal(await page.locator("#feedbackLanguage").inputValue(),"zh-Hant");
+ await page.screenshot({path:screenshotDir+"/settings-zh-Hant.png",fullPage:true});
  await page.goto("http://127.0.0.1:3101/story");await page.getByRole("heading",{name:"故事庫",exact:true}).waitFor();
  await other.goto("http://127.0.0.1:3101/settings");await other.getByRole("heading",{name:"Account settings",exact:true}).waitFor();
  assert.equal(await other.locator("#feedbackLanguage").inputValue(),"en");
