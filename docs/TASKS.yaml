@@ -1,4 +1,12 @@
-# PR #7 assertion fix: accept configure default static flags; retain ELF shared-codec rejection and LGPL/provenance checks. Added default/explicit configuration and base-runtime/shared-codec regression cases. Exact-head CI pending; no merge/deploy/activation.
+# Localization audit follow-up: baseline 60f74cd push/PR CI green (50352147970 / 50352156550). Fixed unlocalized feedback empty state, dashboard lede/scope/errors/accessibility, report metrics/accessibility and English original-answer markup; practice notices preserve allowlisted actionable errors. Added regression coverage. This new head requires CI; authenticated browser settings persistence remains open. No session-credit or gate activation claim; no live changes.
+
+# Localization continuation: auth/public/onboarding/practice chrome extended; stale 8-question onboarding copy corrected to 6. Added bilingual public SSR and live browser locale-switch/edit-preservation regressions. Exact-head CI pending; full error inventory/settings persistence acceptance remains OPEN. Session-length/credits not yet implemented. No activation or migration.
+
+# Auth localization continuation: login/signup/reset labels and notices localized; raw auth errors replaced with safe generic copy. Prior 0863b81 push/PR CI succeeded. New-head CI pending. Localization acceptance and session-length/credits remain incomplete.
+
+# Localization continuation: static recording/recovery/preflight/transcript/dashboard/report copy now uses profile locale. Performance prompts/replacement/follow-ups marked English; payloads untouched. CI pending. Still incomplete: complete error/public/practice inventory and bilingual browser acceptance. No session-credit work before localization acceptance.
+
+# Coaching i18n checkpoint 2026-12-18: ADR-0009 accepted. Foundation + profile-scoped SSR/client locale, settings invalidation, sidebar/settings/story labels implemented. INCOMPLETE: dashboard/practice/recording/transcript/report/public/auth/error inventory and bilingual browser tests. Exact-head CI pending; draft only. ffprobe PR #7 40a88de push/PR CI green; license/security/deployed smoke remains PM-owned. No merge/deploy/migration/provider calls/gate activation.
 
 # A2 duration follow-up: PR #6 draft; migration 000020 unapplied; exact-head CI pending.
 # Auth public-env fix checkpoint (2026-12-18): based on main 880aef5; direct NEXT_PUBLIC references replace process.env alias for browser inlining. Unit/default-injection and real Next production Chromium configured/missing-pair regression added. Exact-head CI pending. PM reports main deployed Ready and live migrations 000001-000019 applied (24 tables); not independently revalidated here. No merge, production deployment, provider call, secret change or gate activation. Billing review/secrets remain blockers; see docs/AUTH_ENV_FIX.md.
@@ -165,8 +173,4 @@ tasks:
 
 # A2 continuation: PM reports live 000001-000008/seed/Auth/keys verified. Engineering 000009+ remains unapplied here. Fixing exact-head scheduler typing and bilingual settlement lookup; remaining budget/recovery/alarm gates still open. No activation or release.
 
-  - id: A2-FFPROBE
-    title: Pin and trace server-only static ffprobe for Vercel
-    status: in_progress
-    evidence: docs/A2_FFPROBE_VERCEL.md
-    remaining: exact-head CI and PM license/security/deployed smoke acceptance
+# Main 258f99b ffprobe packaging merged; existing A2-FFPROBE acceptance remains PM-owned.

@@ -1,3 +1,6 @@
+import { getLocale } from "@/lib/i18n/server";
+import { coachingNotice, coachingText } from "@/lib/i18n/coaching";
+import { CoachingCopy } from "@/components/CoachingCopy";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { randomUUID } from "crypto";
@@ -24,7 +27,8 @@ export default async function Page({
 }) {
   await requireUser("/practice");
   const params = await searchParams;
-  const error = typeof params.error === "string" ? params.error : null;
+  const locale = await getLocale();
+  const error = typeof params.error === "string" ? coachingNotice("en", params.error) : null;
   const finished = params.finished === "1";
   const abandoned = params.abandoned === "1";
 
@@ -42,39 +46,34 @@ export default async function Page({
         const grant = await issuePilotGrant();
         if (grant.ok) state = await ctx.service.getPilotState(ctx.userId);
       }
-    } catch (err) {
-      loadError =
-        err instanceof Error ? err.message : "Could not load your sessions.";
+    } catch {
+      loadError = "Could not load your sessions.";
     }
   }
 
   return (
     <section aria-labelledby="practice-heading">
-      <h1 id="practice-heading">Mock Interview</h1>
+      <h1 id="practice-heading"><CoachingCopy text="Mock Interview" /></h1>
       <p className="lede">
-        {PILOT_SESSION_SCOPE_TEXT} Per-answer feedback and a comprehensive summary include speech pace and filler-word analysis.
+        <CoachingCopy text={PILOT_SESSION_SCOPE_TEXT} /> <CoachingCopy text="Per-answer feedback and a comprehensive summary include speech pace and filler-word analysis." />
       </p>
 
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      {error ? <p className="form-error" role="alert"><CoachingCopy text={error} /></p> : null}
       {finished ? (
-        <p className="form-notice" role="status">
-          Session finished. Your feedback will appear under Feedback History.
-        </p>
+        <p className="form-notice" role="status"><CoachingCopy text="Session finished. Your feedback will appear under Feedback History." /></p>
       ) : null}
       {abandoned ? (
-        <p className="form-notice" role="status">
-          Session abandoned. Your free pilot session is available again.
-        </p>
+        <p className="form-notice" role="status"><CoachingCopy text="Session abandoned. Your free pilot session is available again." /></p>
       ) : null}
       {loadError ? (
-        <div className="card"><p role="status">{loadError}</p></div>
+        <div className="card"><p role="status"><CoachingCopy text={loadError} /></p></div>
       ) : null}
 
       {state?.kind === "available" ? (
         <div className="card">
-          <h2>Your free pilot session</h2>
+          <h2><CoachingCopy text="Your free pilot session" /></h2>
           <p>
-            {PILOT_RECORDING_UNAVAILABLE_TEXT}
+            <CoachingCopy text={PILOT_RECORDING_UNAVAILABLE_TEXT} />
           </p>
           <RecordingPreflight idempotencyKey={randomUUID()} enabled={PILOT_RECORDING_READY} startSession={startSession} />
         </div>
@@ -82,15 +81,15 @@ export default async function Page({
 
       {state?.kind === "in_progress" ? (
         <div className="card">
-          <h2>Session in progress</h2>
+          <h2><CoachingCopy text="Session in progress" /></h2>
           <p>
-            {state.answeredCount} of {state.session.questionCount ?? PILOT_FULL_SESSION_QUESTION_COUNT}{" "}
-            questions answered.
+            {state.answeredCount} <CoachingCopy text="of" /> {state.session.questionCount ?? PILOT_FULL_SESSION_QUESTION_COUNT}{" "}
+            <CoachingCopy text="questions answered." />
           </p>
           <div
             className="progress"
             role="progressbar"
-            aria-label="Questions answered"
+            aria-label={coachingText(locale, "Questions answered")}
             aria-valuemin={0}
             aria-valuemax={state.session.questionCount ?? PILOT_FULL_SESSION_QUESTION_COUNT}
             aria-valuenow={state.answeredCount}
@@ -105,42 +104,32 @@ export default async function Page({
             <Link
               href={`/practice/${state.session.id}`}
               className="button-link button-cta"
-            >
-              Resume session →
-            </Link>
+            ><CoachingCopy text="Resume session →" /></Link>
           </p>
           <form action={abandonSession}>
             <input type="hidden" name="sessionId" value={state.session.id} />
-            <button type="submit" className="button-secondary">
-              Abandon session
-            </button>
+            <button type="submit" className="button-secondary"><CoachingCopy text="Abandon session" /></button>
           </form>
-          <p>Abandoning restores your free pilot session.</p>
+          <p><CoachingCopy text="Abandoning restores your free pilot session." /></p>
         </div>
       ) : null}
 
       {state?.kind === "used" ? (
         <div className="card">
-          <h2>Pilot session complete</h2>
-          <p role="status">{UPGRADE_BLOCK_TEXT}</p>
+          <h2><CoachingCopy text="Pilot session complete" /></h2>
+          <p role="status"><CoachingCopy text={UPGRADE_BLOCK_TEXT} /></p>
           <p>
-            <Link href="/feedback">View your feedback →</Link>
+            <Link href="/feedback"><CoachingCopy text="View your feedback →" /></Link>
           </p>
         </div>
       ) : null}
 
       {state?.kind === "no_grant" ? (
         <div className="card">
-          <h2>The pilot is invite-only right now</h2>
-          <p role="status">
-            Your account is ready, but pilot sessions are currently
-            offered to a small group of invited testers. If you were
-            selected, make sure you signed up with the email you were
-            invited with, then finish onboarding. Pilot spots are
-            offered through our survey — watch for the next round.
-          </p>
+          <h2><CoachingCopy text="The pilot is invite-only right now" /></h2>
+          <p role="status"><CoachingCopy text="Your account is ready, but pilot sessions are currently offered to a small group of invited testers. If you were selected, make sure you signed up with the email you were invited with, then finish onboarding. Pilot spots are offered through our survey — watch for the next round." /></p>
           <p>
-            <Link href="/onboarding">Go to onboarding →</Link>
+            <Link href="/onboarding"><CoachingCopy text="Go to onboarding →" /></Link>
           </p>
         </div>
       ) : null}

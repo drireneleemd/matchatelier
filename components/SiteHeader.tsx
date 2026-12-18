@@ -1,3 +1,4 @@
+import { CoachingCopy } from "@/components/CoachingCopy";
 import Link from "next/link";
 import { SITE_NAME } from "@/lib/site";
 
@@ -12,8 +13,8 @@ export default function SiteHeader() {
           {SITE_NAME}
         </Link>
         <div className="header-actions">
-          <Link href="/login" className="nav-link">Sign in</Link>
-          <Link href="/signup" className="button-link">Get started</Link>
+          <Link href="/login" className="nav-link"><CoachingCopy text="Sign in" /></Link>
+          <Link href="/signup" className="button-link"><CoachingCopy text="Get started" /></Link>
         </div>
       </div>
     </header>

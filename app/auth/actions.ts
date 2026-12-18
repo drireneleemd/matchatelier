@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -101,7 +102,7 @@ export async function completeOnboarding(
     consentMarketing: formData.get("consentMarketing") === "on",
   };
   const errors = validateOnboarding(input);
-  if (errors.length) return { error: errors.join(" ") };
+  if (errors.length) return { error: errors[0] };
 
   const supabase = await createClient();
   if (!supabase) return { error: "Accounts are not configured yet on this deployment." };
@@ -113,18 +114,18 @@ export async function completeOnboarding(
     display_name: input.displayName.trim(),
     feedback_language: input.feedbackLanguage,
   });
-  if (profileError) return { error: `Could not save profile: ${profileError.message}` };
+  if (profileError) return { error: "Could not save profile. Please retry." };
 
   const { error: consentError } = await supabase.from("consents").insert(
     consentRecords(input).map((r) => ({ ...r, owner_id: user.id })),
   );
-  if (consentError) return { error: `Could not save consents: ${consentError.message}` };
+  if (consentError) return { error: "Could not save consents. Please retry." };
 
   const grant = await issuePilotGrant();
   if (!grant.ok && grant.inviteOnly)
     return { pilotNotice: "Your account is ready. The pilot is invite-only right now — if you were selected, make sure you signed up with the email you were invited with. Pilot spots are offered through our survey; watch for the next round." };
   if (!grant.ok)
-    return { grantWarning: `Profile saved, but your free pilot session could not be issued yet: ${grant.error}` };
+    return { grantWarning: "Profile saved, but we could not load pilot access. Reload to try again." };
   redirect("/dashboard");
 }
 
@@ -140,7 +141,7 @@ export async function updateSettings(
     feedbackLanguage: String(formData.get("feedbackLanguage") ?? ""),
   };
   const errors = validateProfileSettings(input);
-  if (errors.length) return { error: errors.join(" ") };
+  if (errors.length) return { error: errors[0] };
 
   const supabase = await createClient();
   if (!supabase) return { error: "Accounts are not configured yet on this deployment." };
@@ -152,6 +153,7 @@ export async function updateSettings(
     display_name: input.displayName.trim(),
     feedback_language: input.feedbackLanguage,
   });
-  if (error) return { error: `Could not save settings: ${error.message}` };
+  if (error) return { error: "Could not save settings. Please retry." };
+  revalidatePath("/", "layout");
   return { saved: true };
 }

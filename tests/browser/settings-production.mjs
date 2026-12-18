@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {spawn} from "node:child_process";
+import {setTimeout as delay} from "node:timers/promises";
+import {chromium} from "playwright";
+// Real Next production SSR/actions/navigation; only the external auth/REST boundary is synthetic.
+// This is not a live Supabase/RLS acceptance claim.
+const ids=["11111111-1111-4111-8111-111111111111","22222222-2222-4222-8222-222222222222"];
+const profiles=new Map(ids.map(id=>[id,{id,display_name:"Synthetic Tester",feedback_language:"en"}]));
+const writes=[];
+const stub=createServer(async(req,res)=>{
+ res.setHeader("Content-Type","application/json");
+ let owner;try{owner=JSON.parse(Buffer.from((req.headers.authorization??"").split(".")[1],"base64url").toString()).sub;}catch{}
+ const url=new URL(req.url,"http://127.0.0.1:54329");
+ if(url.pathname==="/auth/v1/user" && profiles.has(owner)){res.end(JSON.stringify({id:owner,email:owner+"@example.test",email_confirmed_at:"2026-12-17T00:00:00Z",aud:"authenticated",role:"authenticated",app_metadata:{},user_metadata:{}}));return;}
+ if(url.pathname==="/rest/v1/profiles"){
+  if(req.method==="POST"){
+   let body="";for await(const chunk of req)body+=chunk;
+   const row=JSON.parse(body);assert.equal(row.id,owner);profiles.set(owner,{...profiles.get(owner),...row});writes.push(row);
+   res.end(JSON.stringify(row));return;
+  }
+  const id=(url.searchParams.get("id")??"").replace("eq.","");
+  assert.equal(id,owner);res.end(JSON.stringify(profiles.get(owner)));return;
+ }
+ res.end(req.headers.accept?.includes("vnd.pgrst.object")?"null":"[]");
+});
+await new Promise(resolve=>stub.listen(54329,"127.0.0.1",resolve));
+const server=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-p","3101"],{stdio:"inherit",env:process.env});
+let browser;
+try{
+ for(let i=0;i<120;i++){try{if((await fetch("http://127.0.0.1:3101/login")).ok)break;}catch{}await delay(500);}
+ browser=await chromium.launch();
+ async function context(id){
+  const ctx=await browser.newContext();
+  const exp=Math.floor(Date.now()/1000)+3600;
+  const jwt=[{alg:"HS256",typ:"JWT"},{sub:id,exp,aud:"authenticated",role:"authenticated"}].map(x=>Buffer.from(JSON.stringify(x)).toString("base64url")).join(".")+".synthetic";
+  const session={access_token:jwt,refresh_token:"synthetic",expires_at:exp,expires_in:3600,token_type:"bearer",user:{id,email:id+"@example.test"}};
+  await ctx.addCookies([{name:"sb-127-auth-token",value:"base64-"+Buffer.from(JSON.stringify(session)).toString("base64url"),domain:"127.0.0.1",path:"/"}]);
+  return ctx;
+ }
+ const a=await context(ids[0]),b=await context(ids[1]),page=await a.newPage(),other=await b.newPage();
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.goto("http://127.0.0.1:3101/settings");
+ await page.locator("#feedbackLanguage").selectOption("zh-Hant");
+ await page.locator("form.auth-form button[type=submit]").click();
+ await page.getByRole("heading",{name:"帳號設定",exact:true}).waitFor();
+ assert.equal(profiles.get(ids[0]).feedback_language,"zh-Hant");
+ await page.reload();assert.equal(await page.locator("#feedbackLanguage").inputValue(),"zh-Hant");
+ await page.goto("http://127.0.0.1:3101/story");await page.getByRole("heading",{name:"故事庫",exact:true}).waitFor();
+ await other.goto("http://127.0.0.1:3101/settings");await other.getByRole("heading",{name:"Account settings",exact:true}).waitFor();
+ assert.equal(await other.locator("#feedbackLanguage").inputValue(),"en");
+ await page.goto("http://127.0.0.1:3101/settings");
+ await page.locator("#feedbackLanguage").selectOption("en");
+ await page.locator("form.auth-form button[type=submit]").click();
+ await page.getByRole("heading",{name:"Account settings",exact:true}).waitFor();
+ await page.reload();assert.equal(await page.locator("#feedbackLanguage").inputValue(),"en");
+ assert.equal(writes.length,2);assert.deepEqual(errors,[]);
+ await a.close();await b.close();
+ console.log("PASS production settings action -> SSR layout -> reload/navigation, en/zh-Hant, two-account isolation (synthetic external boundary)");
+}finally{await browser?.close();server.kill("SIGTERM");await new Promise(resolve=>stub.close(resolve));}

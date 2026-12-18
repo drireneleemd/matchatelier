@@ -1,5 +1,7 @@
 "use client";
+import { CoachingCopy } from "./CoachingCopy";
 
+import { useMessages } from "./LocaleProvider";
 import { useActionState } from "react";
 import { updateSettings, type SettingsState } from "@/app/auth/actions";
 import { FEEDBACK_LANGUAGES } from "@/lib/site";
@@ -11,25 +13,27 @@ export default function SettingsForm({
   displayName: string;
   feedbackLanguage: string;
 }) {
+  const t = useMessages();
   const [state, action, pending] = useActionState<SettingsState, FormData>(
     updateSettings, {});
   return (
     <form action={action} className="auth-form">
-      <h1>Account settings</h1>
-      <label htmlFor="displayName">Display name</label>
+      <h1>{t.accountSettings}</h1>
+      <label htmlFor="displayName">{t.displayName}</label>
       <input id="displayName" name="displayName" type="text" required
         maxLength={80} autoComplete="name" defaultValue={displayName} />
-      <label htmlFor="feedbackLanguage">Feedback language</label>
+      <label htmlFor="feedbackLanguage">{t.language}</label>
       <select id="feedbackLanguage" name="feedbackLanguage"
         defaultValue={feedbackLanguage}>
         {FEEDBACK_LANGUAGES.map((l) => (
           <option key={l.code} value={l.code}>{l.label}</option>
         ))}
       </select>
-      {state.error && <p role="alert" className="form-error">{state.error}</p>}
-      {state.saved && <p role="status" className="form-notice">Settings saved.</p>}
+      <p>{t.languageRule}</p>
+      {state.error && <p role="alert" className="form-error"><CoachingCopy text={state.error} notice /></p>}
+      {state.saved && <p role="status" className="form-notice">{t.saved}</p>}
       <button type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Save settings"}
+        {pending ? t.saving : t.saveSettings}
       </button>
     </form>
   );

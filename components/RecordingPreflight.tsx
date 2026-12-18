@@ -1,4 +1,5 @@
 "use client";
+import { useCoachingText } from "@/components/CoachingText";
 import { useEffect, useRef, useState } from "react";
 import { AUDIO_MIMES, RECORDING_CONSENT_COPY, RECORDING_CONSENT_LABEL, RECORDING_CONSENT_VERSION } from "@/lib/audio/contract";
 
@@ -6,6 +7,7 @@ import { AUDIO_MIMES, RECORDING_CONSENT_COPY, RECORDING_CONSENT_LABEL, RECORDING
 export function RecordingPreflight({ idempotencyKey, enabled, startSession }: {
   idempotencyKey: string; enabled: boolean; startSession: (data: FormData) => Promise<void>;
 }) {
+  const t = useCoachingText();
   const [consent, setConsent] = useState(false);
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -71,13 +73,13 @@ export function RecordingPreflight({ idempotencyKey, enabled, startSession }: {
       onChange={event => { reset(); setConsent(event.target.checked); }} /> {RECORDING_CONSENT_LABEL}</label>
     <input type="hidden" name="consentVersion" value={RECORDING_CONSENT_VERSION} />
     <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
-    <button type="button" disabled={!enabled || !consent || busy || recording} onClick={testMic}>Test microphone</button>
-    <button type="button" disabled={!recording} onClick={() => rec.current?.stop()}>Stop microphone test</button>
-    {url ? <audio controls src={url} aria-label="Replay microphone test" /> : null}
+    <button type="button" disabled={!enabled || !consent || busy || recording} onClick={testMic}>{t("Microphone check")}</button>
+    <button type="button" disabled={!recording} onClick={() => rec.current?.stop()}>{t("Stop microphone test")}</button>
+    {url ? <audio controls src={url} aria-label={t("Replay microphone test")} /> : null}
     <label><input type="checkbox" name="micPreflight" value="passed" checked={heard}
       disabled={!url || recording || !consent}
-      onChange={event => setHeard(event.target.checked)} /> I played the test and can hear my voice.</label>
-    <button type="submit" className="button-cta" disabled={!enabled || !consent || !heard || busy || recording}>Start Mock Interview →</button>
-    <p role="status">{message}</p>
+      onChange={event => setHeard(event.target.checked)} />{t("I played the test and can hear my voice.")}</label>
+    <button type="submit" className="button-cta" disabled={!enabled || !consent || !heard || busy || recording}>{t("Start Mock Interview →")}</button>
+    <p role="status">{t(message)}</p>
   </form>;
 }

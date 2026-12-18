@@ -1,3 +1,4 @@
+import { CoachingCopy } from "@/components/CoachingCopy";
 import Link from "next/link";
 import { generateFeedback } from "@/app/(app)/feedback/actions";
 import type { FeedbackState } from "@/lib/feedback/types";
@@ -18,39 +19,31 @@ export default function FeedbackStateView({
   const retryable = state.kind === "failed";
   return (
     <>
-      <p className="breadcrumb">Mock Interview › Interview Feedback</p>
-      <h1>Interview Feedback</h1>
+      <p className="breadcrumb"><CoachingCopy text="Mock Interview › Interview Feedback" /></p>
+      <h1><CoachingCopy text="Interview Feedback" /></h1>
       <section className="card" aria-live="polite">
         {state.kind === "processing" ? (
           <>
-            <h2>Preparing your feedback…</h2>
+            <h2><CoachingCopy text="Preparing your feedback…" /></h2>
+            <p><CoachingCopy text="Your confirmed answers are queued for analysis. Processing may take several minutes. Refresh this page to check again." /></p>
             <p>
-              Your confirmed answers are queued for analysis. Processing may take several minutes. Refresh this page to check again.
-            </p>
-            <p>
-              <Link href={`/feedback/${sessionId}`}>Refresh →</Link>
+              <Link href={`/feedback/${sessionId}`}><CoachingCopy text="Refresh →" /></Link>
             </p>
           </>
         ) : (
           <>
             <h2>
-              {state.kind === "cap_exceeded"
-                ? "Feedback paused"
-                : state.kind === "not_configured"
-                  ? "Feedback not available yet"
-                  : "Feedback could not be prepared"}
+              <CoachingCopy text={state.kind === "cap_exceeded" ? "Feedback paused" : state.kind === "not_configured" ? "Feedback not available yet" : "Feedback could not be prepared"} />
             </h2>
-            <p role="status">{state.message}</p>
+            <p role="status"><CoachingCopy text={state.message} notice /></p>
             {retryable ? (
               <form action={generateFeedback}>
                 <input type="hidden" name="sessionId" value={sessionId} />
-                <button type="submit" className="button-cta">
-                  Retry feedback
-                </button>
+                <button type="submit" className="button-cta"><CoachingCopy text="Retry feedback" /></button>
               </form>
             ) : null}
             <p>
-              <Link href="/dashboard">Back to dashboard →</Link>
+              <Link href="/dashboard"><CoachingCopy text="Back to dashboard →" /></Link>
             </p>
           </>
         )}

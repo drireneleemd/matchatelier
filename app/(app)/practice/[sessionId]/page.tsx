@@ -1,3 +1,6 @@
+import { getLocale } from "@/lib/i18n/server";
+import { coachingNotice, coachingText } from "@/lib/i18n/coaching";
+import { CoachingCopy } from "@/components/CoachingCopy";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,18 +40,16 @@ export default async function Page({
   const { sessionId } = await params;
   await requireUser(`/practice/${sessionId}`);
   const query = await searchParams;
-  const error = typeof query.error === "string" ? query.error : null;
+  const locale = await getLocale();
+  const error = typeof query.error === "string" ? coachingNotice("en", query.error) : null;
 
   const ctx = await createSessionServiceForUser();
   if (!ctx) {
     return (
       <section aria-labelledby="session-heading">
-        <h1 id="session-heading">Mock Interview</h1>
+        <h1 id="session-heading"><CoachingCopy text="Mock Interview" /></h1>
         <div className="card">
-          <p role="status">
-            Sessions are not configured yet on this deployment. Please
-            check back soon.
-          </p>
+          <p role="status"><CoachingCopy text="Sessions are not configured yet on this deployment. Please check back soon." /></p>
         </div>
       </section>
     );
@@ -70,18 +71,18 @@ export default async function Page({
   return (
     <section aria-labelledby="session-heading">
       <p>
-        <Link href="/practice">← Mock Interview</Link>
+        <Link href="/practice"><CoachingCopy text="← Mock Interview" /></Link>
       </p>
-      <h1 id="session-heading">Full Mock Interview</h1>
+      <h1 id="session-heading"><CoachingCopy text="Full Mock Interview" /></h1>
       <p className="lede" role="status">
-        {STATUS_TEXT[session.status] ?? session.status}
-        {editable ? null : ` · ${answeredCount} of ${total} questions answered`}
+        <CoachingCopy text={STATUS_TEXT[session.status] ?? "Something went wrong preparing feedback"} />
+        {editable ? null : <> · {answeredCount} <CoachingCopy text="of" /> {total} <CoachingCopy text="questions answered" /></>}
       </p>
 
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      {error ? <p className="form-error" role="alert"><CoachingCopy text={error} notice /></p> : null}
 
       {editable && !PILOT_RECORDING_READY ? (
-        <p role="status">{PILOT_RECORDING_UNAVAILABLE_TEXT} Existing drafts are preserved.</p>
+        <p role="status"><CoachingCopy text={PILOT_RECORDING_UNAVAILABLE_TEXT} /> <CoachingCopy text="Existing drafts are preserved." /></p>
       ) : editable ? (
         <RecordedSession sessionId={session.id} state={audio!}
           items={answers.map((answer, i) => ({
@@ -92,7 +93,7 @@ export default async function Page({
           <div
             className="progress"
             role="progressbar"
-            aria-label="Questions answered"
+            aria-label={coachingText(locale, "Questions answered")}
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={answeredCount}
@@ -106,11 +107,11 @@ export default async function Page({
           <ol className="question-list">
             {answers.map((answer, i) => (
               <li key={answer.id} className="card question-card">
-                <h2>
+                <h2 lang="en">
                   Q{answer.position}. {questions[i].promptEn}
                 </h2>
                 <p>
-                  {answer.body.trim() ? answer.body : "No answer recorded."}
+                  {answer.body.trim() ? <span lang="en">{answer.body}</span> : <CoachingCopy text="No answer recorded." />}
                 </p>
               </li>
             ))}

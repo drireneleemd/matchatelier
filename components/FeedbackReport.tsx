@@ -1,3 +1,5 @@
+"use client";
+import { useCoachingText } from "@/components/CoachingText";
 import Link from "next/link";
 import { overallScore } from "@/lib/ai/schema";
 import { SCORE_CATEGORIES } from "@/lib/ai/types";
@@ -7,24 +9,25 @@ const TABS = ["Overall", "Question-by-Question", "Audio", "Environment"];
 
 /** Real feedback report in the CEO-approved mockup layout (B08). */
 export default function FeedbackReport({ report }: { report: Report }) {
+  const t = useCoachingText();
   const overall = overallScore(report.summary.scores);
   return (
     <>
-      <p className="breadcrumb">Mock Interview › Interview Feedback</p>
+      <p className="breadcrumb">{t("Mock Interview › Interview Feedback")}</p>
       <div className="card-header-row">
-        <h1>Interview Feedback</h1>
+        <h1>{t("Interview Feedback")}</h1>
         <div className="header-actions">
-          <Link href="/practice" className="button-link">🎙 Practice Again</Link>
+          <Link href="/practice" className="button-link">{t("🎙 Practice Again")}</Link>
         </div>
       </div>
 
       <section className="card summary-card" aria-labelledby="summary-heading">
         <div>
-          <h2 id="summary-heading">◎ Overall Summary</h2>
+          <h2 id="summary-heading">{t("◎ Overall Summary")}</h2>
           <p>{report.summary.overallSummary}</p>
         </div>
         <div>
-          <h3>Key Strengths</h3>
+          <h3>{t("Key Strengths")}</h3>
           <ul>
             {report.summary.keyStrengths.map((s) => (
               <li key={s}>✓ {s}</li>
@@ -33,7 +36,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
         </div>
       </section>
 
-      <div className="tabs" role="tablist" aria-label="Feedback views">
+      <div className="tabs" role="tablist" aria-label={t("Feedback views")}>
         {TABS.map((tab, i) => (
           <button
             key={tab}
@@ -44,18 +47,18 @@ export default function FeedbackReport({ report }: { report: Report }) {
             aria-disabled={i !== 1}
             className={i === 1 ? "tab tab-active" : "tab"}
           >
-            {tab}
+            {t(tab)}
           </button>
         ))}
       </div>
 
       <div className="feedback-grid">
         <section className="card" aria-labelledby="questions-heading">
-          <h2 id="questions-heading">Questions ({report.answers.length})</h2>
+          <h2 id="questions-heading">{t("Questions")} ({report.answers.length})</h2>
           <ol className="question-list">
             {report.answers.map((a) => (
               <li key={a.answerId}>
-                <a href={`#q-${a.position}`}>
+                <a lang="en" href={`#q-${a.position}`}>
                   Q{a.position}. {a.questionEn}
                 </a>{" "}
                 <span aria-hidden="true">✓</span>
@@ -72,34 +75,34 @@ export default function FeedbackReport({ report }: { report: Report }) {
               className="card"
               aria-labelledby={`q-${a.position}-heading`}
             >
-              <h2 id={`q-${a.position}-heading`}>
+              <h2 lang="en" id={`q-${a.position}-heading`}>
                 Q{a.position}. {a.questionEn}
               </h2>
-              <h3>Original Answer</h3>
-              <p>{a.answerBody}</p>
-              {a.delivery ? <section aria-label="Recorded delivery metrics">
-                <p>{a.delivery.paceLabel}: {a.delivery.paceWordsPerMinute.toFixed(1)}. Duration: {(a.delivery.durationMs / 1000).toFixed(1)} seconds.</p>
-                <p>{a.delivery.fillerLabel}: {a.delivery.fillerCount}.</p>
-                <p>{a.delivery.limitation} Counts use the raw transcript; coaching uses confirmed transcript revision {a.transcriptRevision}.</p>
+              <h3>{t("Original Answer")}</h3>
+              <p lang="en">{a.answerBody}</p>
+              {a.delivery ? <section aria-label={t("Recorded delivery metrics")}>
+                <p>{t(a.delivery.paceLabel)}: {a.delivery.paceWordsPerMinute.toFixed(1)}. {t("Duration:")} {(a.delivery.durationMs / 1000).toFixed(1)} {t("seconds.")}</p>
+                <p>{t(a.delivery.fillerLabel)}: {a.delivery.fillerCount}.</p>
+                <p>{t(a.delivery.limitation)} {t("Counts use the raw transcript; coaching uses confirmed transcript revision")} {a.transcriptRevision}.</p>
               </section> : null}
-              <h3>Coach Feedback</h3>
-              <p><strong>What worked well:</strong> {a.feedback.whatWorked}</p>
+              <h3>{t("Coach Feedback")}</h3>
+              <p><strong>{t("What worked well:")}</strong> {a.feedback.whatWorked}</p>
               <p>
-                <strong>What can be improved:</strong>{" "}
+                <strong>{t("What can be improved:")}</strong>{" "}
                 {a.feedback.whatToImprove}
               </p>
-              <h3>Suggested Replacement</h3>
-              <p>{a.feedback.suggestedReplacementEn}</p>
-              <h3>Follow-up Questions</h3>
+              <h3>{t("Suggested Replacement")}</h3>
+              <p lang="en">{a.feedback.suggestedReplacementEn}</p>
+              <h3>{t("Follow-up Questions")}</h3>
               <ul>
                 {a.feedback.followUpQuestions.map((q) => (
-                  <li key={q}>{q}</li>
+                  <li key={q} lang="en">{q}</li>
                 ))}
               </ul>
               <p className="answer-scores">
                 {SCORE_CATEGORIES.map(({ key, label }) => (
                   <span key={key}>
-                    {label}: {a.feedback.scores[key].toFixed(1)}{" "}
+                    {t(label)}: {a.feedback.scores[key].toFixed(1)}{" "}
                   </span>
                 ))}
               </p>
@@ -109,10 +112,10 @@ export default function FeedbackReport({ report }: { report: Report }) {
 
         <div className="feedback-side">
           <section className="card" aria-labelledby="performance-heading">
-            <h2 id="performance-heading">Overall Performance</h2>
+            <h2 id="performance-heading">{t("Overall Performance")}</h2>
             <div
               className="score-ring"
-              aria-label={`Overall score ${overall.toFixed(1)} out of 10`}
+              aria-label={`${t("Overall score")} ${overall.toFixed(1)} ${t("out of 10")}`}
             >
               <strong>{overall.toFixed(1)}</strong>
               <span>/ 10</span>
@@ -120,14 +123,14 @@ export default function FeedbackReport({ report }: { report: Report }) {
             <ul className="score-list">
               {SCORE_CATEGORIES.map(({ key, label }) => (
                 <li key={key}>
-                  {label}{" "}
+                  {t(label)}{" "}
                   <span>{report.summary.scores[key].toFixed(1)}</span>
                 </li>
               ))}
             </ul>
           </section>
           <section className="card" aria-labelledby="next-steps-heading">
-            <h2 id="next-steps-heading">Next Steps</h2>
+            <h2 id="next-steps-heading">{t("Next Steps")}</h2>
             <ul>
               {report.summary.nextSteps.map((s) => (
                 <li key={s}>{s}</li>
