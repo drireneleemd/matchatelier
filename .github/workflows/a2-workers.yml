@@ -1,0 +1,26 @@
+name: A2 worker scheduler
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
+permissions:
+  contents: read
+concurrency:
+  group: a2-production-workers
+  cancel-in-progress: false
+jobs:
+  tick:
+    if: vars.A2_WORKER_SCHEDULER_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Await bounded authenticated worker invocations
+        run: node scripts/a2-scheduler.mjs
+        env:
+          A2_WORKER_ORIGIN: ${{ vars.A2_WORKER_ORIGIN }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}

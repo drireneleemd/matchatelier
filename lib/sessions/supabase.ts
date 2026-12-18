@@ -164,9 +164,10 @@ export class SupabaseSessionRepository implements SessionRepository {
     status: SessionStatus,
     now: Date,
   ): Promise<Session> {
+    if (status === "submitted" || status === "completed") throw new Error("Legacy completion retired; use confirmed-input A2 delivery.");
     const patch: Row = { status };
-    if (status === "submitted") patch.submitted_at = now.toISOString();
-    if (status === "completed") patch.completed_at = now.toISOString();
+    patch.updated_at = now.toISOString();
+
     const { data, error } = await this.supabase
       .from("sessions").update(patch)
       .eq("id", sessionId).eq("owner_id", ownerId)
