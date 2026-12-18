@@ -18,7 +18,7 @@ create table public.audio_transcripts (
 alter table public.audio_transcripts enable row level security;
 revoke all on public.audio_transcripts from anon,authenticated;
 grant select on public.audio_transcripts to authenticated;
-create policy transcript_read on public.audio_transcripts for select to authenticated using(owner_id=auth.uid());
+create policy transcript_read on public.audio_transcripts for select to authenticated using(owner_id = auth.uid());
 
 create function public.a2_store_transcript(p_job uuid,p_token uuid,p_attempt uuid,p_text text,p_provider text,p_model text)
 returns uuid language plpgsql security definer set search_path='' as $$
@@ -27,6 +27,7 @@ begin
  select * into j from public.jobs where id=p_job for update;
  if not found or j.kind<>'transcribe_audio' or j.status<>'running' or j.lease_token is distinct from p_token or j.lease_expires_at<=clock_timestamp() then raise exception 'transcript_stale_lease'; end if;
  if j.payload->>'attemptId' is distinct from p_attempt::text then raise exception 'transcript_job_mismatch'; end if;
+ perform 1 from public.recording_sessions where session_id=j.session_id for update;
  select * into a from public.audio_attempts where id=p_attempt and session_id=j.session_id and owner_id=j.owner_id;
  if not found or not a.selected or a.status<>'uploaded' or a.expires_at<=clock_timestamp() then raise exception 'transcript_take_unavailable'; end if;
  if p_text is null or length(p_text)>100000 or p_provider is null or p_provider not in ('openai','groq') or p_model is null or length(p_model) not between 1 and 120 then raise exception 'transcript_invalid'; end if;
