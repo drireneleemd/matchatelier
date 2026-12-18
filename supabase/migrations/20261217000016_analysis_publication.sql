@@ -1,6 +1,11 @@
 -- Publication is delivery: report, all answer feedback, job receipt and allowance settle
 -- are committed together. Response loss may replay ONLY the publishing lease.
 alter table public.reports add column publication_token uuid;
+alter table public.reports add column status text not null default 'delivered' check(status='delivered');
+alter table public.reports add column language text not null default 'en' check(language in ('en','zh-Hant'));
+alter table public.reports add column prompt_version text not null default 'feedback-v1';
+alter table public.reports add column rubric_version text not null default 'rubric-v1';
+alter table public.reports add column schema_version text not null default 'feedback-schema-v1';
 alter table public.reports add column job_id uuid references public.jobs(id);
 alter table public.answer_feedback add column answer_revision_id uuid references public.answer_revisions(id);
 create unique index reports_a2_one_per_job on public.reports(job_id) where publication_token is not null;
