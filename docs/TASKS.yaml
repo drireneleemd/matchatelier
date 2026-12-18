@@ -1,3 +1,5 @@
+# CI repair: real logs now accessible. Prevent native action form reset from reverting controlled Settings select; wait for React commit after native devicechange in browser acceptance. Question-bank SQL separately asserts authenticated privilege denial and privileged immutable-snapshot trigger. Exact new-head CI pending; no checks bypassed or live changes.
+
 # Director UI policy: compact selector with bilingual setup popup; summary >=5 completed; 30 recorded minutes across client/media/SQL and duration holds. Additive migration 000022 required, not applied live. Six credits/session and $1/session/$50/month cost caps unchanged. New-head CI pending; no merge/deploy/provider calls/activation. See ADR-0010.
 
 # Question credits: 1–6 selector and atomic start/reserve + abandon/release implemented. Additive 000021 preserves historical ledger units; existing pilot+admin100 converts to 606 total credits before historical usage, no duplicate grant. Publication settles delivered answers and releases unreached credits; summary only at 6 completed. Migration NOT applied live; exact-head CI pending. No activation/merge/deploy/provider calls.
