@@ -12,6 +12,7 @@ export const coachingZh: Readonly<Record<string, string>> = {
 "Per-question feedback plus a comprehensive assessment after at least 5 completed answers. Session limit: 30 recorded minutes.":"提供逐題回饋；完成至少 5 題回答後，另提供綜合評估。每次面試錄音上限為 30 分鐘。",
 "Per-answer feedback only. Complete at least 5 answers for a comprehensive assessment. Session limit: 30 recorded minutes.":"僅提供逐題回饋。完成至少 5 題回答後，才提供綜合評估。每次面試錄音上限為 30 分鐘。",
 "Interview setup":"面試設定",
+"Your next chapter":"展開下一個篇章",
 "Cancel":"取消",
 "Continue":"繼續",
 "question credits available":"題可用額度",
