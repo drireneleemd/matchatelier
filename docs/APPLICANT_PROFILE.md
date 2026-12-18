@@ -10,3 +10,5 @@ Opted-in allowlisted context frozen at session insert, then copied to immutable 
 Prompt version feedback-v2-profile-context; background treated as untrusted data, no invented replacement facts or score adjustment based on background. Provider quality/bias evaluation still required; prompt tests do not prove model compliance.
 
 Verification: unit/SSR validation and SQL role/constraint tests added to existing CI; exact-head CI must pass before review-ready. Local full app/DB execution unavailable (private GitHub clone DNS failure, no psql). No green claim.
+
+CI checkpoint: cdabd5a push run 50365036617 failed all ten jobs; job steps unavailable and verify log fetch returned BlobNotFound. No test failure root cause can be established from this metadata. Added production-browser profile save/reload/clear/onboarding checks and immutable session SQL assertions; these also require execution. Do not merge until actual final-head CI passes.
