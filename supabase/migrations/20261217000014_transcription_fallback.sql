@@ -8,7 +8,7 @@ begin
  if not found or j.kind<>'transcribe_audio' or j.status<>'running' or j.lease_token is distinct from p_token or j.lease_expires_at<=clock_timestamp() then return false; end if;
  if j.transcription_fallback_lease is not distinct from p_token then return false; end if;
  if not exists(select 1 from public.ai_cost_holds where id=p_token and dispatch_job_id=p_job
-   and dispatch_lease_token=p_token and dispatched_at is not null) then return false; end if;
+   and dispatch_lease_token=p_token and state in ('dispatched','settled')) then return false; end if;
  perform 1 from public.recording_sessions where session_id=j.session_id for update;
  select * into a from public.audio_attempts where id=(j.payload->>'attemptId')::uuid and session_id=j.session_id and owner_id=j.owner_id;
  if not found or not a.selected or a.status<>'uploaded' or a.expires_at<=clock_timestamp() then raise exception 'transcription_take_unavailable'; end if;

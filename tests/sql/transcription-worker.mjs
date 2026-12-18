@@ -24,8 +24,13 @@ const retry=JSON.parse(await q("select row_to_json(j) from a2_claim_transcriptio
 assert.notEqual(retry.lease_token,j.lease_token);
 assert.equal(await q(`select a2_prepare_transcription_cost('${job}','${retry.lease_token}',200000);`),"t");
 assert.equal(await q(`select sum(charged_microusd) from ai_cost_holds where session_id='${sid}';`),"400000");
+const fallbacks=await Promise.all(Array.from({length:8},()=>q(`select a2_prepare_transcription_fallback_cost('${job}','${retry.lease_token}',200000);`)));
+assert.equal(fallbacks.filter(x=>x==="t").length,1);
+assert.equal(await q(`select sum(charged_microusd) from ai_cost_holds where session_id='${sid}';`),"600000");
+assert.equal(await q(`select a2_prepare_transcription_fallback_cost('${job}','${randomUUID()}',200000);`),"f");
+await assert.rejects(q(`set role authenticated;select a2_prepare_transcription_fallback_cost('${job}','${retry.lease_token}',200000);`));
 await q(`update audio_attempts set selected=false where id='${attempt}';`);
 await assert.rejects(q(`select a2_prepare_transcription_cost('${job}','${retry.lease_token}',200000);`));
-assert.equal(await q(`select count(*) from ai_cost_holds where session_id='${sid}';`),"2");
+assert.equal(await q(`select count(*) from ai_cost_holds where session_id='${sid}';`),"3");
 await assert.rejects(q(`set role authenticated;select a2_claim_transcription(300);`));
 console.log("PASS transcription-only claim, 8-way single dispatch, stale lease, retry retains unknown cost, retake guard, service-only claim");
