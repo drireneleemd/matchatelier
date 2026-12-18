@@ -28,3 +28,8 @@ it("each static coaching translation has a nonempty English identity and Chinese
   expect(coachingText("zh-Hant",key)).toBe(value);
  }
 });
+
+it.each(["en","zh-Hant"] as const)("renders selected public locale %s",locale=>{
+ const html=renderToStaticMarkup(<LocaleProvider locale={locale}><PublicLanguageSwitch locale={locale}/></LocaleProvider>);
+ expect(html).toContain('value="'+locale+'"');
+});
