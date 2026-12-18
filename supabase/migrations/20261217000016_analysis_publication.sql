@@ -1,6 +1,8 @@
 -- Publication is delivery: report, all answer feedback, job receipt and allowance settle
 -- are committed together. Response loss may replay ONLY the publishing lease.
 alter table public.reports add column publication_token uuid;
+alter table public.reports add column job_id uuid references public.jobs(id);
+alter table public.answer_feedback add column answer_revision_id uuid references public.answer_revisions(id);
 create unique index reports_a2_one_per_job on public.reports(job_id) where publication_token is not null;
 create unique index usage_one_a2_settlement on public.usage_ledger(reservation_id) where entry_type='settle';
 
@@ -37,8 +39,8 @@ begin
  if (select count(*) from public.usage_reservations where session_id=s.id and owner_id=j.owner_id and status='reserved')<>1 then raise exception 'analysis_reservation_required'; end if;
  select * into r from public.usage_reservations where session_id=s.id and owner_id=j.owner_id and status='reserved' for update;
  if not exists(select 1 from public.job_attempts where job_id=j.id and attempt_no=j.attempt_count and status='running') then raise exception 'analysis_attempt_required'; end if;
- insert into public.reports(owner_id,session_id,job_id,status,language,provider,model,prompt_version,rubric_version,schema_version,summary,scores,publication_token)
- values(j.owner_id,s.id,j.id,'delivered',p_report->>'language',p_report->>'provider',p_report->>'model','feedback-v1','rubric-v1','feedback-schema-v1',p_report->'summary',p_report->'summary'->'scores',p_token)
+ insert into public.reports(owner_id,session_id,job_id,status,language,provider,model,prompt_version,rubric_version,schema_version,summary,publication_token)
+ values(j.owner_id,s.id,j.id,'delivered',p_report->>'language',p_report->>'provider',p_report->>'model','feedback-v1','rubric-v1','feedback-schema-v1',p_report->'summary',p_token)
  returning id into rid;
  for item in select value from jsonb_array_elements(p_report->'answers') loop
  aid:=(item->>'answerId')::uuid;
@@ -46,15 +48,15 @@ begin
  insert into public.answer_revisions(owner_id,answer_id,revision_no,body)
  select j.owner_id,aid,coalesce((select max(revision_no) from public.answer_revisions where answer_id=aid),0)+1,i.confirmed_text
  from public.analysis_inputs i where i.job_id=j.id and i.answer_id=aid returning id into rev;
- insert into public.answer_feedback(owner_id,report_id,answer_id,answer_revision_id,body,scores)
- values(j.owner_id,rid,aid,rev,item->'feedback',item->'feedback'->'scores');
+ insert into public.answer_feedback(owner_id,report_id,answer_id,answer_revision_id,feedback)
+ values(j.owner_id,rid,aid,rev,item->'feedback');
  end loop;
- insert into public.usage_ledger(owner_id,grant_id,reservation_id,session_id,entry_type,units,idempotency_key)
- values(j.owner_id,r.grant_id,r.id,s.id,'settle',r.units,'settle:'||r.id);
- update public.usage_reservations set status='settled',settled_at=clock_timestamp() where id=r.id;
+ insert into public.usage_ledger(owner_id,grant_id,reservation_id,session_id,entry_type,quantity,idempotency_key)
+ values(j.owner_id,r.grant_id,r.id,s.id,'settle',0,'settle:'||r.id);
+ update public.usage_reservations set status='settled' where id=r.id;
  update public.sessions set status='completed',completed_at=clock_timestamp() where id=s.id;
  update public.job_attempts set status='succeeded',finished_at=clock_timestamp() where job_id=j.id and attempt_no=j.attempt_count;
- update public.jobs set status='succeeded',completed_at=clock_timestamp(),lease_token=null,lease_expires_at=null,error_code=null where id=j.id;
+ update public.jobs set status='succeeded',lease_token=null,lease_expires_at=null,error_code=null where id=j.id;
  return rid;
 end $$;
 revoke all on function public.a2_publish_analysis(uuid,uuid,jsonb) from public,anon,authenticated;

@@ -16,7 +16,7 @@ insert into public.sessions(id,owner_id) values('${session}','${u}');
 insert into public.answers(id,owner_id,session_id,question_version_id,position) select '${answer}','${u}','${session}',id,1 from public.question_versions order by id limit 1;
 insert into public.recording_sessions(session_id,owner_id,consent_version,consented_at,end_reason) values('${session}','${u}','v1',now(),'questions_complete');
 insert into public.audio_attempts(id,owner_id,session_id,answer_id,object_path,status,stopped_at,duration_ms,selected,expires_at) values('${attempt}','${u}','${session}','${answer}','synthetic/one.webm','uploaded',now(),30000,true,now()+interval '7 days');
-insert into public.jobs(id,owner_id,session_id,kind,status,idempotency_key) values('70000000-0000-0000-0000-000000000001','${u}','${session}','transcribe','succeeded','fixture');
+insert into public.jobs(id,owner_id,session_id,kind,status,idempotency_key) values('70000000-0000-0000-0000-000000000001','${u}','${session}','transcribe_audio','succeeded','fixture');
 insert into public.audio_transcripts(id,owner_id,session_id,answer_id,attempt_id,job_id,raw_text,provider,model) values('${transcript}','${u}','${session}','${answer}','${attempt}','70000000-0000-0000-0000-000000000001','raw synthetic answer','synthetic','fixture');
 insert into public.grants(id,owner_id,plan_id,source,session_allowance) values('${grant}','${u}','pilot_free','pilot',1);
 insert into public.usage_reservations(owner_id,grant_id,session_id,idempotency_key) values('${u}','${grant}','${session}','fixture');
