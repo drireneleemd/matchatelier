@@ -15,7 +15,13 @@ export async function GET(request: Request) {
     async expired(limit) {
       const { data, error } = await db.from("audio_attempts").select("id,object_path").neq("status", "deleted").lt("expires_at", new Date().toISOString()).order("expires_at").limit(limit);
       if (error) throw error;
-      return data ?? [];
+      const claimed = [];
+      for (const row of data ?? []) {
+        const { data: ok, error: claimError } = await db.rpc("audio_claim_deletion", { p_attempt: row.id });
+        if (claimError) throw claimError;
+        if (ok) claimed.push(row);
+      }
+      return claimed;
     },
     async remove(path) { const { error } = await db.storage.from(AUDIO_BUCKET).remove([path]); if (error) throw error; },
     async markDeleted(id) {
@@ -27,5 +33,12 @@ export async function GET(request: Request) {
       if (error) throw error;
     },
   });
-  return Response.json(result, { status: result.failed ? 503 : 200 });
+  const { data: orphans, error: inventoryError } = await db.rpc("audio_orphan_candidates");
+  if (inventoryError) return Response.json({ ...result, inventoryFailed: true }, { status: 503 });
+  let orphanDeleted = 0;
+  for (const row of orphans ?? []) {
+    const { error } = await db.storage.from(AUDIO_BUCKET).remove([row.object_path]);
+    if (error) result.failed++; else orphanDeleted++;
+  }
+  return Response.json({ ...result, orphanDeleted }, { status: result.failed ? 503 : 200 });
 }

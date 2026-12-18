@@ -41,6 +41,8 @@ export async function POST(request: Request) {
     if (body.op === "upload") {
       validateMedia(body.size, attempt.mime);
       if (attempt.status !== "stopped") return fail();
+      const { error: reservationError } = await db.rpc("audio_reserve_upload", { p_owner: userId, p_attempt: attempt.id });
+      if (reservationError) return fail();
       const { data, error } = await db.storage.from(AUDIO_BUCKET).createSignedUploadUrl(attempt.object_path, { upsert: false });
       return error ? fail() : NextResponse.json({ path: data.path, token: data.token });
     }

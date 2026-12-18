@@ -22,9 +22,10 @@ create table public.audio_attempts (
   duration_ms bigint,
   media_sha256 text,
   charged_ms bigint,
-  status text not null default 'recording' check (status in ('recording','stopped','uploaded','deleted')),
+  status text not null default 'recording' check (status in ('recording','stopped','uploaded','deleting','deleted')),
   expires_at timestamptz not null default now() + interval '7 days',
   uploaded_at timestamptz,
+  upload_token_until timestamptz,
   selected boolean not null default false,
   deletion_failures integer not null default 0,
   foreign key (answer_id,owner_id) references public.answers(id,owner_id)
@@ -121,6 +122,7 @@ begin
  select * into r from public.recording_sessions where session_id=a.session_id for update;
  select * into a from public.audio_attempts where id=p_attempt for update;
  if a.status='deleted' then return; end if;
+ if a.status<>'deleting' then raise exception 'Deletion must be claimed first'; end if;
  if a.expires_at>clock_timestamp() then raise exception 'Attempt not expired'; end if;
  update public.audio_attempts set status='deleted',selected=false where id=a.id;
  update public.recording_sessions set active_attempt=null where session_id=a.session_id and active_attempt=a.id;
@@ -129,3 +131,44 @@ begin
 end $$;
 revoke all on function public.audio_mark_deleted(uuid) from public,anon,authenticated;
 grant execute on function public.audio_mark_deleted(uuid) to service_role;
+
+-- Reserve before signing. Upload tokens last 2 hours; ten minutes cover the
+-- bounded signing request. Near-expiry issuance fails closed.
+create or replace function public.audio_reserve_upload(p_owner uuid,p_attempt uuid)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare a public.audio_attempts; r public.recording_sessions; n timestamptz;
+begin
+ select * into a from public.audio_attempts where id=p_attempt and owner_id=p_owner;
+ if not found then raise exception 'Recording unavailable'; end if;
+ select * into r from public.recording_sessions where session_id=a.session_id for update;
+ select * into a from public.audio_attempts where id=p_attempt for update;
+ n:=clock_timestamp();
+ if a.status<>'stopped' or a.expires_at<=n+interval '130 minutes' then raise exception 'Upload unavailable or too near expiry'; end if;
+ update public.audio_attempts set upload_token_until=n+interval '130 minutes' where id=a.id;
+ return jsonb_build_object('path',a.object_path);
+end $$;
+create or replace function public.audio_claim_deletion(p_attempt uuid)
+returns boolean language plpgsql security definer set search_path='' as $$
+declare a public.audio_attempts; r public.recording_sessions;
+begin
+ select * into a from public.audio_attempts where id=p_attempt;
+ if not found then return false; end if;
+ select * into r from public.recording_sessions where session_id=a.session_id for update;
+ select * into a from public.audio_attempts where id=p_attempt for update;
+ if a.status='deleted' or a.expires_at>clock_timestamp()
+ or a.upload_token_until>clock_timestamp() then return false; end if;
+ -- Terminal claim, NOT an expiring lease. Retries repeat Storage API removal.
+ update public.audio_attempts set status='deleting',selected=false where id=a.id;
+ return true;
+end $$;
+create or replace function public.audio_orphan_candidates()
+returns table(object_path text) language sql security definer set search_path='' as $$
+ select o.name from storage.objects o
+ left join public.audio_attempts a on a.object_path=o.name
+ where o.bucket_id='interview-audio'
+ and o.created_at<=clock_timestamp()-interval '7 days'
+ and (a.id is null or a.status='deleted')
+ order by o.created_at limit 100
+$$;
+revoke all on function public.audio_reserve_upload(uuid,uuid),public.audio_claim_deletion(uuid),public.audio_orphan_candidates() from public,anon,authenticated;
+grant execute on function public.audio_reserve_upload(uuid,uuid),public.audio_claim_deletion(uuid),public.audio_orphan_candidates() to service_role;
