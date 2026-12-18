@@ -12,7 +12,7 @@ export function TranscriptReview({review,onConfirm,onChanged,disabled=false}:{
  const [busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const [confirmed,setConfirmed]=useState(false);
  const metrics=transcriptMetrics(text,review.durationMs);
- return <section aria-label=t("Transcript review")>
+ return <section aria-label={t("Transcript review")}>
   <h3>Check your transcript before feedback</h3>
   <p>Correct transcription mistakes without polishing your answer. Keep audible um, uh and erm. Transcription can omit fillers.</p>
   <details><summary>Original machine transcript</summary><p>{review.rawText||"No speech detected."}</p></details>

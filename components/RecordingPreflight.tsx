@@ -73,7 +73,7 @@ export function RecordingPreflight({ idempotencyKey, enabled, startSession }: {
       onChange={event => { reset(); setConsent(event.target.checked); }} /> {RECORDING_CONSENT_LABEL}</label>
     <input type="hidden" name="consentVersion" value={RECORDING_CONSENT_VERSION} />
     <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
-    <button type="button" disabled={!enabled || !consent || busy || recording} onClick={testMic}>Test microphone</button>
+    <button type="button" disabled={!enabled || !consent || busy || recording} onClick={testMic}>{t("Microphone check")}</button>
     <button type="button" disabled={!recording} onClick={() => rec.current?.stop()}>Stop microphone test</button>
     {url ? <audio controls src={url} aria-label="Replay microphone test" /> : null}
     <label><input type="checkbox" name="micPreflight" value="passed" checked={heard}

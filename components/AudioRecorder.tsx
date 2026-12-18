@@ -140,7 +140,7 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved, onActivity
     } catch (e) { setMessage(e instanceof Error ? e.message : "Upload failed. Keep this tab open to retry."); return false; }
     finally { setBusy(false); }
   }
-  return <section className="card" aria-label=t("Record answer")>
+  return <section className="card" aria-label={t("Record answer")}>
     <button type="button" disabled={busy || recording} onClick={recover}>Recover interrupted answer</button>
     <p id="recording-consent-detail">{RECORDING_CONSENT_COPY}</p>
     <label><input aria-describedby="recording-consent-detail" type="checkbox" checked={consent} disabled={recording || busy} onChange={e => { setConsent(e.target.checked); if (!e.target.checked) { stream.current?.getTracks().forEach(t => t.stop()); setReady(false); } }} /> {RECORDING_CONSENT_LABEL}</label>
