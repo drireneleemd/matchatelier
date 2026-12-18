@@ -66,3 +66,6 @@ jobs:
       - run: node tests/sql/concurrency.mjs
       - run: psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261217000009_ai_budget.sql
       - run: node tests/sql/ai-budget.mjs
+      - run: node tests/sql/jobs-fixture.mjs | psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1
+      - run: psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261217000010_durable_jobs.sql
+      - run: node tests/sql/durable-jobs.mjs

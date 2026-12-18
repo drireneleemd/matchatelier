@@ -1,0 +1,8 @@
+# Durable queue foundation (not A2 acceptance)
+A2 checkpoint 3: migration 000010 adds idempotent queue, SKIP LOCKED claims, lease fencing/recovery, bounded retries/backoff and job-fenced cost dispatch; executable PostgreSQL races added. Checkpoint 1 fb6037c CI runs 50194525649 and 50194566473 GREEN. Checkpoints 2/3 exact-head CI pending. Still NOT wired to session flow/provider workers; confirmation + atomic delivery settlement remain OPEN. PR #4 draft; do not merge; no live changes.
+
+Queue payloads and idempotency keys are server-built, never directly accepted from unauthenticated callers. RPCs restricted to service_role. Caller must authenticate and verify session eligibility before enqueueing. Worker execution requires A2 job/provider wiring not yet implemented.
+One claim per transaction uses SKIP LOCKED. Claim returns persisted fresh token; only current unexpired token may finish or dispatch cost. A crash records lease_expired on next claim; at most three attempts including crashes. Retry delay 30*attempt seconds.
+Successful queue completion alone does NOT publish a report, persist a transcript or settle allowance. Those must be atomic fenced persistence RPCs; a generic finish followed by data writes is prohibited.
+Cost authorization has at-most-once local dispatch, not exactly-once provider billing. Lost dispatch response must not call upstream; retry gets a fresh hold and keeps the prior ceiling.
+Remaining: confirmation storage/UI + selected audio revision fences; persisted worker outputs; verified per-provider cost ceilings and wrappers; session completion enqueue/scheduler; atomic report visibility/allowance settlement and removal of old inline path; integration/browser/concurrency tests; runbook/live validation.

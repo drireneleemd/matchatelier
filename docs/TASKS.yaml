@@ -1,3 +1,5 @@
+# A2 checkpoint 3: migration 000010 adds idempotent queue, SKIP LOCKED claims, lease fencing/recovery, bounded retries/backoff and job-fenced cost dispatch; executable PostgreSQL races added. Checkpoint 1 fb6037c CI runs 50194525649 and 50194566473 GREEN. Checkpoints 2/3 exact-head CI pending. Still NOT wired to session flow/provider workers; confirmation + atomic delivery settlement remain OPEN. PR #4 draft; do not merge; no live changes.
+
 # A2 checkpoint 2: service-only atomic AI cost-hold SQL + executable 50-way PostgreSQL cap/dispatch/settlement tests added. Not yet integrated into provider workers. No live changes; A2 incomplete; CI pending. Migration 000009 follows 000008.
 
 # A2 checkpoint 1: adapters + deterministic metrics added; CI pending. A1 PR #3 merged 3578581 per PM; live wiring includes 000008. A2 remains incomplete; see docs/A2_ACCEPTANCE.md. Draft only, gate closed, no live changes.
@@ -24,11 +26,11 @@ tasks:
   - id: A1
     title: Required recording, private uploads, consent and retention (ADR-0007)
     depends_on: [B05, B11]
-    status: in_progress  # approved consent restored; remaining acceptance blockers in HANDOFF
+    status: done  # engineering merged PR #3; live validation PM-owned
   - id: A2
     title: Transcription, metrics, durable jobs and atomic budgets
     depends_on: [A1]
-    status: blocked
+    status: in_progress
   - id: B00
     title: Repository, package scripts, CI, documentation skeleton
     depends_on: []
