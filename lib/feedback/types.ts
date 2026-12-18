@@ -45,7 +45,7 @@ export interface FeedbackReport {
   ownerId: string;
   sessionId: string;
   version: number;
-  summary: SessionSummary;
+  summary: SessionSummary | null;
   language: FeedbackLanguage;
   provider: string | null;
   model: string | null;

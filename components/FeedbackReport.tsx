@@ -10,7 +10,8 @@ const TABS = ["Overall", "Question-by-Question", "Audio", "Environment"];
 /** Real feedback report in the CEO-approved mockup layout (B08). */
 export default function FeedbackReport({ report }: { report: Report }) {
   const t = useCoachingText();
-  const overall = overallScore(report.summary.scores);
+  const summary = report.answers.length === 6 ? report.summary : null;
+  const overall = summary ? overallScore(summary.scores) : 0;
   return (
     <>
       <p className="breadcrumb">{t("Mock Interview › Interview Feedback")}</p>
@@ -21,20 +22,20 @@ export default function FeedbackReport({ report }: { report: Report }) {
         </div>
       </div>
 
-      <section className="card summary-card" aria-labelledby="summary-heading">
+      {summary ? <section className="card summary-card" aria-labelledby="summary-heading">
         <div>
           <h2 id="summary-heading">{t("◎ Overall Summary")}</h2>
-          <p>{report.summary.overallSummary}</p>
+          <p>{summary.overallSummary}</p>
         </div>
         <div>
           <h3>{t("Key Strengths")}</h3>
           <ul>
-            {report.summary.keyStrengths.map((s) => (
+            {summary.keyStrengths.map((s) => (
               <li key={s}>✓ {s}</li>
             ))}
           </ul>
         </div>
-      </section>
+      </section> : <p role="status">{t("Summary is available only after 6 completed answers. Your per-question feedback is below.")}</p>}
 
       <div className="tabs" role="tablist" aria-label={t("Feedback views")}>
         {TABS.map((tab, i) => (
@@ -110,7 +111,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
           ))}
         </div>
 
-        <div className="feedback-side">
+        {summary ? <div className="feedback-side">
           <section className="card" aria-labelledby="performance-heading">
             <h2 id="performance-heading">{t("Overall Performance")}</h2>
             <div
@@ -124,7 +125,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
               {SCORE_CATEGORIES.map(({ key, label }) => (
                 <li key={key}>
                   {t(label)}{" "}
-                  <span>{report.summary.scores[key].toFixed(1)}</span>
+                  <span>{summary.scores[key].toFixed(1)}</span>
                 </li>
               ))}
             </ul>
@@ -132,12 +133,12 @@ export default function FeedbackReport({ report }: { report: Report }) {
           <section className="card" aria-labelledby="next-steps-heading">
             <h2 id="next-steps-heading">{t("Next Steps")}</h2>
             <ul>
-              {report.summary.nextSteps.map((s) => (
+              {summary.nextSteps.map((s) => (
                 <li key={s}>{s}</li>
               ))}
             </ul>
           </section>
-        </div>
+        </div> : null}
       </div>
     </>
   );

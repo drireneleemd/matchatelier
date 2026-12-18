@@ -60,7 +60,7 @@ export function resolveEntitlements(
   for (const r of reservations) {
     if (r.ownerId !== ownerId) continue;
     if (r.status === "released") continue;
-    consumedByGrant.set(r.grantId, (consumedByGrant.get(r.grantId) ?? 0) + 1);
+    consumedByGrant.set(r.grantId, (consumedByGrant.get(r.grantId) ?? 0) + (r.status === "settled" ? r.settledCredits ?? r.reservedCredits ?? 6 : r.reservedCredits ?? 6) / 6);
   }
 
   const buckets: EntitlementBucket[] = active.map((g) => {
