@@ -65,7 +65,53 @@ try{
  assert.equal(await page.locator("#feedbackLanguage").inputValue(),"en");
  await page.reload();assert.equal(await page.locator("#feedbackLanguage").inputValue(),"en");
  assert.equal(await page.locator("#feedbackLanguage option:checked").innerText(),"English");
- assert.equal(writes.length,2);assert.deepEqual(errors,[]);
+
+ assert.equal(writes.length,2);
+ // Expanded profile: search, three interests, custom slot, optional scores, save/reload.
+ assert.equal(await page.locator("#contactEmail").inputValue(),ids[0]+"@example.test");
+ await page.locator("#specialtySearch0").fill("radiology");
+ await page.locator("#specialties0").selectOption("Diagnostic Radiology");
+ await page.locator("#specialties1").selectOption("Internal Medicine");
+ await page.locator("#specialties2").selectOption("other");
+ await page.locator("#specialtyOther2").fill("Combined specialty");
+ await page.locator("#interviewYear").fill("2027");
+ await page.locator("#matchYear").fill("2028");
+ await page.locator("#contactEmail").fill("editable@example.test");
+ await page.locator("#step1Status").selectOption("pass");
+ await page.locator("#step2Ck").fill("250");
+ await page.locator("#usceType").selectOption("mixed");
+ await page.locator("#usceMonths").fill("3");
+ await page.locator("#ecfmgStatus").selectOption("in_progress");
+ await page.locator("#trainingStage").selectOption("graduate");
+ await page.locator("#useProfileContext").check();
+ await page.locator("form.auth-form button[type=submit]").click();
+ await page.getByRole("status").waitFor();
+ await page.waitForFunction(()=>!document.querySelector('button[type="submit"]').disabled);
+ await page.reload();
+ assert.equal(await page.locator("#contactEmail").inputValue(),"editable@example.test");
+ assert.equal(await page.locator("#step2Ck").inputValue(),"250");
+ assert.equal(await page.locator("#usceType").inputValue(),"mixed");
+ assert.equal(await page.locator("#usceMonths").inputValue(),"3");
+ assert.equal(await page.locator("#ecfmgStatus").inputValue(),"in_progress");
+ assert.equal(await page.locator("#trainingStage").inputValue(),"graduate");
+ assert.equal(await page.locator("#specialtyOther2").inputValue(),"Combined specialty");
+ assert.deepEqual(profiles.get(ids[0]).specialties,["Diagnostic Radiology","Internal Medicine","Combined specialty"]);
+ await other.reload();assert.equal(await other.locator("#step2Ck").inputValue(),"");
+ // Onboarding reuses the persisted profile and account-prefill contract.
+ await page.goto("http://127.0.0.1:3101/onboarding");
+ assert.equal(await page.locator("#contactEmail").inputValue(),"editable@example.test");
+ assert.equal(await page.locator("#specialties0").inputValue(),"Diagnostic Radiology");
+ await page.goto("http://127.0.0.1:3101/settings");
+ await page.getByRole("button",{name:"Clear optional profile fields",exact:true}).click();
+ await page.locator("form.auth-form button[type=submit]").click();
+ await page.waitForFunction(()=>!document.querySelector('button[type="submit"]').disabled);
+ await page.reload();
+ assert.equal(await page.locator("#contactEmail").inputValue(),"");
+ assert.equal(await page.locator("#step2Ck").inputValue(),"");
+ assert.equal(await page.locator("#useProfileContext").isChecked(),false);
+ for(const id of ["usceType","usceMonths","ecfmgStatus","trainingStage"])assert.equal(await page.locator("#"+id).inputValue(),"");
+ assert.deepEqual(profiles.get(ids[0]).specialties,[]);
+ assert.deepEqual(errors,[]);
  await a.close();await b.close();
  console.log("PASS production settings action -> SSR layout -> reload/navigation, en/zh-Hant, two-account isolation (synthetic external boundary)");
 }finally{await browser?.close();server.kill("SIGTERM");await new Promise(resolve=>stub.close(resolve));}

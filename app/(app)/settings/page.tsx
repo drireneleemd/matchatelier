@@ -6,13 +6,16 @@ export const metadata: Metadata = { title: "Account settings — MatchAtelier" }
 
 export default async function Page() {
   const { supabase, user } = await requireUser("/settings");
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
-    .select("display_name, feedback_language, specialty")
+    .select("*")
     .eq("id", user.id)
     .maybeSingle();
+  if(error) throw new Error("profile_load_failed");
   return (
     <SettingsForm
+      profile={profile ?? undefined}
+      accountEmail={user.email ?? ""}
       displayName={profile?.display_name ?? ""}
       specialty={profile?.specialty ?? ""}
       feedbackLanguage={profile?.feedback_language ?? "en"}
