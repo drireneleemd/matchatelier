@@ -78,7 +78,7 @@ export class SessionService {
     }
 
     if (this.repo.startBankSession) {
-      const session = await this.repo.startBankSession(key, questionCount);
+      const session = await this.repo.startBankSession(existing ? `${key}:after-abandon:${existing.id}` : key, questionCount);
       return { detail: await this.getSessionDetail(ownerId, session.id), created: true };
     }
 

@@ -18,6 +18,7 @@ begin
  if cat in ('general','general questions') then cat:='general'; else cat:=trim(both '-' from regexp_replace(cat,'[^a-z0-9]+','-','g')); end if;
  key:=coalesce(nullif(trim(item->>'id'),''),'director-'||md5(lower(regexp_replace(regexp_replace(raw,'\s+',' ','g'),'[?.!]+$',''))));
  if key !~ '^[a-z0-9][a-z0-9-]{0,99}$' then raise exception 'invalid_question_id'; end if;
+ raw:=regexp_replace(raw,'\s+',' ','g');
  prompt:=regexp_replace(raw,'the specialty\s*\(you( are|’re|''re) applying to\)|the specialty you( are|’re|''re) applying to','{{specialty}}','gi');
  prompt:=regexp_replace(prompt,'your chosen specialty|your given specialty|your specialty of choice|your specialty|our specialty|the specialty','{{specialty}}','gi');
  filt:=case when raw like '%(if you are applying to IM)%' then 'internal medicine' else null end;
@@ -49,11 +50,12 @@ begin
  new.question_category:=q.category;
  return new;
 end $$;
-create trigger answers_question_snapshot before insert or update on public.answers for each row execute function public.snapshot_question_prompt();
+
 
 -- Existing answers keep their original template text, not today's profile.
 update public.answers a set question_prompt_en=q.prompt_en,question_category=q.category
 from public.question_versions q where q.id=a.question_version_id and a.question_prompt_en is null;
+create trigger answers_question_snapshot before insert or update on public.answers for each row execute function public.snapshot_question_prompt();
 
 create function public.snapshot_analysis_question() returns trigger
 language plpgsql security definer set search_path='' as $$
@@ -103,3 +105,13 @@ begin
 end $$;
 revoke all on function public.start_bank_session(text,integer) from public,anon;
 grant execute on function public.start_bank_session(text,integer) to authenticated;
+
+create function public.guard_question_version() returns trigger language plpgsql set search_path='' as $$
+begin
+ if new.slug is distinct from old.slug or new.version is distinct from old.version
+ or new.prompt_en is distinct from old.prompt_en or new.category is distinct from old.category
+ or new.bank_source is distinct from old.bank_source or new.specialty_filter is distinct from old.specialty_filter
+ then raise exception 'immutable_question_version'; end if;
+ return new;
+end $$;
+create trigger question_version_immutable before update on public.question_versions for each row execute function public.guard_question_version();

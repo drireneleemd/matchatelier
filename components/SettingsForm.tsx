@@ -9,9 +9,11 @@ import { FEEDBACK_LANGUAGES } from "@/lib/site";
 export default function SettingsForm({
   displayName,
   feedbackLanguage,
+  specialty = "",
 }: {
   displayName: string;
   feedbackLanguage: string;
+  specialty?: string;
 }) {
   const t = useMessages();
   // Controlled input survives React action form resets. A refreshed server
@@ -28,6 +30,10 @@ export default function SettingsForm({
       <label htmlFor="displayName">{t.displayName}</label>
       <input id="displayName" name="displayName" type="text" required
         maxLength={80} autoComplete="name" defaultValue={displayName} />
+      <label htmlFor="specialty">{t.specialty}</label>
+      <input id="specialty" name="specialty" type="text" maxLength={100}
+        defaultValue={specialty} placeholder="Internal Medicine" />
+      <p>{t.specialtyHelp}</p>
       <label htmlFor="feedbackLanguage">{t.language}</label>
       <select id="feedbackLanguage" name="feedbackLanguage"
         value={language.value} disabled={pending}

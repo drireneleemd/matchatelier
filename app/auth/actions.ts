@@ -140,6 +140,8 @@ export async function updateSettings(
     displayName: String(formData.get("displayName") ?? ""),
     feedbackLanguage: String(formData.get("feedbackLanguage") ?? ""),
   };
+  const specialty = String(formData.get("specialty") ?? "").trim();
+  if (specialty.length > 100) return { error: "Specialty must be 100 characters or fewer." };
   const errors = validateProfileSettings(input);
   if (errors.length) return { error: errors[0] };
 
@@ -152,6 +154,7 @@ export async function updateSettings(
     id: user.id,
     display_name: input.displayName.trim(),
     feedback_language: input.feedbackLanguage,
+    specialty: specialty || null,
   });
   if (error) return { error: "Could not save settings. Please retry." };
   revalidatePath("/", "layout");
