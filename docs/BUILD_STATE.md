@@ -1,3 +1,5 @@
+A2 transcript-storage checkpoint: migration 000011 adds immutable raw transcript, fenced worker publication, authenticated selected-take/revision confirmation and PostgreSQL owner/concurrency tests. Base 9d34be4 CI 50194998484 and 50194993016 GREEN. New-head CI pending. UI/worker integration, delivery settlement, runbook remain OPEN; not live-only. PR #4 draft/unmerged; no live changes.
+
 A2 checkpoint 3: migration 000010 adds idempotent queue, SKIP LOCKED claims, lease fencing/recovery, bounded retries/backoff and job-fenced cost dispatch; executable PostgreSQL races added. Checkpoint 1 fb6037c CI runs 50194525649 and 50194566473 GREEN. Checkpoints 2/3 exact-head CI pending. Still NOT wired to session flow/provider workers; confirmation + atomic delivery settlement remain OPEN. PR #4 draft; do not merge; no live changes.
 
 A2 checkpoint 2: service-only atomic AI cost-hold SQL + executable 50-way PostgreSQL cap/dispatch/settlement tests added. Not yet integrated into provider workers. No live changes; A2 incomplete; CI pending. Migration 000009 follows 000008.
