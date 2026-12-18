@@ -29,7 +29,7 @@ export default async function Page({
         state={{
           kind: "not_configured",
           message:
-            "AI feedback is not configured yet on this deployment. Your answers are saved.",
+            "Your answers are saved. Feedback will be available soon.",
         }}
       />
     );

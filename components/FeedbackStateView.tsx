@@ -35,7 +35,7 @@ export default function FeedbackStateView({
             <h2>
               <CoachingCopy text={state.kind === "cap_exceeded" ? "Feedback paused" : state.kind === "not_configured" ? "Feedback not available yet" : "Feedback could not be prepared"} />
             </h2>
-            <p role="status"><CoachingCopy text={state.message} notice /></p>
+            <p role="status"><CoachingCopy text={state.kind === "cap_exceeded" ? "Feedback is temporarily paused. Your answers are saved." : state.kind === "not_configured" ? "Your answers are saved. Feedback will be available soon." : "We could not prepare your feedback. Please try again."} /></p>
             {retryable ? (
               <form action={generateFeedback}>
                 <input type="hidden" name="sessionId" value={sessionId} />

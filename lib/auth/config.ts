@@ -23,4 +23,4 @@ export function hasServiceRoleKey(
   env: Record<string, string | undefined> = process.env,
 ): boolean { return Boolean(env.SUPABASE_SERVICE_ROLE_KEY?.trim()); }
 export const AUTH_NOT_CONFIGURED_MESSAGE =
-  "Accounts are not configured yet on this deployment. Please check back soon.";
+  "Sign-in is temporarily unavailable. Please try again later.";

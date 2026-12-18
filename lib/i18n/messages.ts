@@ -2,7 +2,7 @@ export type Locale = "en" | "zh-Hant";
 export function normalizeLocale(value: unknown): Locale { return value === "zh-Hant" ? "zh-Hant" : "en"; }
 export const en = {
   dashboard: "Dashboard", practice: "Mock Interview", feedback: "Feedback History", settings: "Settings",
-  app: "App", subtitle: "Medical Residency Interview AI", upgrade: "Upgrade to Pro",
+  app: "App", subtitle: "Residency interview studio", sidebarNote: "Make every answer more specific, confident, and true to you.", profileEyebrow: "YOUR PROFILE", profileIntro: "Keep your interview preferences and applicant details in one place.", upgrade: "Upgrade to Pro",
   upgradeBody: "Unlock more questions, curveball scenarios, and personalized guidance from your CV and story bank.",
   upgradeButton: "Upgrade Plan", paidUnavailable: "Paid plans are not available yet.",
   accountSettings: "Account settings", displayName: "Display name", language: "Interface and feedback language",
@@ -16,7 +16,7 @@ export const en = {
 export type MessageKey = keyof typeof en;
 export const zhHant: Record<MessageKey, string> = {
   dashboard: "總覽", practice: "模擬面試", feedback: "回饋紀錄", settings: "設定",
-  app: "應用程式", subtitle: "醫師住院訓練面試 AI 教練", upgrade: "升級至 Pro",
+  app: "應用程式", subtitle: "住院醫師面試工作室", sidebarNote: "讓每個回答更具體、更有自信，也更貼近真實的您。", profileEyebrow: "個人資料", profileIntro: "在此管理面試偏好與申請者資料。", upgrade: "升級至 Pro",
   upgradeBody: "解鎖更多題目、臨場情境，以及根據履歷與故事庫提供的個人化指導。",
   upgradeButton: "升級方案", paidUnavailable: "付費方案尚未開放。",
   accountSettings: "帳號設定", displayName: "顯示名稱", language: "介面與回饋語言",

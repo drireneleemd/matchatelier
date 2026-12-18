@@ -30,7 +30,7 @@ export default function FeedbackPreview() {
 
       <p className="empty-banner" role="status">{t("Complete your pilot session to see feedback here. Nothing below is your data yet — it shows the layout your feedback will use.")}</p>
 
-      <section className="card summary-card" aria-labelledby="summary-heading">
+      <section className="card summary-card feedback-summary-preview" aria-labelledby="summary-heading">
         <div>
           <h2 id="summary-heading">{t("◎ Overall Summary")}</h2>
           <p>{t("Your overall summary will appear here after your session, with the main points to strengthen next.")}</p>
@@ -57,7 +57,7 @@ export default function FeedbackPreview() {
         ))}
       </div>
 
-      <div className="feedback-grid">
+      <div className="feedback-grid report-layout">
         <section className="card" aria-labelledby="questions-heading">
           <h2 id="questions-heading">{t("Questions")}</h2>
           <p>{t("Your session questions will appear here.")}</p>

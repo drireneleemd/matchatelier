@@ -65,6 +65,6 @@ export type FeedbackState =
 export const CAP_EXCEEDED_MESSAGE =
   "Feedback generation is paused for this month because the AI budget limit was reached. Your answers are saved; please try again next month.";
 export const NOT_CONFIGURED_MESSAGE =
-  "AI feedback is not configured yet on this deployment. Your answers are saved.";
+  "Your answers are saved. Feedback will be available soon.";
 export const FAILED_MESSAGE =
   "We could not prepare your feedback. Your answers are saved — please retry.";

@@ -19,7 +19,7 @@ export async function requestTranscript(sessionId:string,attemptId:string) {
   if(error) return {ok:false,message:"Transcription could not be queued. Refresh and check the selected recording."};
   revalidatePath(`/practice/${sessionId}`);
   return {ok:true,message:"Transcription queued. Refresh to check progress."};
- } catch {return {ok:false,message:"Transcription unavailable. Your allowance is unchanged."};}
+ } catch {return {ok:false,message:"We could not prepare your transcript. Please try again."};}
 }
 export async function confirmTranscript(sessionId:string,id:string,revision:number,text:string) {
  try {

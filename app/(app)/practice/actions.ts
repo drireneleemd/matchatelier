@@ -33,10 +33,10 @@ export async function startSession(formData: FormData) {
   const { user } = await requireUser("/practice");
   if (!user.email_confirmed_at || !recordingEnabledForUser(user.id)) practiceError(PILOT_RECORDING_UNAVAILABLE_TEXT);
   if (formData.get("recordingConsent") !== "yes" || formData.get("consentVersion") !== RECORDING_CONSENT_VERSION || formData.get("micPreflight") !== "passed") {
-    practiceError("Agree to recording and complete the microphone recording/replay test before starting. Your allowance is unchanged.");
+    practiceError("Please agree to recording and complete the microphone test before starting.");
   }
   const ctx = await createSessionServiceForUser();
-  if (!ctx) practiceError("Sessions are not configured yet on this deployment.");
+  if (!ctx) practiceError("Your interview could not be started. Please try again later.");
   const key = String(formData.get("idempotencyKey") ?? "");
   let sessionId: string;
   try {

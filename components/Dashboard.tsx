@@ -1,9 +1,7 @@
 "use client";
-import { useLocale } from "@/components/LocaleProvider";
-import { coachingNotice } from "@/lib/i18n/coaching";
 import { useCoachingText } from "@/components/CoachingText";
 import Link from "next/link";
-import { PILOT_SESSION_LIMIT, PILOT_SESSION_SCOPE_TEXT } from "@/lib/pilot";
+import { PILOT_SESSION_LIMIT } from "@/lib/pilot";
 import type { SessionStatus } from "@/lib/sessions/types";
 
 export interface DashboardSession {
@@ -37,17 +35,14 @@ function formatDate(iso: string): string {
  * the honest empty state. No fabricated counts or takeaways. */
 export default function Dashboard({
   sessions = [],
-  loadError = null,
   storyCount = null,
   storyAllowed = false,
 }: {
   sessions?: DashboardSession[];
-  loadError?: string | null;
   storyCount?: number | null;
   storyAllowed?: boolean;
 }) {
   const t = useCoachingText();
-  const locale = useLocale();
   const completed = sessions.filter((s) =>
     ["submitted", "analyzing", "completed"].includes(s.status),
   ).length;
@@ -58,9 +53,9 @@ export default function Dashboard({
 
   return (
     <>
-      <section aria-labelledby="dashboard-heading">
+      <section className="dashboard-hero" aria-labelledby="dashboard-heading">
         <h1 id="dashboard-heading">{t("Welcome to MatchAtelier")}</h1>
-        <p className="lede">
+        <p className="lede dashboard-lede">
           {t("Practice realistic residency interviews, get structured feedback, and turn your experiences into clear, compelling answers.")}
         </p>
         <p>
@@ -73,8 +68,8 @@ export default function Dashboard({
       <section className="stat-grid" aria-label={t("Your progress")}>
         <article className="card stat-card">
           <h2><span aria-hidden="true">🎙</span>{t("Interview Practice")}</h2>
-          <p>{t("Pilot sessions completed")}</p>
-          <p>{t(PILOT_SESSION_SCOPE_TEXT)}</p>
+          <p>{t("Interview sessions")}</p>
+          
           <div
             className="progress"
             role="progressbar"
@@ -95,16 +90,15 @@ export default function Dashboard({
         </article>
         <article className="card stat-card">
           <h2><span aria-hidden="true">▥</span>{t("Audio Analysis")}</h2>
-          <p>{t("Included in your pilot: speech pace and filler-word feedback.")}</p>
-          <div className="progress" aria-hidden="true"><span style={{ width: "0%" }} /></div>
-          <p className="stat-count">{t("Recording setup in progress")}</p>
+          <p>{t("Speech pace and filler-word insights from your answers.")}</p>
+          <p className="stat-count">{t("Voice feedback")}</p>
         </article>
         <article className="card stat-card">
           <h2><span aria-hidden="true">▦</span>{t("Story Bank")}</h2>
           <p>{t("Save and refine your own experience")}</p>
-          <p className="stat-count">{storyCount === null ? t("Unavailable") : `${storyCount} / 1`}</p>
+          <p className="stat-count">{storyCount === null ? "—" : `${storyCount} / 1`}</p>
           <Link href="/story">{storyAllowed ? t("Open Story Bank →") : t("View Story Bank →")}</Link>
-          <p>{storyAllowed ? t("One saved story included") : t("Invited pilot access required")}</p>
+          <p>{storyAllowed ? t("One saved story included") : t("Build your interview stories")}</p>
         </article>
       </section>
 
@@ -113,9 +107,7 @@ export default function Dashboard({
           <h2 id="recent-heading">{t("◷ Recent Sessions")}</h2>
           <Link href="/feedback">{t("View All History →")}</Link>
         </div>
-        {loadError ? (
-          <p role="status">{coachingNotice(locale, loadError)}</p>
-        ) : (
+        {(
           <table className="sessions-table">
             <thead>
               <tr>

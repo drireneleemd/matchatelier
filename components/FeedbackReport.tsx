@@ -22,7 +22,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
         </div>
       </div>
 
-      {summary ? <section className="card summary-card" aria-labelledby="summary-heading">
+      {summary ? <section className="card summary-card report-summary" aria-labelledby="summary-heading">
         <div>
           <h2 id="summary-heading">{t("◎ Overall Summary")}</h2>
           <p>{summary.overallSummary}</p>
@@ -53,7 +53,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
         ))}
       </div>
 
-      <div className="feedback-grid">
+      <div className="feedback-grid report-layout">
         <section className="card" aria-labelledby="questions-heading">
           <h2 id="questions-heading">{t("Questions")} ({report.answers.length})</h2>
           <ol className="question-list">

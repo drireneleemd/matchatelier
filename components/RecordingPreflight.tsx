@@ -108,7 +108,7 @@ export function RecordingPreflight({ idempotencyKey, enabled, startSession, avai
       };
       recorder.onerror = () => {
         if (token !== generation.current) return;
-        reset(); setMessage("Microphone test failed. Retry; your allowance is unchanged.");
+        reset(); setMessage("Microphone test failed. Please try again.");
       };
       rec.current = recorder;
       // Flush chunks periodically; stop still waits for the final dataavailable event.
@@ -118,7 +118,7 @@ export function RecordingPreflight({ idempotencyKey, enabled, startSession, avai
     } catch {
       media?.getTracks().forEach(track => track.stop());
       if (token === generation.current) {
-        reset(); setMessage("Microphone or local recovery storage unavailable. Check permissions and use a supported desktop browser, then retry. No credits were reserved.");
+        reset(); setMessage("We could not access your microphone. Check your browser permissions and try again.");
       }
     } finally { if (token === generation.current) { pending.current = false; } }
   }
@@ -128,7 +128,7 @@ export function RecordingPreflight({ idempotencyKey, enabled, startSession, avai
     try { if (fingerprint.current) localStorage.setItem(ENV_KEY, fingerprint.current); } catch {}
     await startSession(data);
   }}>
-    <label>{t("Session length")}<select name="questionCount" value={questionCount} onChange={event => { setQuestionCount(Number(event.target.value)); open(); }} disabled={!enabled}>{[1,2,3,4,5,6].map(n => <option key={n} value={n} disabled={n > availableCredits}>{n} {t("questions")}</option>)}</select></label>
+    <label>{t("Session length")}<select name="questionCount" value={questionCount} onChange={event => { setQuestionCount(Number(event.target.value)); open(); }} >{[1,2,3,4,5,6].map(n => <option key={n} value={n}>{n} {t("questions")}</option>)}</select></label>
     <button type="button" disabled={!enabled} onClick={open}>{t("Continue")}</button>
     <dialog ref={dialog} onCancel={reset} aria-labelledby="interview-setup-heading">
       <h2 id="interview-setup-heading">{t("Interview setup")}</h2>

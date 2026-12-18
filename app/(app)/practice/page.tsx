@@ -9,7 +9,6 @@ import { RecordingPreflight } from "@/components/RecordingPreflight";
 import { requireUser } from "@/lib/auth/require-user";
 import {
   PILOT_FULL_SESSION_QUESTION_COUNT,
-  PILOT_RECORDING_UNAVAILABLE_TEXT,
   UPGRADE_BLOCK_TEXT,
 } from "@/lib/pilot";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
@@ -28,17 +27,13 @@ export default async function Page({
   const params = await searchParams;
   const locale = await getLocale();
   const recordingReady = Boolean(user.email_confirmed_at) && recordingEnabledForUser(user.id);
-  const error = typeof params.error === "string" ? coachingNotice("en", params.error) : null;
+  const error = typeof params.error === "string" ? coachingNotice(locale, params.error) : null;
   const finished = params.finished === "1";
   const abandoned = params.abandoned === "1";
 
   let state: PilotState | null = null;
-  let loadError: string | null = null;
   const ctx = await createSessionServiceForUser();
-  if (!ctx) {
-    loadError =
-      "Sessions are not configured yet on this deployment. Please check back soon.";
-  } else {
+  if (ctx) {
     try {
       state = await ctx.service.getPilotState(ctx.userId);
       if (state.kind === "no_grant") {
@@ -46,14 +41,12 @@ export default async function Page({
         const grant = await issuePilotGrant();
         if (grant.ok) state = await ctx.service.getPilotState(ctx.userId);
       }
-    } catch {
-      loadError = "Could not load your sessions.";
-    }
+    } catch { state = null; }
   }
 
   return (
     <section aria-labelledby="practice-heading">
-      <h1 id="practice-heading"><CoachingCopy text="Mock Interview" /></h1>
+      <header className="page-heading practice-heading"><p className="eyebrow"><CoachingCopy text="PRACTICE" /></p><h1 id="practice-heading"><CoachingCopy text="Mock Interview" /></h1></header>
 
       {error ? <p className="form-error" role="alert"><CoachingCopy text={error} /></p> : null}
       {finished ? (
@@ -62,16 +55,17 @@ export default async function Page({
       {abandoned ? (
         <p className="form-notice" role="status"><CoachingCopy text="Session abandoned. Your free pilot session is available again." /></p>
       ) : null}
-      {loadError ? (
-        <div className="card"><p role="status"><CoachingCopy text={loadError} /></p></div>
-      ) : null}
 
       {state?.kind === "available" ? (
-        <div className="card">
-          <p>
-            {!recordingReady ? <CoachingCopy text={PILOT_RECORDING_UNAVAILABLE_TEXT} /> : null}
-          </p>
+        <div className="card practice-setup">
           <RecordingPreflight idempotencyKey={randomUUID()} enabled={recordingReady} availableCredits={Math.round(state.remaining * 6)} startSession={startSession} />
+        </div>
+      ) : null}
+
+      {state === null ? (
+        <div className="card practice-setup">
+          <p className="practice-unavailable" role="status"><CoachingCopy text="Interview practice is temporarily unavailable. Please try again later." /></p>
+          <RecordingPreflight idempotencyKey={randomUUID()} enabled={false} availableCredits={6} startSession={startSession} />
         </div>
       ) : null}
 
@@ -106,7 +100,6 @@ export default async function Page({
             <input type="hidden" name="sessionId" value={state.session.id} />
             <button type="submit" className="button-secondary"><CoachingCopy text="Abandon session" /></button>
           </form>
-          <p><CoachingCopy text="Abandoning restores your free pilot session." /></p>
         </div>
       ) : null}
 

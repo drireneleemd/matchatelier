@@ -19,7 +19,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
     <div className="app-shell">
       <aside className="app-sidebar">
         <Link href="/dashboard" className="app-brand" aria-label={`${SITE_NAME} ${t.dashboard}`}>
-          <span aria-hidden="true" className="app-brand-mark">🎙</span>
+          <span aria-hidden="true" className="app-brand-mark">M</span>
           <span>
             {SITE_NAME}
             <small>{t.subtitle}</small>
@@ -40,16 +40,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
             ))}
           </ul>
         </nav>
-        <section className="upgrade-card" aria-labelledby="upgrade-heading">
-          <h2 id="upgrade-heading">✚ {t.upgrade}</h2>
-          <p>
-            {t.upgradeBody}
-          </p>
-          <button type="button" disabled aria-disabled="true">
-            {t.upgradeButton} →
-          </button>
-          <p className="upgrade-note">{t.paidUnavailable}</p>
-        </section>
+        <div className="sidebar-note">
+          <span className="sidebar-note-mark" aria-hidden="true">✦</span>
+          <p>{t.sidebarNote}</p>
+        </div>
       </aside>
       <main id="main" className="app-main">{children}</main>
     </div>

@@ -51,7 +51,7 @@ export default async function Page({
       <section aria-labelledby="session-heading">
         <h1 id="session-heading"><CoachingCopy text="Mock Interview" /></h1>
         <div className="card">
-          <p role="status"><CoachingCopy text="Sessions are not configured yet on this deployment. Please check back soon." /></p>
+          <p role="status"><CoachingCopy text="Your interview is temporarily unavailable. Please try again later." /></p>
         </div>
       </section>
     );

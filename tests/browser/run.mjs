@@ -210,7 +210,7 @@ try {
   await mic.locator('[name="recordingConsent"]').check();
   await mic.evaluate(()=>{window.denyMic=true;});
   await mic.getByRole("button",{name:locale==="en"?"Test my microphone":"測試我的麥克風",exact:true}).click();
-  await mic.getByRole("status").filter({hasText:locale==="en"?"No credits were reserved":"尚未預留任何額度"}).waitFor();
+  await mic.getByRole("status").filter({hasText:locale==="en"?"We could not access your microphone":"無法使用麥克風"}).waitFor();
   assert.ok(await mic.locator('button[type="submit"]').isDisabled());
   assert.equal(await mic.evaluate(()=>window.networkCalls),0);
   await mic.close();

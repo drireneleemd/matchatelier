@@ -100,7 +100,7 @@ describe("AI config / provider factory", () => {
     expect(config.providerName).toBe("openai");
     expect(config.model).toBe("gpt-5.4-mini");
     expect(config.monthlyCapUsd).toBe(50);
-    expect(aiUnavailableReason(config)).toMatch(/not configured/);
+    expect(aiUnavailableReason(config)).toMatch(/temporarily unavailable/);
     expect(createAiProvider(config).provider).toBeNull();
   });
 
