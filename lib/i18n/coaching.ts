@@ -61,6 +61,7 @@ export const coachingZh: Readonly<Record<string, string>> = {
 "Sessions are not configured yet on this deployment.": "目前暫時無法開始面試，請稍後再試。",
 "Your interview could not be started. Please try again later.":"目前暫時無法開始面試，請稍後再試。",
 "Your interview is temporarily unavailable. Please try again later.":"目前暫時無法使用面試功能，請稍後再試。",
+"Interview practice is temporarily unavailable. Please try again later.":"目前暫時無法使用面試練習，請稍後再試。",
 "Sessions are not configured yet.": "目前暫時無法開始面試，請稍後再試。",
 "Invalid save request.": "儲存請求無效。",
 "Confirm every recorded transcript before requesting feedback. Your allowance has not been settled.": "要求回饋前，請確認每份錄音逐字稿。您的額度尚未結算。",

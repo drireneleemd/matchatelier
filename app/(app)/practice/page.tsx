@@ -62,6 +62,13 @@ export default async function Page({
         </div>
       ) : null}
 
+      {state === null ? (
+        <div className="card practice-setup">
+          <p className="practice-unavailable" role="status"><CoachingCopy text="Interview practice is temporarily unavailable. Please try again later." /></p>
+          <RecordingPreflight idempotencyKey={randomUUID()} enabled={false} availableCredits={6} startSession={startSession} />
+        </div>
+      ) : null}
+
       {state?.kind === "in_progress" ? (
         <div className="card">
           <h2><CoachingCopy text="Session in progress" /></h2>
