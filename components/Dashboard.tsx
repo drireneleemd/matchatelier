@@ -1,4 +1,6 @@
 "use client";
+import { useLocale } from "@/components/LocaleProvider";
+import { coachingNotice } from "@/lib/i18n/coaching";
 import { useCoachingText } from "@/components/CoachingText";
 import Link from "next/link";
 import { PILOT_SESSION_LIMIT, PILOT_SESSION_SCOPE_TEXT } from "@/lib/pilot";
@@ -45,6 +47,7 @@ export default function Dashboard({
   storyAllowed?: boolean;
 }) {
   const t = useCoachingText();
+  const locale = useLocale();
   const completed = sessions.filter((s) =>
     ["submitted", "analyzing", "completed"].includes(s.status),
   ).length;
@@ -58,9 +61,7 @@ export default function Dashboard({
       <section aria-labelledby="dashboard-heading">
         <h1 id="dashboard-heading">{t("Welcome to MatchAtelier")}</h1>
         <p className="lede">
-          Practice realistic residency interviews, get structured
-          feedback, and turn your experiences into clear, compelling
-          answers.
+          {t("Practice realistic residency interviews, get structured feedback, and turn your experiences into clear, compelling answers.")}
         </p>
         <p>
           <Link href="/practice" className="button-link button-cta">
@@ -69,15 +70,15 @@ export default function Dashboard({
         </p>
       </section>
 
-      <section className="stat-grid" aria-label="Your progress">
+      <section className="stat-grid" aria-label={t("Your progress")}>
         <article className="card stat-card">
           <h2><span aria-hidden="true">🎙</span>{t("Interview Practice")}</h2>
           <p>{t("Pilot sessions completed")}</p>
-          <p>{PILOT_SESSION_SCOPE_TEXT}</p>
+          <p>{t(PILOT_SESSION_SCOPE_TEXT)}</p>
           <div
             className="progress"
             role="progressbar"
-            aria-label="Pilot sessions completed"
+            aria-label={t("Pilot sessions completed")}
             aria-valuemin={0}
             aria-valuemax={PILOT_SESSION_LIMIT}
             aria-valuenow={shownCompleted}
@@ -99,9 +100,9 @@ export default function Dashboard({
           <p className="stat-count">{t("Recording setup in progress")}</p>
         </article>
         <article className="card stat-card">
-          <h2><span aria-hidden="true">▦</span> Story Bank</h2>
+          <h2><span aria-hidden="true">▦</span>{t("Story Bank")}</h2>
           <p>{t("Save and refine your own experience")}</p>
-          <p className="stat-count">{storyCount === null ? "Unavailable" : `${storyCount} / 1`}</p>
+          <p className="stat-count">{storyCount === null ? t("Unavailable") : `${storyCount} / 1`}</p>
           <Link href="/story">{storyAllowed ? t("Open Story Bank →") : t("View Story Bank →")}</Link>
           <p>{storyAllowed ? t("One saved story included") : t("Invited pilot access required")}</p>
         </article>
@@ -113,7 +114,7 @@ export default function Dashboard({
           <Link href="/feedback">{t("View All History →")}</Link>
         </div>
         {loadError ? (
-          <p role="status">{loadError}</p>
+          <p role="status">{coachingNotice(locale, loadError)}</p>
         ) : (
           <table className="sessions-table">
             <thead>

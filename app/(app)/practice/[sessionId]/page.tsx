@@ -1,3 +1,5 @@
+import { getLocale } from "@/lib/i18n/server";
+import { coachingNotice, coachingText } from "@/lib/i18n/coaching";
 import { CoachingCopy } from "@/components/CoachingCopy";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -38,7 +40,8 @@ export default async function Page({
   const { sessionId } = await params;
   await requireUser(`/practice/${sessionId}`);
   const query = await searchParams;
-  const error = typeof query.error === "string" ? "Something went wrong. Try again." : null;
+  const locale = await getLocale();
+  const error = typeof query.error === "string" ? coachingNotice("en", query.error) : null;
 
   const ctx = await createSessionServiceForUser();
   if (!ctx) {
@@ -90,7 +93,7 @@ export default async function Page({
           <div
             className="progress"
             role="progressbar"
-            aria-label="Questions answered"
+            aria-label={coachingText(locale, "Questions answered")}
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={answeredCount}

@@ -1,3 +1,5 @@
+Localization audit follow-up: baseline 60f74cd push/PR CI green (50352147970 / 50352156550). Fixed unlocalized feedback empty state, dashboard lede/scope/errors/accessibility, report metrics/accessibility and English original-answer markup; practice notices preserve allowlisted actionable errors. Added regression coverage. This new head requires CI; authenticated browser settings persistence remains open. No session-credit or gate activation claim; no live changes.
+
 PR #8 repair: merged main 258f99b with pinned LGPL ffprobe packaging retained; fixed locale action mocks and validation expectations. Exact-head CI pending; no activation.
 
 PR #7 assertion fix: accept configure default static flags; retain ELF shared-codec rejection and LGPL/provenance checks. Added default/explicit configuration and base-runtime/shared-codec regression cases. Exact-head CI pending; no merge/deploy/activation.

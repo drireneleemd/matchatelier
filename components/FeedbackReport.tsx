@@ -36,7 +36,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
         </div>
       </section>
 
-      <div className="tabs" role="tablist" aria-label="Feedback views">
+      <div className="tabs" role="tablist" aria-label={t("Feedback views")}>
         {TABS.map((tab, i) => (
           <button
             key={tab}
@@ -58,7 +58,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
           <ol className="question-list">
             {report.answers.map((a) => (
               <li key={a.answerId}>
-                <a href={`#q-${a.position}`}>
+                <a lang="en" href={`#q-${a.position}`}>
                   Q{a.position}. {a.questionEn}
                 </a>{" "}
                 <span aria-hidden="true">✓</span>
@@ -79,11 +79,11 @@ export default function FeedbackReport({ report }: { report: Report }) {
                 Q{a.position}. {a.questionEn}
               </h2>
               <h3>{t("Original Answer")}</h3>
-              <p>{a.answerBody}</p>
-              {a.delivery ? <section aria-label="Recorded delivery metrics">
-                <p>{a.delivery.paceLabel}: {a.delivery.paceWordsPerMinute.toFixed(1)}. Duration: {(a.delivery.durationMs / 1000).toFixed(1)} seconds.</p>
-                <p>{a.delivery.fillerLabel}: {a.delivery.fillerCount}.</p>
-                <p>{a.delivery.limitation} Counts use the raw transcript; coaching uses confirmed transcript revision {a.transcriptRevision}.</p>
+              <p lang="en">{a.answerBody}</p>
+              {a.delivery ? <section aria-label={t("Recorded delivery metrics")}>
+                <p>{t(a.delivery.paceLabel)}: {a.delivery.paceWordsPerMinute.toFixed(1)}. {t("Duration:")} {(a.delivery.durationMs / 1000).toFixed(1)} {t("seconds.")}</p>
+                <p>{t(a.delivery.fillerLabel)}: {a.delivery.fillerCount}.</p>
+                <p>{t(a.delivery.limitation)} {t("Counts use the raw transcript; coaching uses confirmed transcript revision")} {a.transcriptRevision}.</p>
               </section> : null}
               <h3>{t("Coach Feedback")}</h3>
               <p><strong>{t("What worked well:")}</strong> {a.feedback.whatWorked}</p>
@@ -115,7 +115,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
             <h2 id="performance-heading">{t("Overall Performance")}</h2>
             <div
               className="score-ring"
-              aria-label={`Overall score ${overall.toFixed(1)} out of 10`}
+              aria-label={`${t("Overall score")} ${overall.toFixed(1)} ${t("out of 10")}`}
             >
               <strong>{overall.toFixed(1)}</strong>
               <span>/ 10</span>
