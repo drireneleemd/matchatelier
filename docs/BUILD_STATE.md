@@ -1,3 +1,5 @@
+Husky pre-push approved: pinned Husky 9.1.7; npm prepare installs hook; .husky/pre-push runs npm run verify:push (lint, typecheck, unit, production build, short production Playwright /login smoke). CI runs the identical command on push before PR creation because GitHub API commits do not invoke local hooks; all other suites remain. One-time npm ci + npm run test:browser:install; ffmpeg/ffprobe prerequisites apply. This task's API commit cannot run local hook; exact push CI is required. Exact-head checks pending.
+
 # Build state - current checkpoint 2026-12-18
 
 Current authority: PRD and ADRs 0009-0012. Historical accumulated checkpoints moved unchanged to archive/BUILD_STATE-pre-consolidation-20261218.md; their pending/24-minute/six-only claims are historical, not current state.

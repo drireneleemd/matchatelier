@@ -4,7 +4,8 @@ on:
   pull_request:
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     env:
       AUDIO_FFPROBE_PATH: vendor/ffprobe/linux-x64/ffprobe
       AUDIO_FFMPEG_PATH: /usr/bin/ffmpeg
@@ -17,12 +18,12 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm ci
       - run: node scripts/prepare-ffprobe.mjs
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run test:unit
+      - run: npm run test:browser:install
+      - run: tests/browser/node_modules/.bin/playwright install-deps chromium
+      - name: Exact local pre-push equivalent
+        run: npm run verify:push
       - run: npm run test:integration
       - run: npm run test:ai
-      - run: npm run build
       - run: npm run verify:checkpoint
   browser:
     runs-on: ubuntu-24.04

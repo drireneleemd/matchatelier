@@ -17,7 +17,11 @@
     "test:ai": "vitest run tests/ai --passWithNoTests",
     "verify:checkpoint": "node scripts/verify-checkpoint.mjs",
     "prebuild": "node scripts/prepare-ffprobe.mjs",
-    "postbuild": "node scripts/verify-ffprobe-trace.mjs"
+    "postbuild": "node scripts/verify-ffprobe-trace.mjs",
+    "prepare": "husky",
+    "test:browser:install": "npm install --prefix tests/browser --no-save --package-lock=false playwright@1.58.2 && tests/browser/node_modules/.bin/playwright install chromium",
+    "test:browser:smoke": "node tests/browser/pre-push.mjs",
+    "verify:push": "node scripts/verify-push.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
@@ -32,6 +36,7 @@
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
+    "husky": "9.1.7",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   }
