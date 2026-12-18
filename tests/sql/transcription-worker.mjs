@@ -34,3 +34,23 @@ await assert.rejects(q(`select a2_prepare_transcription_cost('${job}','${retry.l
 assert.equal(await q(`select count(*) from ai_cost_holds where session_id='${sid}';`),"3");
 await assert.rejects(q(`set role authenticated;select a2_claim_transcription(300);`));
 console.log("PASS transcription-only claim, 8-way single dispatch, stale lease, retry retains unknown cost, retake guard, service-only claim");
+
+const settle=(token,fallback,actual)=>q(`select a2_reconcile_transcription_cost('${job}','${token}',${fallback},${actual});`);
+assert.equal(await settle(randomUUID(),false,100),"f");
+assert.equal(await settle(j.lease_token,false,100),"f"); // prior lease cannot refund
+assert.equal(await settle(retry.lease_token,false,200001),"f");
+assert.equal(await settle(retry.lease_token,false,0),"f");
+assert.equal(await settle(retry.lease_token,false,"null"),"f");
+assert.equal(await q(`select charged_microusd from ai_cost_holds where id='${retry.lease_token}';`),"200000");
+const settlements=await Promise.all(Array.from({length:8},()=>settle(retry.lease_token,false,1860)));
+assert.ok(settlements.every(x=>x==="t"));
+assert.equal(await settle(retry.lease_token,false,100),"f"); // no different second settlement
+assert.equal(await q(`select sum(charged_microusd) from ai_cost_holds where session_id='${sid}';`),"401860");
+assert.equal(await settle(retry.lease_token,true,4500),"t");
+assert.equal(await settle(retry.lease_token,true,4500),"t");
+assert.equal(await q(`select sum(charged_microusd) from ai_cost_holds where session_id='${sid}';`),"206360"); // prior unknown 200000 intact
+await assert.rejects(q(`set role authenticated;select a2_reconcile_transcription_cost('${job}','${retry.lease_token}',false,1860);`));
+await assert.rejects(q(`set role anon;select a2_reconcile_transcription_cost('${job}','${retry.lease_token}',false,1860);`));
+await q(`update jobs set lease_expires_at=clock_timestamp()-interval '1 second' where id='${job}';`);
+assert.equal(await settle(retry.lease_token,false,1860),"f");
+console.log("PASS duration reconciliation: eight-way idempotence, prior/stale lease, primary/fallback isolation, excess/null/zero rejection, service-only execution");

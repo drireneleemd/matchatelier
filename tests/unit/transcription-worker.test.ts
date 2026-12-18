@@ -53,3 +53,30 @@ describe("budget-fenced transcription worker",()=>{
   expect(transcriptionCeiling({TRANSCRIPTION_CALL_CEILING_MICROUSD:"100000"})).toBe(100000);
  });
 });
+
+describe("reported usage worker ordering",()=>{
+ it("reconciles explicit usage before publishing and preserves missing usage",async()=>{
+  const {ports,provider}=setup();
+  ports.reconcile=vi.fn(async()=>{});
+  vi.mocked(provider.transcribe).mockResolvedValue({text:"hello",provider:"openai",model:"gpt-transcribe",requestId:null,billedDurationSeconds:59});
+  expect(await processTranscriptionJob(job,provider,ports)).toEqual({status:"succeeded"});
+  expect(ports.reconcile).toHaveBeenCalledWith(job,expect.objectContaining({billedDurationSeconds:59}),false);
+  expect(vi.mocked(ports.reconcile).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(ports.publish).mock.invocationCallOrder[0]);
+ });
+ it("cannot publish if reported charge exceeds reservation or settlement loses lease",async()=>{
+  const {ports,provider}=setup();
+  ports.reconcile=vi.fn(async()=>{throw new TranscriptionError("transcription_usage_unreconciled",false);});
+  expect(await processTranscriptionJob(job,provider,ports)).toEqual({status:"failed"});
+  expect(ports.publish).not.toHaveBeenCalled();
+  expect(ports.finish).toHaveBeenCalledWith(job,"transcription_usage_unreconciled",false);
+ });
+ it("settles only fallback usage after an unknown primary",async()=>{
+  const {ports,provider}=setup();
+  ports.reconcile=vi.fn(async()=>{});
+  const primary:TranscriptionProvider={name:"groq",model:"whisper-large-v3",transcribe:vi.fn(async()=>{throw new TranscriptionError("transcription_outcome_unknown",true);})};
+  await processTranscriptionJob(job,primary,ports,()=>provider);
+  expect(ports.authorize).toHaveBeenNthCalledWith(2,job,true);
+  expect(ports.reconcile).toHaveBeenCalledTimes(1);
+  expect(ports.reconcile).toHaveBeenCalledWith(job,expect.objectContaining({provider:"openai"}),true);
+ });
+});

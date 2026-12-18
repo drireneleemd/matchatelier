@@ -1,3 +1,4 @@
+import { reportedDurationSeconds } from "./billing";
 import { TranscriptionError, type TranscriptionInput, type TranscriptionProvider, type TranscriptionResult } from "./types";
 
 export const VERBATIM_PROMPT = "Verbatim interview speech, including audible um, uh, erm, repetitions, false starts, and incomplete sentences. Preserve the speaker's words without polishing or adding words.";
@@ -41,7 +42,7 @@ abstract class MultipartTranscriptionProvider implements TranscriptionProvider {
     }
     // Empty speech is valid; do not invent text or remove disfluencies.
     return { text: payload.text, provider: this.name, model: this.model,
-      requestId: response.headers.get("x-request-id") };
+      requestId: response.headers.get("x-request-id"), billedDurationSeconds: reportedDurationSeconds(payload as Record<string,unknown>) };
   }
 }
 export class OpenAiTranscriptionProvider extends MultipartTranscriptionProvider {
