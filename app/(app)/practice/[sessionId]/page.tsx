@@ -1,3 +1,4 @@
+import { recordingEnabledForUser } from "@/lib/audio/recording-gate";
 import { getLocale } from "@/lib/i18n/server";
 import { coachingNotice, coachingText } from "@/lib/i18n/coaching";
 import { CoachingCopy } from "@/components/CoachingCopy";
@@ -8,7 +9,7 @@ import { RecordedSession } from "@/components/RecordedSession";
 import { recordingState } from "@/lib/audio/state";
 import { requireUser } from "@/lib/auth/require-user";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
-import { PILOT_RECORDING_READY, PILOT_RECORDING_UNAVAILABLE_TEXT } from "@/lib/pilot";
+import { PILOT_RECORDING_UNAVAILABLE_TEXT } from "@/lib/pilot";
 import { isActiveSession } from "@/lib/sessions/state";
 import {
   SessionNotFoundError,
@@ -38,9 +39,10 @@ export default async function Page({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { sessionId } = await params;
-  await requireUser(`/practice/${sessionId}`);
+  const { user } = await requireUser(`/practice/${sessionId}`);
   const query = await searchParams;
   const locale = await getLocale();
+  const recordingReady = Boolean(user.email_confirmed_at) && recordingEnabledForUser(user.id);
   const error = typeof query.error === "string" ? coachingNotice("en", query.error) : null;
 
   const ctx = await createSessionServiceForUser();
@@ -66,7 +68,7 @@ export default async function Page({
   const { session, answers, questions, answeredCount } = detail;
   const total = answers.length;
   const editable = isActiveSession(session.status);
-  const audio = editable && PILOT_RECORDING_READY ? await recordingState(session.id) : null;
+  const audio = editable && recordingReady ? await recordingState(session.id) : null;
 
   return (
     <section aria-labelledby="session-heading">
@@ -81,8 +83,8 @@ export default async function Page({
 
       {error ? <p className="form-error" role="alert"><CoachingCopy text={error} notice /></p> : null}
 
-      {editable && !PILOT_RECORDING_READY ? (
-        <p role="status"><CoachingCopy text={PILOT_RECORDING_UNAVAILABLE_TEXT} /> <CoachingCopy text="Existing drafts are preserved." /></p>
+      {editable && !recordingReady ? (
+        <p role="status">{!recordingReady ? <CoachingCopy text={PILOT_RECORDING_UNAVAILABLE_TEXT} /> : null} <CoachingCopy text="Existing drafts are preserved." /></p>
       ) : editable ? (
         <RecordedSession sessionId={session.id} state={audio!}
           items={answers.map((answer, i) => ({
