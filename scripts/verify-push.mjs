@@ -9,7 +9,7 @@ const steps = [
 ];
 for (const [label, args] of steps) {
   console.log("\n[verify:push] " + label);
-  const result = spawnSync("npm", args, { stdio: "inherit", env: process.env, shell: process.platform === "win32" });
+  const result = spawnSync("npm", args, { stdio: "inherit", env: { ...process.env, NEXT_PUBLIC_SUPABASE_URL: "https://pre-push.synthetic.supabase.co", NEXT_PUBLIC_SUPABASE_ANON_KEY: "pre-push-synthetic-anon-key" }, shell: process.platform === "win32" });
   if (result.error) {
     console.error("[verify:push] could not start " + label + ": " + result.error.message);
     process.exit(1);

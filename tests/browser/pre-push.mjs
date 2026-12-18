@@ -39,6 +39,9 @@ try {
   console.log("PASS short production Playwright smoke: /login SSR, hydration, credentials and signup navigation");
 } finally {
   await browser?.close();
-  server.kill("SIGTERM");
-  await new Promise(resolve => server.once("exit", resolve));
+  if (server.exitCode === null) {
+    const exited = new Promise(resolve => server.once("exit", resolve));
+    server.kill("SIGTERM");
+    await exited;
+  }
 }
