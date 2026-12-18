@@ -3,9 +3,9 @@ import {tickWorkers} from "../../scripts/a2-scheduler.mjs";
 describe("scheduler contract",()=>{
  it("awaits authenticated POSTs and refuses redirects",async()=>{
   const send=vi.fn(async(url:RequestInfo|URL,options?:RequestInit)=>{
-   expect(options?.method).toBe("POST");expect(options.redirect).toBe("error");
-   expect(options.headers).toEqual({authorization:"Bearer fixture"});
-   return Response.json(url.pathname.endsWith("analysis")?{kind:"checkpointed"}:{status:"idle"});
+   expect(options?.method).toBe("POST");expect(options?.redirect).toBe("error");
+   expect(options?.headers).toEqual({authorization:"Bearer fixture"});
+   return Response.json(new URL(String(url)).pathname.endsWith("analysis")?{kind:"checkpointed"}:{status:"idle"});
   });
   expect(await tickWorkers({NODE_ENV:"test",A2_WORKER_ORIGIN:"https://example.test",CRON_SECRET:"fixture"},send)).toHaveLength(2);
   expect(send).toHaveBeenCalledTimes(2);

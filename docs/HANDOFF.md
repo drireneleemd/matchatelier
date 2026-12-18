@@ -110,3 +110,5 @@ No production migration/deploy was performed.
 Fix verification failures first. Then session settlement-on-delivery + durable job claiming/leases/recovery and retries; concurrent budget reservation; synthetic feedback-quality evaluation in both explanation languages; privacy/export/deletion implementation after director retention decisions. Payments/paid allowances remain blocked on approval.
 
 A1 packet-validation checkpoint: see docs/A1_ACCEPTANCE.md. A1 is still in_progress; not acceptance-complete. Live tests deferred, other engineering blockers remain. Final-head CI must be checked; PR #3 stays draft/unmerged.
+
+A2 continuation: PM reports live 000001-000008/seed/Auth/keys verified. Engineering 000009+ remains unapplied here. Fixing exact-head scheduler typing and bilingual settlement lookup; remaining budget/recovery/alarm gates still open. No activation or release.

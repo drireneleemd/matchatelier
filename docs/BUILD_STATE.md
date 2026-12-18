@@ -101,3 +101,5 @@ Director-approved account retention does not settle content retention/deletion. 
 Session settlement is still on submission, not on feedback delivery. Durable jobs, atomic budget cap and feedback evaluation remain next engineering priorities.
 
 A1 packet-validation checkpoint: see docs/A1_ACCEPTANCE.md. A1 is still in_progress; not acceptance-complete. Live tests deferred, other engineering blockers remain. Final-head CI must be checked; PR #3 stays draft/unmerged.
+
+A2 continuation: PM reports live 000001-000008/seed/Auth/keys verified. Engineering 000009+ remains unapplied here. Fixing exact-head scheduler typing and bilingual settlement lookup; remaining budget/recovery/alarm gates still open. No activation or release.
