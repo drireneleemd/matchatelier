@@ -10,7 +10,7 @@ const TABS = ["Overall", "Question-by-Question", "Audio", "Environment"];
 /** Real feedback report in the CEO-approved mockup layout (B08). */
 export default function FeedbackReport({ report }: { report: Report }) {
   const t = useCoachingText();
-  const summary = report.answers.length === 6 ? report.summary : null;
+  const summary = report.answers.length >= 5 ? report.summary : null;
   const overall = summary ? overallScore(summary.scores) : 0;
   return (
     <>
@@ -35,7 +35,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
             ))}
           </ul>
         </div>
-      </section> : <p role="status">{t("Summary is available only after 6 completed answers. Your per-question feedback is below.")}</p>}
+      </section> : <p role="status">{t("Summary is available only after 5 completed answers. Your per-question feedback is below.")}</p>}
 
       <div className="tabs" role="tablist" aria-label={t("Feedback views")}>
         {TABS.map((tab, i) => (

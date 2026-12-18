@@ -18,7 +18,7 @@ export function packetDuration(stdout: string): number {
     first = Math.min(first, pts); last = Math.max(last, pts + duration); count++;
   }
   const ms = Math.ceil((last - first) * 1000);
-  if (!count || !Number.isSafeInteger(ms) || ms <= 0 || ms > 1442000)
+  if (!count || !Number.isSafeInteger(ms) || ms <= 0 || ms > 1802000)
     throw new Error("Audio duration could not be validated");
   return ms;
 }

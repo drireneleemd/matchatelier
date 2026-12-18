@@ -19,7 +19,7 @@ export function assembleAnalysisReport(row: Row, inputs: Row[], feedback: Row[],
   });
   return {id:String(row.id),ownerId:String(row.owner_id),sessionId:String(row.session_id),version:Number(row.version),
     language:row.language==="zh-Hant"?"zh-Hant":"en",provider:String(row.provider),model:String(row.model),
-    createdAt:new Date(String(row.created_at)),summary:inputs.length===6?parseSessionSummary(row.summary):null,answers};
+    createdAt:new Date(String(row.created_at)),summary:inputs.length>=5 && row.summary!=null?parseSessionSummary(row.summary):null,answers};
 }
 /** Authenticated RLS reads, not a provider factory; report viewing needs no AI key. */
 export async function getAnalysisFeedbackState(db: SupabaseClient, ownerId: string, sessionId: string): Promise<FeedbackState> {

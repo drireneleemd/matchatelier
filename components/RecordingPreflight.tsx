@@ -8,6 +8,11 @@ export function RecordingPreflight({ idempotencyKey, enabled, startSession, avai
   availableCredits?: number; idempotencyKey: string; enabled: boolean; startSession: (data: FormData) => Promise<void>;
 }) {
   const t = useCoachingText();
+  const dialog = useRef<HTMLDialogElement | null>(null);
+  const [questionCount, setQuestionCount] = useState(Math.max(1, Math.min(6, availableCredits)));
+  const feedbackNotice = questionCount < 5
+    ? "Per-answer feedback only. Complete at least 5 answers for a comprehensive assessment. Session limit: 30 recorded minutes."
+    : "Per-question feedback plus a comprehensive assessment after at least 5 completed answers. Session limit: 30 recorded minutes.";
   const [consent, setConsent] = useState(false);
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -67,12 +72,15 @@ export function RecordingPreflight({ idempotencyKey, enabled, startSession, avai
     } finally { setBusy(false); }
   }
   return <form action={startSession}>
-    <label>{t("Session length")}<select name="questionCount" defaultValue={String(Math.max(1, Math.min(6, availableCredits)))} disabled={!enabled}>{[1,2,3,4,5,6].map(n => <option key={n} value={n} disabled={n > availableCredits}>{n} {t("questions")}</option>)}</select></label>
-    <p>{t("6 question credits = 1 session. Credits are reserved at start, charged on feedback delivery, and unused credits are released. Summary requires 6 completed answers.")}</p>
-    <p id="preflight-consent">{RECORDING_CONSENT_COPY}</p>
+    <label>{t("Session length")}<select name="questionCount" value={questionCount} onChange={event => { setQuestionCount(Number(event.target.value)); dialog.current?.showModal(); }} disabled={!enabled}>{[1,2,3,4,5,6].map(n => <option key={n} value={n} disabled={n > availableCredits}>{n} {t("questions")}</option>)}</select></label>
+    <button type="button" disabled={!enabled} onClick={() => dialog.current?.showModal()}>{t("Continue")}</button>
+    <dialog ref={dialog} onCancel={reset} aria-labelledby="interview-setup-heading">
+    <h2 id="interview-setup-heading">{t("Interview setup")}</h2>
+    <p>{t(feedbackNotice)}</p>
+    <p id="preflight-consent">{t(RECORDING_CONSENT_COPY)}</p>
     <label><input type="checkbox" name="recordingConsent" value="yes" checked={consent}
       disabled={busy} aria-describedby="preflight-consent"
-      onChange={event => { reset(); setConsent(event.target.checked); }} /> {RECORDING_CONSENT_LABEL}</label>
+      onChange={event => { reset(); setConsent(event.target.checked); }} /> {t(RECORDING_CONSENT_LABEL)}</label>
     <input type="hidden" name="consentVersion" value={RECORDING_CONSENT_VERSION} />
     <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
     <button type="button" disabled={!enabled || !consent || busy || recording} onClick={testMic}>{t("Microphone check")}</button>
@@ -83,5 +91,7 @@ export function RecordingPreflight({ idempotencyKey, enabled, startSession, avai
       onChange={event => setHeard(event.target.checked)} />{t("I played the test and can hear my voice.")}</label>
     <button type="submit" className="button-cta" disabled={!enabled || !consent || !heard || busy || recording}>{t("Start Mock Interview →")}</button>
     <p role="status">{t(message)}</p>
+    <button type="button" onClick={() => { reset(); dialog.current?.close(); }}>{t("Cancel")}</button>
+    </dialog>
   </form>;
 }

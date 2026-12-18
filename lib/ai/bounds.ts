@@ -19,10 +19,10 @@ export function assertRequestBound(body:string) {
 }
 export function transcriptionEnvelope(env:Record<string,string|undefined>,ceiling:number) {
  if(env.A2_BILLING_ENVELOPE_APPROVED!=="true")throw Error("billing_review_required");
- // All accepted media is <= 1442 seconds. Reserve 1500 billed seconds,
+ // All accepted media is <= 1802 seconds. Reserve 1862 billed seconds,
  // including minimum/rounding; operator must verify duration-based billing.
  const required=Math.max(integer(env.A2_GROQ_MICROUSD_PER_BILLED_SECOND),
- integer(env.A2_OPENAI_MICROUSD_PER_BILLED_SECOND))*1500;
+ integer(env.A2_OPENAI_MICROUSD_PER_BILLED_SECOND))*1862;
  if(!Number.isSafeInteger(ceiling)||ceiling<required||ceiling>1000000)throw Error("billing_envelope_underfunded");
  return required;
 }
