@@ -18,7 +18,7 @@ create table public.analysis_inputs (
 alter table public.analysis_inputs enable row level security;
 revoke all on public.analysis_inputs from public,anon,authenticated;
 grant select on public.analysis_inputs to authenticated;
-create policy analysis_inputs_read on public.analysis_inputs for select to authenticated using(owner_id=auth.uid());
+create policy analysis_inputs_read on public.analysis_inputs for select to authenticated using (owner_id = auth.uid());
 
 create function public.a2_request_analysis(p_session uuid)
 returns uuid language plpgsql security definer set search_path='' as $$
@@ -33,6 +33,8 @@ begin
  if s.status not in ('draft','in_progress') then raise exception 'analysis_session_locked'; end if;
  select * into r from public.recording_sessions where session_id=p_session and owner_id=auth.uid() for update;
  if not found or r.end_reason is null or r.active_attempt is not null then raise exception 'analysis_recording_incomplete'; end if;
+ perform 1 from public.audio_attempts where session_id=p_session and selected order by id for update;
+ perform 1 from public.audio_transcripts where session_id=p_session order by id for update;
  select count(*) into n from public.audio_attempts where session_id=p_session and selected and status='uploaded';
  select count(*) into confirmed from public.audio_attempts a join public.audio_transcripts t on t.attempt_id=a.id
  where a.session_id=p_session and a.selected and a.status='uploaded' and a.expires_at>clock_timestamp()
