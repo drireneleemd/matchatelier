@@ -18,13 +18,13 @@ export function TranscriptReview({review,onConfirm,onChanged,disabled=false}:{
  return <section aria-label={t("Transcript review")}>
   <h3>{t("Check your transcript before feedback")}</h3>
   <p>{t("Correct transcription mistakes without polishing your answer. Keep audible um, uh and erm. Transcription can omit fillers.")}</p>
-  <details><summary>{t("Original machine transcript")}</summary><p>{review.rawText||"No speech detected."}</p></details>
+  <details><summary>{t("Original machine transcript")}</summary><p lang="en">{review.rawText||t("No speech detected.")}</p></details>
   <label htmlFor={`transcript-${review.id}`}>{t("Transcript for feedback")}</label>
-  <textarea id={`transcript-${review.id}`} maxLength={20000} value={text} disabled={busy||disabled||confirmed}
+  <textarea lang="en" id={`transcript-${review.id}`} maxLength={20000} value={text} disabled={busy||disabled||confirmed}
    onChange={e=>setText(e.target.value)} />
-  <p>{metrics.paceLabel}: {metrics.paceWordsPerMinute.toFixed(1)}</p>
-  <p>{metrics.fillerLabel}: {metrics.fillerCount} ({metrics.fillersPerMinute.toFixed(1)} per minute)</p>
-  <p>{metrics.limitation}</p>
+  <p>{t(metrics.paceLabel)}: {metrics.paceWordsPerMinute.toFixed(1)}</p>
+  <p>{t(metrics.fillerLabel)}: {metrics.fillerCount} ({metrics.fillersPerMinute.toFixed(1)} {t("per minute")})</p>
+  <p>{t(metrics.limitation)}</p>
   <button type="button" disabled={busy||disabled||confirmed||text.length>20000} onClick={async()=>{
    setBusy(true);setMessage("");
    try {
