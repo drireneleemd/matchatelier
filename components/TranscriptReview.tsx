@@ -1,4 +1,6 @@
 "use client";
+import { useLocale } from "@/components/LocaleProvider";
+import { coachingNotice } from "@/lib/i18n/coaching";
 import { useCoachingText } from "@/components/CoachingText";
 import { useState } from "react";
 import type { TranscriptReview as Review } from "@/lib/transcription/review";
@@ -8,6 +10,7 @@ export function TranscriptReview({review,onConfirm,onChanged,disabled=false}:{
  onChanged?:()=>void;disabled?:boolean;
 }) {
   const t = useCoachingText();
+  const locale = useLocale();
  const [text,setText]=useState(review.confirmedText??review.rawText);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const [confirmed,setConfirmed]=useState(false);
@@ -31,6 +34,6 @@ export function TranscriptReview({review,onConfirm,onChanged,disabled=false}:{
    finally{setBusy(false);}
   }}>{busy?t("Confirming…"):confirmed?t("Transcript confirmed"):t("Confirm transcript")}</button>
   {review.confirmedText!==null?<p>{t("Previously confirmed. Changes require confirmation again.")}</p>:null}
-  <p role="status">{message}</p>
+  <p role="status">{coachingNotice(locale,message)}</p>
  </section>;
 }

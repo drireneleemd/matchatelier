@@ -31,11 +31,11 @@ export default function OnboardingForm() {
         <label className="checkbox">
           <input type="checkbox" name="consentMarketing" /><CoachingCopy text="Email me product updates. (optional)" /></label>
       </fieldset>
-      {state.error && <p role="alert" className="form-error">{state.error}</p>}
-      {state.grantWarning && <p role="status" className="form-notice">{state.grantWarning}</p>}
+      {state.error && <p role="alert" className="form-error"><CoachingCopy text={state.error} notice /></p>}
+      {state.grantWarning && <p role="status" className="form-notice"><CoachingCopy text={state.grantWarning} notice /></p>}
       {state.pilotNotice && (
         <p role="status" className="form-notice">
-          {state.pilotNotice}{" "}
+          <CoachingCopy text={state.pilotNotice} notice />{" "}
           <a href="/dashboard"><CoachingCopy text="Continue to your dashboard →" /></a>
         </p>
       )}

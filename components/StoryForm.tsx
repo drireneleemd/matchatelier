@@ -1,4 +1,5 @@
 "use client";
+import { CoachingCopy } from "./CoachingCopy";
 import { useMessages } from "./LocaleProvider";
 import { useActionState } from "react";
 import { saveStory, type StoryState } from "@/app/(app)/story/actions";
@@ -15,7 +16,7 @@ export default function StoryForm({ story }: { story?: StoryView }) {
     <textarea lang="en" id="story-text" name="text" required maxLength={12000} rows={12}
       defaultValue={story?.text ?? ""} />
     <p>{t.storyHelp}</p>
-    {state.error ? <p role="alert">{state.error}</p> : null}
+    {state.error ? <p role="alert"><CoachingCopy text={state.error} notice /></p> : null}
     {state.saved ? <p role="status">{t.storySaved}</p> : null}
     <button type="submit" disabled={pending}>{pending ? t.saving : t.saveStory}</button>
   </form>;

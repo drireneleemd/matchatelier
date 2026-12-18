@@ -1,4 +1,5 @@
 "use client";
+import { CoachingCopy } from "./CoachingCopy";
 
 import { useMessages } from "./LocaleProvider";
 import { useActionState } from "react";
@@ -29,7 +30,7 @@ export default function SettingsForm({
         ))}
       </select>
       <p>{t.languageRule}</p>
-      {state.error && <p role="alert" className="form-error">{state.error}</p>}
+      {state.error && <p role="alert" className="form-error"><CoachingCopy text={state.error} notice /></p>}
       {state.saved && <p role="status" className="form-notice">{t.saved}</p>}
       <button type="submit" disabled={pending}>
         {pending ? t.saving : t.saveSettings}

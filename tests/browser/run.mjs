@@ -66,7 +66,7 @@ try {
  await ui.getByRole("button",{name:"Record answer",exact:true}).click();
  await ui.getByText("Recording time remaining: 0 seconds.",{exact:false}).waitFor();
  await ui.getByRole("button",{name:"Save recorded answer",exact:true}).click();
- await ui.getByRole("status").filter({hasText:"offline"}).waitFor();
+ await ui.getByRole("status").filter({hasText:"Something went wrong. Keep this tab open and retry."}).waitFor();
  assert.equal(await ui.evaluate(async()=> (await window.capture.loadCaptures("ui"))[0].chunks.length),1);
  assert.equal(await ui.getByRole("button",{name:"Record answer",exact:true}).count(),0);
  await ui.reload(); await ui.waitForFunction(() => window.capture);
