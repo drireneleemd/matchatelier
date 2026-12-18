@@ -44,7 +44,7 @@ export default function FeedbackPreview() {
       <div className="tabs" role="tablist" aria-label={t("Feedback views")}>
         {TABS.map((tab, i) => (
           <button
-            key={t(tab)}
+            key={tab}
             type="button"
             role="tab"
             aria-selected={i === 1}
@@ -52,7 +52,7 @@ export default function FeedbackPreview() {
             aria-disabled="true"
             className={i === 1 ? "tab tab-active" : "tab"}
           >
-            {tab}
+            {t(tab)}
           </button>
         ))}
       </div>
