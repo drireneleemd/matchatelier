@@ -31,3 +31,12 @@ it("frames optional background as data, not scoring or replacement facts",()=>{
  const p=buildAnalyzeAnswerPrompt({questionEn:"Why this specialty?",answerBody:"I enjoy teamwork.",language:"en",maxOutputTokens:100,applicantContext:{step2Ck:250}});
  expect(p.user).toContain('"step2Ck":250');expect(p.system).toContain("never change answer scores");expect(p.system).toContain("unless stated in the answer");
 });
+
+it("validates optional USCE, ECFMG and training stage",()=>{
+ const f=new FormData();f.set("usceType","mixed");f.set("usceMonths","3");f.set("ecfmgStatus","in_progress");f.set("trainingStage","graduate");
+ expect(parseApplicantProfile(f)).toMatchObject({usce_type:"mixed",usce_months:3,ecfmg_status:"in_progress",training_stage:"graduate",use_profile_context:false});
+ f.set("usceMonths","1.5");expect(parseApplicantProfile(f)).toBeNull();
+ f.set("usceMonths","601");expect(parseApplicantProfile(f)).toBeNull();
+ f.set("usceMonths","0");f.set("ecfmgStatus","verified");expect(parseApplicantProfile(f)).toBeNull();
+ f.set("ecfmgStatus","");f.set("trainingStage","invalid");expect(parseApplicantProfile(f)).toBeNull();
+});

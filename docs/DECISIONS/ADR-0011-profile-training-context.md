@@ -1,0 +1,2 @@
+# ADR-0011: Optional training context
+Director approved USCE, ECFMG and training stage on 2026-12-18. Collect optional self-report only in onboarding/settings; no credential upload/verification or eligibility decisions. Default-off background sharing and owner-only RLS unchanged. Migration 000026 adds nullable fields and extends existing immutable new-session snapshot allowlist; no historical rewrite. Tests added, execution pending. No live changes.

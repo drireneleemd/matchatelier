@@ -15,12 +15,12 @@ export default function ApplicantProfileFields({ profile, accountEmail="" }: {pr
  const [others,setOthers]=useState(()=>Array.from({length:3},(_,i)=>{
   const s=profile?.specialties?.[i]??"";return canonicalSpecialty(s)?"":s;
  }));
- const numeric=(key:"interview_year"|"match_year"|"graduation_year"|"step2_ck"|"step3",name:string,label:string,max:number,min:number)=>(
+ const numeric=(key:"interview_year"|"match_year"|"graduation_year"|"step2_ck"|"step3"|"usce_months",name:string,label:string,max:number,min:number)=>(
   <label key={name} htmlFor={name}>{label}
    <input id={name} name={name} type="number" min={min} max={max} step={1} value={value[key]??""}
     onChange={e=>setValue({...value,[key]:e.target.value===""?null:Number(e.target.value)})}/>
   </label>);
- const select=(key:"step1_status"|"img_status"|"visa_need"|"prior_residency"|"research_experience",name:string,label:string,options:readonly string[])=>(
+ const select=(key:"step1_status"|"img_status"|"visa_need"|"prior_residency"|"research_experience"|"usce_type"|"ecfmg_status"|"training_stage",name:string,label:string,options:readonly string[])=>(
   <label key={name} htmlFor={name}>{label}
    <select id={name} name={name} value={value[key]??""} onChange={e=>setValue({...value,[key]:e.target.value||null})}>
     <option value="">{t.empty}</option>{options.map(option=><option key={option} value={option}>{t[option as keyof typeof t]}</option>)}
@@ -58,6 +58,10 @@ export default function ApplicantProfileFields({ profile, accountEmail="" }: {pr
   {select("visa_need","visaNeed",t.visaNeed,["none","j1","h1b","unsure","other"])}
   {select("prior_residency","priorResidency",t.priorResidency,["none","current","completed","partial"])}
   {select("research_experience","researchExperience",t.researchExperience,["none","some","substantial"])}
+  {select("usce_type","usceType",t.usceType,["none","hands_on","observership","mixed","other"])}
+  {numeric("usce_months","usceMonths",t.usceMonths,600,0)}
+  {select("ecfmg_status","ecfmgStatus",t.ecfmgStatus,["not_applicable","not_started","in_progress","certified","unsure"])}
+  {select("training_stage","trainingStage",t.trainingStage,["medical_student","graduate","intern","resident","fellow","practicing","other"])}
   <label className="checkbox"><input id="useProfileContext" name="useProfileContext" type="checkbox" checked={value.use_profile_context}
    onChange={e=>setValue({...value,use_profile_context:e.target.checked})}/>{t.useProfileContext}</label>
   <p>{t.contextHelp}</p>

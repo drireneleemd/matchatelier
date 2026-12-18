@@ -8,12 +8,13 @@ const user=(id,s)=>"begin;set local role authenticated;set local request.jwt.cla
 sql("insert into auth.users(id,email) values('"+owner+"','profile-"+owner+"@example.test'),('"+other+"','profile-"+other+"@example.test');insert into public.profiles(id,specialty,contact_email,step2_ck) values('"+owner+"','Internal Medicine','contact@example.test',250)");
 assert.equal(sql("select specialties[1] from public.profiles where id='"+owner+"'"),"Internal Medicine");
 assert.equal(sql("select public.applicant_feedback_context('"+owner+"')"),"{}");
-sql(user(owner,"update public.profiles set use_profile_context=true where id='"+owner+"'"));
+sql(user(owner,"update public.profiles set usce_type=\'mixed\',usce_months=3,ecfmg_status=\'in_progress\',training_stage=\'graduate\',use_profile_context=true where id='"+owner+"'"));
 const context=JSON.parse(sql("select public.applicant_feedback_context('"+owner+"')"));
+assert.equal(context.usceType,"mixed");assert.equal(context.usceMonths,3);assert.equal(context.ecfmgStatus,"in_progress");assert.equal(context.trainingStage,"graduate");
 assert.equal(context.step2Ck,250);assert.ok(!JSON.stringify(context).includes("@"));
 assert.equal(sql(user(other,"select count(*) from public.profiles where id='"+owner+"'")),"0");
 assert.throws(()=>sql(user(other,"select public.applicant_feedback_context('"+owner+"')")),e=>/permission denied/.test(String(e.stderr)));
-for(const change of ["step2_ck=301","step3=0","step1_status='unknown'","specialties=array['A','B','C','D']","specialties=array['A','a']"]){
+for(const change of ["usce_months=-1","usce_months=601","usce_type=\'invalid\'","ecfmg_status=\'verified\'","training_stage=\'invalid\'","step2_ck=301","step3=0","step1_status='unknown'","specialties=array['A','B','C','D']","specialties=array['A','a']"]){
  assert.throws(()=>sql(user(owner,"update public.profiles set "+change+" where id='"+owner+"'")));
 }
 // New sessions freeze context; later profile edits cannot change it.
