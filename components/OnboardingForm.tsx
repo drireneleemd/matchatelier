@@ -11,8 +11,8 @@ export default function OnboardingForm({profile,accountEmail=""}:{profile?:Parti
   const [state, action, pending] = useActionState<OnboardingState, FormData>(
     completeOnboarding, {});
   return (
-    <form action={action} className="auth-form">
-      <h1><CoachingCopy text="Welcome to MatchAtelier" /></h1>
+    <form action={action} className="auth-form profile-form">
+      <header className="page-heading"><p className="eyebrow"><CoachingCopy text="Your next chapter" /></p><h1><CoachingCopy text="Welcome to MatchAtelier" /></h1></header>
       <p><CoachingCopy text="Set up your profile. Your free pilot includes one full 6-question interview session with the entire feature set." /></p>
       <label htmlFor="displayName"><CoachingCopy text="Display name" /></label>
       <input id="displayName" name="displayName" type="text" required maxLength={80}

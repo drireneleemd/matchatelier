@@ -31,8 +31,8 @@ export default function SettingsForm({
   const [state, action, pending] = useActionState<SettingsState, FormData>(
     updateSettings, {});
   return (
-    <form action={action} className="auth-form" onReset={event => event.preventDefault()}>
-      <h1>{t.accountSettings}</h1>
+    <form action={action} className="auth-form profile-form" onReset={event => event.preventDefault()}>
+      <header className="page-heading"><p className="eyebrow">{t.profileEyebrow}</p><h1>{t.accountSettings}</h1><p className="lede">{t.profileIntro}</p></header>
       <label htmlFor="displayName">{t.displayName}</label>
       <input id="displayName" name="displayName" type="text" required
         maxLength={80} autoComplete="name" defaultValue={displayName} />

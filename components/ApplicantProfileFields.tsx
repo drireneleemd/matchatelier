@@ -26,7 +26,7 @@ export default function ApplicantProfileFields({ profile, accountEmail="" }: {pr
     <option value="">{t.empty}</option>{options.map(option=><option key={option} value={option}>{t[option as keyof typeof t]}</option>)}
    </select>
   </label>);
- return <fieldset>
+ return <fieldset className="applicant-profile">
   <legend>{t.title}</legend><p>{t.privacy}</p><p id="specialties-help">{t.specialties}</p>
   {[0,1,2].map(i=><div key={i}>
    <label htmlFor={"specialtySearch"+i}>{t.search} {i+1}</label>

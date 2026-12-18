@@ -10,7 +10,7 @@ export default function SiteHeader() {
     <header className="site-header">
       <div className="container header-inner">
         <Link href="/" className="brand" aria-label={`${SITE_NAME} home`}>
-          {SITE_NAME}
+          <span className="brand-mark" aria-hidden="true">M</span><span>{SITE_NAME}</span>
         </Link>
         <div className="header-actions">
           <Link href="/login" className="nav-link"><CoachingCopy text="Sign in" /></Link>

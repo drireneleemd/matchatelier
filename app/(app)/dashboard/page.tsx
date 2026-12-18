@@ -16,12 +16,8 @@ export default async function Page() {
     storyAllowed = bank.allowed;
   } catch { /* Keep full dashboard visible; show unavailable rather than a fake zero. */ }
   let sessions: DashboardSession[] = [];
-  let loadError: string | null = null;
   const ctx = await createSessionServiceForUser();
-  if (!ctx) {
-    loadError =
-      "Sessions are not configured yet on this deployment. Please check back soon.";
-  } else {
+  if (ctx) {
     try {
       const recent = await ctx.service.listRecentSessions(ctx.userId, 5);
       sessions = recent.map((s) => ({
@@ -30,10 +26,7 @@ export default async function Page() {
         questionCount: s.questionCount,
         createdAt: s.createdAt.toISOString(),
       }));
-    } catch (err) {
-      loadError =
-        err instanceof Error ? err.message : "Could not load your sessions.";
-    }
+    } catch { sessions = []; }
   }
-  return <Dashboard sessions={sessions} loadError={loadError} storyCount={storyCount} storyAllowed={storyAllowed} />;
+  return <Dashboard sessions={sessions} storyCount={storyCount} storyAllowed={storyAllowed} />;
 }
