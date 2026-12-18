@@ -58,7 +58,7 @@ export default function ApplicantProfileFields({ profile, accountEmail="" }: {pr
   {select("visa_need","visaNeed",t.visaNeed,["none","j1","h1b","unsure","other"])}
   {select("prior_residency","priorResidency",t.priorResidency,["none","current","completed","partial"])}
   {select("research_experience","researchExperience",t.researchExperience,["none","some","substantial"])}
-  <label className="checkbox"><input name="useProfileContext" type="checkbox" checked={value.use_profile_context}
+  <label className="checkbox"><input id="useProfileContext" name="useProfileContext" type="checkbox" checked={value.use_profile_context}
    onChange={e=>setValue({...value,use_profile_context:e.target.checked})}/>{t.useProfileContext}</label>
   <p>{t.contextHelp}</p>
   <button type="button" onClick={()=>{setValue({...EMPTY_PROFILE});setSlots(["","",""]);setOthers(["","",""]);setSearch(["","",""]);}}>{t.remove}</button>
