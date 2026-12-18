@@ -43,7 +43,8 @@ describe("build-time ELF and configuration inspection", () => {
   });
   it("rejects shared, nonstatic, GPL, nonfree, version3 and wrong provenance/license", () => {
     for (const flag of ["--enable-shared", "--disable-static", "--enable-gpl", "--enable-nonfree", "--enable-version3"])
-      expect(() => verifyConfiguration(version + " " + flag, license)).toThrow();
+      for (const suffix of ["", " --disable-debug", "\nconfiguration"])
+        expect(() => verifyConfiguration(version + " " + flag + suffix, license)).toThrow();
     expect(() => verifyConfiguration("other build", license)).toThrow();
     expect(() => verifyConfiguration(version, "GNU General Public License")).toThrow();
   });

@@ -61,9 +61,9 @@ export function verifyStaticElf(bytes) {
 export function verifyConfiguration(version, license) {
   // configure defaults to static FFmpeg libraries; default flags need not appear
   // in -version. ELF DT_NEEDED inspection independently rejects shared codecs.
-  if (/--(?:disable-static|enable-shared)(?:\\s|$)/.test(version))
+  if (/--(?:disable-static|enable-shared)(?:\s|$)/.test(version))
     throw new Error("Expected static FFmpeg libraries");
-  if (!version.includes("fc652537fd") || /--enable-(gpl|nonfree|version3)(?:\\s|$)/.test(version) ||
+  if (!version.includes("fc652537fd") || /--enable-(gpl|nonfree|version3)(?:\s|$)/.test(version) ||
       !license.includes("GNU Lesser General Public License") || !license.includes("version 2.1"))
     throw new Error("Unexpected ffprobe version/license/configuration");
 }
