@@ -35,11 +35,11 @@ describe("build-time ELF and configuration inspection", () => {
     const bad = elf(); bad.writeBigUInt64LE(9999n, 32);
     expect(() => verifyStaticElf(bad)).toThrow(/program headers/);
   });
-  const license = "GNU Lesser General Public License version 2.1";
+  const license = "GNU Lesser General Public License version 3";
   const version = "ffprobe version fc652537fd\nconfiguration: --disable-debug";
   it("accepts default static configuration without redundant flags", () => {
     expect(() => verifyConfiguration(version, license)).not.toThrow();
-    expect(() => verifyConfiguration(version, "GNU Lesser General Public\nLicense version 2.1")).not.toThrow();
+    expect(() => verifyConfiguration(version, "GNU Lesser General Public\nLicense version 3")).not.toThrow();
     expect(() => verifyConfiguration(version + " --enable-static --disable-shared", license)).not.toThrow();
   });
   it("rejects shared, nonstatic, GPL, nonfree, version3 and wrong provenance/license", () => {

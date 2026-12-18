@@ -15,7 +15,7 @@ export function verifyArchive(bytes) {
 export function verifyBinary(bytes) {
   verifyStaticElf(bytes);
   const manifest = JSON.parse(readFileSync(resolve("vendor/ffprobe/linux-x64/manifest.json"), "utf8"));
-  if (manifest.archiveSha256 !== ARCHIVE_SHA256 || manifest.license !== "LGPL-2.1-or-later" ||
+  if (manifest.archiveSha256 !== ARCHIVE_SHA256 || manifest.license !== "LGPL-3.0-or-later" ||
       manifest.bytes !== bytes.length || manifest.sha256 !== createHash("sha256").update(bytes).digest("hex"))
     throw new Error("Prepared ffprobe manifest mismatch");
 }
@@ -65,7 +65,7 @@ export function verifyConfiguration(version, license) {
     throw new Error("Expected static FFmpeg libraries");
   const normalizedLicense = license.replace(/\s+/g, " ");
   if (!version.includes("fc652537fd") || /--enable-(gpl|nonfree|version3)(?:\s|$)/.test(version) ||
-      !normalizedLicense.includes("GNU Lesser General Public License") || !normalizedLicense.includes("version 2.1"))
+      !normalizedLicense.includes("GNU Lesser General Public License") || !normalizedLicense.includes("version 3"))
     throw new Error("Unexpected ffprobe version/license/configuration: " + JSON.stringify({ version, license }));
 }
 
@@ -107,7 +107,7 @@ export async function prepare() {
     writeFileSync(resolve(dir, "manifest.json"), JSON.stringify({
       dependencies, archiveUrl: ARCHIVE_URL, archiveSha256: ARCHIVE_SHA256, bytes: executable.length,
       sha256: createHash("sha256").update(executable).digest("hex"),
-      license: "LGPL-2.1-or-later", platform: "linux", arch: "x64",
+      license: "LGPL-3.0-or-later", platform: "linux", arch: "x64",
     }, null, 2) + "\n");
     verifyBinary(readFileSync(binary));
     console.log("Pinned LGPL static ffprobe prepared:", executable.length, "bytes");
