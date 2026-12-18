@@ -162,3 +162,9 @@ tasks:
 # A1 packet-validation checkpoint: see docs/A1_ACCEPTANCE.md. A1 is still in_progress; not acceptance-complete. Live tests deferred, other engineering blockers remain. Final-head CI must be checked; PR #3 stays draft/unmerged.
 
 # A2 continuation: PM reports live 000001-000008/seed/Auth/keys verified. Engineering 000009+ remains unapplied here. Fixing exact-head scheduler typing and bilingual settlement lookup; remaining budget/recovery/alarm gates still open. No activation or release.
+
+  - id: A2-FFPROBE
+    title: Pin and trace server-only static ffprobe for Vercel
+    status: in_progress
+    evidence: docs/A2_FFPROBE_VERCEL.md
+    remaining: exact-head CI and PM license/security/deployed smoke acceptance

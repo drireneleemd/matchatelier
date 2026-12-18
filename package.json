@@ -15,7 +15,9 @@
     "test:integration": "vitest run tests/integration --passWithNoTests",
     "test:e2e": "node scripts/not-yet.mjs e2e",
     "test:ai": "vitest run tests/ai --passWithNoTests",
-    "verify:checkpoint": "node scripts/verify-checkpoint.mjs"
+    "verify:checkpoint": "node scripts/verify-checkpoint.mjs",
+    "prebuild": "node scripts/prepare-ffprobe.mjs",
+    "postbuild": "node scripts/verify-ffprobe-trace.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
@@ -32,5 +34,8 @@
     "eslint-config-next": "16.5.3",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
+  },
+  "optionalDependencies": {
+    "@ffprobe-installer/linux-x64": "5.2.0"
   }
 }

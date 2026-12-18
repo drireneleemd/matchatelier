@@ -6,7 +6,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     env:
-      AUDIO_FFPROBE_PATH: /usr/bin/ffprobe
+      AUDIO_FFPROBE_PATH: vendor/ffprobe/linux-x64/ffprobe
       AUDIO_FFMPEG_PATH: /usr/bin/ffmpeg
     steps:
       - uses: actions/checkout@v4
@@ -16,6 +16,7 @@ jobs:
           cache: npm
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm ci
+      - run: node scripts/prepare-ffprobe.mjs
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:unit

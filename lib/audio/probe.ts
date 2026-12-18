@@ -4,6 +4,7 @@ import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
+import { resolveFfprobePath } from "./executable";
 /** Packet scan supports MediaRecorder WebM without a finalized duration header.
  * Never accepts a client-supplied duration. Executable is deployment-owned.
  */
@@ -22,8 +23,7 @@ export function packetDuration(stdout: string): number {
   return ms;
 }
 export async function inspectAudio(blob: Blob) {
-  const executable = process.env.AUDIO_FFPROBE_PATH;
-  if (!executable) throw new Error("Audio validation is not configured");
+  const executable = resolveFfprobePath();
   const dir = await mkdtemp(join(tmpdir(), "interview-audio-"));
   try {
     const bytes = Buffer.from(await blob.arrayBuffer());
@@ -31,13 +31,13 @@ export async function inspectAudio(blob: Blob) {
     await writeFile(file, bytes);
     const run = promisify(execFile);
     const { stdout: streams } = await run(executable, [
-      "-v", "error", "-show_entries", "stream=codec_type", "-of", "json", file,
+      "-v", "error", "-protocol_whitelist", "file", "-show_entries", "stream=codec_type", "-of", "json", file,
     ], { timeout: 30000, maxBuffer: 65536 });
     const result = JSON.parse(streams);
     if (!Array.isArray(result.streams) || result.streams.length !== 1 ||
         result.streams[0].codec_type !== "audio") throw new Error("Single audio stream required");
     const { stdout } = await run(executable, [
-      "-v", "error", "-select_streams", "a:0", "-show_packets",
+      "-v", "error", "-protocol_whitelist", "file", "-select_streams", "a:0", "-show_packets",
       "-show_entries", "packet=pts_time,duration_time", "-of", "compact=p=0:nk=0", file,
     ], { timeout: 30000, maxBuffer: 16 * 1024 * 1024 });
     return { measuredMs: packetDuration(stdout), digest: createHash("sha256").update(bytes).digest("hex"), size: bytes.length };
