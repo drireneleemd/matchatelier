@@ -12,7 +12,7 @@ describe("profile locale presentation", () => {
  });
  it("keeps English transcript content verbatim in Chinese coaching UI", () => {
   const rawText = "I worked with the team.";
-  const review = {id:"t",attemptId:"a",rawText,confirmedText:null,revision:1,durationMs:1000};
+  const review = {id:"t",attemptId:"a",answerId:"answer",rawText,confirmedText:null,revision:1,durationMs:1000};
   const html = renderToStaticMarkup(<LocaleProvider locale="zh-Hant"><TranscriptReview review={review} onConfirm={async()=>({ok:true,message:""})}/></LocaleProvider>);
   expect(html).toContain("產生回饋前請確認逐字稿");
   expect(html).toContain(rawText);
