@@ -47,7 +47,7 @@ describe.skipIf(!url)("PostgreSQL synthetic worker-to-report delivery",()=>{
    sql(`insert into public.audio_attempts(id,owner_id,session_id,answer_id,object_path,mime,status,stopped_at,duration_ms,selected,expires_at)
     values('${attempt}','${owner}','${session}','${answer}','synthetic/${attempt}.webm','audio/webm','uploaded',now(),${count===6?30000:720000},true,now()+interval '7 days');
     insert into public.audio_transcripts(id,owner_id,session_id,answer_id,attempt_id,raw_text,provider,model)
-    values('${transcript}','${owner}','${session}','${answer}','${attempt}','Um raw source ${pos}','synthetic','fixture');`);
+    values('${transcript}','${owner}','${session}','${answer}','${attempt}','Um raw source ${pos}','groq','synthetic-fixture');`);
    sql(`begin;set local role authenticated;set local request.jwt.claim.sub='${owner}';select public.a2_confirm_transcript('${transcript}',0,'Confirmed answer ${pos}.');commit;`);
   }
   const job=sql(`begin;set local role authenticated;set local request.jwt.claim.sub='${owner}';select public.a2_request_analysis('${session}');commit;`);
