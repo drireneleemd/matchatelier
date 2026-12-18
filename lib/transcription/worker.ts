@@ -6,6 +6,7 @@ export interface WorkerAudio { audio:Blob; filename:string; digest:string; durat
 export interface TranscriptionWorkerPorts {
  load(job:TranscriptionJob):Promise<WorkerAudio>;
  authorize(job:TranscriptionJob, fallback?:boolean):Promise<boolean>;
+ reconcile?(job:TranscriptionJob,result:TranscriptionResult,fallback:boolean):Promise<void>;
  publish(job:TranscriptionJob,result:TranscriptionResult):Promise<void>;
  finish(job:TranscriptionJob,code:string,retryable:boolean):Promise<boolean>;
 }
@@ -27,14 +28,17 @@ export async function processTranscriptionJob(job:TranscriptionJob,provider:Tran
   if(!await ports.authorize(job)) return {status:"stale" as const};
   const input:TranscriptionInput={audio:media.audio,filename:media.filename};
   let result:TranscriptionResult;
+  let usedFallback=false;
   try { result=await provider.transcribe(input); }
   catch(error) {
    if(provider.name!=="groq"||!fallback||!canFallbackToOpenAi(error)) throw error;
    const secondary=fallback();
    // Independent atomic hold; never reuse the dispatched Groq authorization.
    if(!await ports.authorize(job,true)) return {status:"stale" as const};
+   usedFallback=true;
    result=await secondary.transcribe(input);
   }
+  await ports.reconcile?.(job,result,usedFallback);
   await ports.publish(job,result);
   // Unknown billed amount: keep full dispatched hold, including after success.
   return {status:"succeeded" as const};
