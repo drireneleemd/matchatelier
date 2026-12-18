@@ -13,6 +13,6 @@ describe.skipIf(process.platform !== "linux" || process.arch !== "x64")("pinned 
     const license = readFileSync("vendor/ffprobe/linux-x64/LICENSE.txt", "utf8").replace(/\s+/g, " ");
     expect(license).toContain("GNU Lesser General Public License");
     expect(license).toContain("version 3");
-    expect(execFileSync("vendor/ffprobe/linux-x64/ffprobe", ["-version"], { encoding: "utf8" })).not.toMatch(/--enable-(gpl|nonfree|version3)(?:\s|$)/);
+    expect(execFileSync("vendor/ffprobe/linux-x64/ffprobe", ["-version"], { encoding: "utf8" })).not.toMatch(/--enable-(gpl|nonfree)(?:\s|$)/);
   });
 });

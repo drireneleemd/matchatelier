@@ -64,7 +64,7 @@ export function verifyConfiguration(version, license) {
   if (/--(?:disable-static|enable-shared)(?:\s|$)/.test(version))
     throw new Error("Expected static FFmpeg libraries");
   const normalizedLicense = license.replace(/\s+/g, " ");
-  if (!version.includes("fc652537fd") || /--enable-(gpl|nonfree|version3)(?:\s|$)/.test(version) ||
+  if (!version.includes("fc652537fd") || /--enable-(gpl|nonfree)(?:\s|$)/.test(version) ||
       !normalizedLicense.includes("GNU Lesser General Public License") || !normalizedLicense.includes("version 3"))
     throw new Error("Unexpected ffprobe version/license/configuration: " + JSON.stringify({ version, license }));
 }

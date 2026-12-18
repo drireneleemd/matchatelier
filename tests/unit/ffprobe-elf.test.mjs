@@ -39,11 +39,12 @@ describe("build-time ELF and configuration inspection", () => {
   const version = "ffprobe version fc652537fd\nconfiguration: --disable-debug";
   it("accepts default static configuration without redundant flags", () => {
     expect(() => verifyConfiguration(version, license)).not.toThrow();
+    expect(() => verifyConfiguration(version + " --enable-version3 --disable-debug", license)).not.toThrow();
     expect(() => verifyConfiguration(version, "GNU Lesser General Public\nLicense version 3")).not.toThrow();
     expect(() => verifyConfiguration(version + " --enable-static --disable-shared", license)).not.toThrow();
   });
-  it("rejects shared, nonstatic, GPL, nonfree, version3 and wrong provenance/license", () => {
-    for (const flag of ["--enable-shared", "--disable-static", "--enable-gpl", "--enable-nonfree", "--enable-version3"])
+  it("rejects shared, nonstatic, GPL, nonfree and wrong provenance/license", () => {
+    for (const flag of ["--enable-shared", "--disable-static", "--enable-gpl", "--enable-nonfree"])
       for (const suffix of ["", " --disable-debug", "\nconfiguration"])
         expect(() => verifyConfiguration(version + " " + flag + suffix, license)).toThrow();
     expect(() => verifyConfiguration("other build", license)).toThrow();
