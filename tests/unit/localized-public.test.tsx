@@ -17,7 +17,8 @@ it.each(["en","zh-Hant"] as const)("renders public copy in %s without changing l
  expect(html).toContain(locale==="en"?"Get started":"開始使用");
  expect(html).toContain(locale==="en"?"Practice your residency interview. Get coached in your language.":"練習美國住院醫師面試，以您熟悉的語言獲得指導。");
  expect(html).toContain('href="/login"');
- expect(html).toContain('href="/practice"');
+ expect(html).toContain('href="/signup"');
+ expect(html).toContain('href="/login"');
  expect(html).toContain(locale==="en"?"No Match guarantee":"不保證錄取");
 });
 it("each static coaching translation has a nonempty English identity and Chinese value",()=>{
