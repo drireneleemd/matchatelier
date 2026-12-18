@@ -130,3 +130,8 @@ tasks:
     title: Husky pre-push and identical API-transport verification before PR creation
     depends_on: [B00]
     status: in_progress  # implementation complete; exact-head CI pending
+
+  - id: SESSION-MODEL-V3
+    title: Unlimited questions in 30 recorded minutes; one free session; paid >=5 review
+    depends_on: [B04, B05, B09]
+    status: in_progress  # foundation only; ADR-0014 lists remaining lifecycle/UI/cost/credit gates

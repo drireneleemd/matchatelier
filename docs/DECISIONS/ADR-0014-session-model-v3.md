@@ -1,0 +1,35 @@
+# ADR-0014: time-capped sessions and paid comprehensive assessment
+Status: Director product decision accepted; implementation IN PROGRESS, not activated.
+Supersedes question-count selection and free comprehensive access in ADR-0010 and older pilot wording for future v3 sessions. Existing sessions/jobs/reports retain their historical contract.
+
+## Approved contract
+One session has no question-count ceiling, a cumulative 30-minute recorded-media cap including retakes, and may be stopped anytime. This retains the previously approved recorded-time (not wall-clock) semantics.
+At least five distinct completed, confirmed, nonblank answers provide enough data for comprehensive review. Drafts, question selection and retakes do not increase the count.
+Free non-paid users receive one session and per-question feedback only. Comprehensive report and assessment score remain locked with "Upgrade to unlock" even at five or more answers. Under five, show insufficient-data explanation as well as any applicable upgrade lock. Paid status alone never bypasses the five-answer threshold.
+Setup popup must highlight both conditions before Start. UI/coaching en/zh-Hant; questions, answers and suggested performance text remain English.
+
+## Authorization and migration
+Never infer payment from admin role, director identity, pilot/campaign grants, a positive credit balance or a browser flag.
+Migration 000028 adds private server-managed paid-review entitlements, immutable owner-readable session policy snapshots, and a unique lifetime free-session claim. It does NOT activate v3 Start or change legacy balances.
+Future Start must lock the owner, resolve verified payment, claim the free session and snapshot policy atomically with session creation; retries/resume must not consume another session. A verified billing event or audited support action is required for entitlement mutation. No checkout integration is claimed.
+Historical grant/ledger IDs, quantities and timestamps remain unchanged. Existing in-progress and queued sessions must not be silently converted. Paid legacy-credit conversion, partial balances, abandon/refund and existing free-use reconciliation require explicit migration rules before rollout; do not guess them.
+
+## Cost and credit implications: release blockers
+The current analysis worker retains the full per-call cost ceiling after dispatch rather than reconciling provider receipts. At the reviewed $0.50 analysis ceiling, two calls retain $1 before transcription costs; a five-answer review needs at least five answer calls plus one summary call. Unlimited question count makes this mismatch worse. Existing $1/session and $50/month caps MUST NOT be raised or bypassed implicitly.
+Required: persist actual provider usage/receipts and reconcile holds safely, including unknown-cost dispatches, retries, fallback and minimum transcription billing; or obtain an explicitly approved alternative bounded architecture/envelope. Thirty minutes bounds audio duration, not the number of provider calls.
+Question-credit settlement cannot simply charge each answer anymore. Decide the conversion of unused legacy question credits into sessions and handling of partial balances. Do not issue duplicate grants or assume all director/admin allowances are paid.
+No pricing, new budget, payment capability or credit conversion is authorized by this foundation.
+
+## Implementation checkpoint (not feature acceptance)
+Implemented: pure policy/counting, complete bilingual policy copy, additive authorization schema, unit and SQL regressions.
+NOT implemented: v3 atomic Start/resume/settle, dynamic question append beyond six, stop-anytime integration, selector/credits UI replacement, worker/publication/report enforcement of paid lock, actual-cost reconciliation, historical free-use reconciliation.
+No new runtime path consumes these tables yet. Current UI still follows legacy behavior. Do not deploy/enable v3 based on green foundation CI.
+
+## Required acceptance before ready
+- Atomic double-click/concurrent Start/resume and one-free-session enforcement, including historical usage and audited failures.
+- Dynamic seventh and later questions, category balancing, bank exhaustion behavior without a hidden six-question cap.
+- Stop at 0/1/4/5/7 answers; cap boundary and final partial recording preserved; retakes share time.
+- Paid/free x 0/4/5/7 completed-answer matrix at worker, publication, RLS/API and rendered UI. No locked summary/score in HTML or serialized payloads; no paid summary call for free users.
+- Bilingual popup, setup/dashboard/history/landing/report copy; no remaining 1-6 selector or question-credit promises on v3 routes.
+- Legacy migration/balance reconciliation, queued-job compatibility, exact-head full CI and browser/SQL concurrency receipts.
+- Cost receipts and cap-exhaustion/recovery tests; physical-mic/provider acceptance remains PM-owned.
