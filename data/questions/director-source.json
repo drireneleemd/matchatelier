@@ -1,0 +1,1022 @@
+{
+  "source": "Residency_Interview_Questions.xlsx",
+  "sheet": "Interview Questions",
+  "rows": [
+    [
+      "General Questions",
+      "Tell me about yourself"
+    ],
+    [
+      "General Questions",
+      "Tell me about yourself"
+    ],
+    [
+      "General Questions",
+      "Tell me about yourself. How would your friends describe you?"
+    ],
+    [
+      "General Questions",
+      "How would you describe yourself?"
+    ],
+    [
+      "General Questions",
+      "What three words would you use to describe yourself to somebody new?"
+    ],
+    [
+      "General Questions",
+      "Tell me about your journey."
+    ],
+    [
+      "General Questions",
+      "What did you do from the time you graduated high school until now?"
+    ],
+    [
+      "General Questions",
+      "Tell me about something interesting about you that wasn’t included in your CV"
+    ],
+    [
+      "Medicine and the specialty",
+      "What got you interested in medicine?"
+    ],
+    [
+      "Medicine and the specialty",
+      "What made you want to practice medicine?"
+    ],
+    [
+      "Medicine and the specialty",
+      "Why are you interested in the specialty (you are applying to)?"
+    ],
+    [
+      "Medicine and the specialty",
+      "What do you like about the specialty (you are applying to)?"
+    ],
+    [
+      "Medicine and the specialty",
+      "Which aspects of the specialty (you are applying to) do not appeal to you?"
+    ],
+    [
+      "Medicine and the specialty",
+      "If you had to change one thing about the specialty you are applying to, what would that be?"
+    ],
+    [
+      "Medicine and the specialty",
+      "What excites you the most about the specialty (you are applying to)?"
+    ],
+    [
+      "Medicine and the specialty",
+      "What aspects of the specialty (you are applying to) do you love the most?"
+    ],
+    [
+      "Medicine and the specialty",
+      "Why did you want to become an internal medicine doctor (if you are applying to IM)?"
+    ],
+    [
+      "Medicine and the specialty",
+      "What do you think is most unique about the specialty (you are applying to) when comparing it to others?"
+    ],
+    [
+      "Medicine and the specialty",
+      "If you had to describe the specialty (you are applying to) to a friend in three words, how would you describe it?"
+    ],
+    [
+      "Medicine and the specialty",
+      "What do you think is the biggest challenge to our specialty?"
+    ],
+    [
+      "Medicine and the specialty",
+      "What innovations in the specialty are you most excited about?"
+    ],
+    [
+      "Medicine and the specialty",
+      "What areas of the specialty do you think need the most improvement?"
+    ],
+    [
+      "Medicine and the specialty",
+      "What do you think makes a good/strong specialist in your chosen specialty?"
+    ],
+    [
+      "Medicine and the specialty",
+      "Tell me about the best specialist you’ve worked with in your chosen specialty and why."
+    ],
+    [
+      "Medicine and the specialty",
+      "Tell me about the worst specialist you’ve worked with in your chosen specialty."
+    ],
+    [
+      "Medicine and the specialty",
+      "Tell me what you think the biggest challenges are faced by physicians within your chosen specialty."
+    ],
+    [
+      "Medicine and the specialty",
+      "What subspecialty within your specialty are you most interested in and why?"
+    ],
+    [
+      "Medicine and the specialty",
+      "Have you participated in any regional/national organizations for your given specialty?"
+    ],
+    [
+      "Medicine and the specialty",
+      "What do you think is the most underappreciated aspect of your given specialty?"
+    ],
+    [
+      "Medicine and the specialty",
+      "What are some common misunderstandings of your specialty of choice?"
+    ],
+    [
+      "Medicine and the specialty",
+      "If you could describe to a lay person what makes your specialty best, what would you say?"
+    ],
+    [
+      "Medicine and the specialty",
+      "What do you think makes a good resident?"
+    ],
+    [
+      "Your strengths",
+      "What makes you stand out from other applicants?"
+    ],
+    [
+      "Your strengths",
+      "What makes you a unique applicant?"
+    ],
+    [
+      "Your strengths",
+      "List three of your greatest strengths."
+    ],
+    [
+      "Your strengths",
+      "What skills would you be bringing to our program?"
+    ],
+    [
+      "Your strengths",
+      "Why should we choose you instead of other applicants?"
+    ],
+    [
+      "Your strengths",
+      "If I asked a friend who knows you very well about your best characteristics, how would they describe you?"
+    ],
+    [
+      "Your strengths",
+      "Is there anything unique about yourself that I would not find in any other applicants I’m interviewing this year?"
+    ],
+    [
+      "Your strengths",
+      "Tell me about your volunteer activities."
+    ],
+    [
+      "Your strengths",
+      "Tell me about your research."
+    ],
+    [
+      "Your strengths",
+      "Tell me about your medical school experience."
+    ],
+    [
+      "Your weaknesses",
+      "What are your weaknesses?"
+    ],
+    [
+      "Your weaknesses",
+      "Why did you get a low score on STEP2CK (if any)? How did you grow? What did you do during this time?"
+    ],
+    [
+      "Your weaknesses",
+      "Why did you have a failure on STEP 1 (if any)?"
+    ],
+    [
+      "Your weaknesses",
+      "Why do you have a gap between graduating from medical school and applying to residency (if any)?"
+    ],
+    [
+      "Your weaknesses",
+      "Why were you placed on academic probation during medical school (if applicable)?"
+    ],
+    [
+      "Your weaknesses",
+      "As an older graduate (if you are), do you think your age would be an obstacle for you to excel in residency and why?"
+    ],
+    [
+      "Your weaknesses",
+      "As someone who finished prior training (for those who finished another residency prior to applying), do you think it would be difficult to go back to being an intern?"
+    ],
+    [
+      "Your weaknesses",
+      "What things would you like to change about yourself?"
+    ],
+    [
+      "Your weaknesses",
+      "What are your negative attributes?"
+    ],
+    [
+      "Your weaknesses",
+      "If I ask a friend who knows you very well what they don’t like about you, what would they say?"
+    ],
+    [
+      "Your weaknesses",
+      "Which of your professional deficiencies would you like to improve during residency?"
+    ],
+    [
+      "Your weaknesses",
+      "Which of your personal deficiencies would you like to improve during residency?"
+    ],
+    [
+      "Your weaknesses",
+      "What aspect of your personality do you not like?"
+    ],
+    [
+      "Your weaknesses",
+      "If you could go back in time, is there anything you would like to change on your journey?"
+    ],
+    [
+      "Your weaknesses",
+      "(For IMGs) As an IMG, what difficulties do you think you will encounter during residency compared to US students?"
+    ],
+    [
+      "Why the program?",
+      "Why did you apply to our program?"
+    ],
+    [
+      "Why the program?",
+      "What is unique about our program compared to other programs?"
+    ],
+    [
+      "Why the program?",
+      "What do you hope to learn from our program specifically?"
+    ],
+    [
+      "Why the program?",
+      "Is there anything that our program offers that others do not?"
+    ],
+    [
+      "Why the program?",
+      "What are you looking for in a program?"
+    ],
+    [
+      "Why the program?",
+      "What does your dream program look like?"
+    ],
+    [
+      "Why the program?",
+      "What do you like the most about the city (of the program you’re applying to)?"
+    ],
+    [
+      "Why the program?",
+      "How did you find the residents from the social hour yesterday?"
+    ],
+    [
+      "Why the program?",
+      "Do you think you would be a good fit for our program and why?"
+    ],
+    [
+      "Why the program?",
+      "Our program has intense clinical hours. Why do you think you would be able to handle the stress and long hours of our program?"
+    ],
+    [
+      "Why the program?",
+      "I see you have an impressive research portfolio. However, our program does not have many resources for research. How do you think that will affect you?"
+    ],
+    [
+      "Why the program?",
+      "Our program has an extensive focus on research output and scholarly activity. I see you don’t have much research experience. How do you think you’ll be able to contribute to our program despite your lack of experience?"
+    ],
+    [
+      "Why the program?",
+      "Which is more important to you, clinical experience or research?"
+    ],
+    [
+      "Why the program?",
+      "What are the three most important things you look for in a residency program?"
+    ],
+    [
+      "Future goals",
+      "What are your career goals?"
+    ],
+    [
+      "Future goals",
+      "Where do you see yourself in 5/10 years?"
+    ],
+    [
+      "Future goals",
+      "What do you want to do after you finish residency?"
+    ],
+    [
+      "Future goals",
+      "Do you want to do a fellowship after you finish residency? What type?"
+    ],
+    [
+      "Future goals",
+      "Would you want to practice inside or outside of the US?"
+    ],
+    [
+      "Future goals",
+      "Where do you want to practice after you finish residency?"
+    ],
+    [
+      "Future goals",
+      "Do you want to practice in academia or private practice? And why?"
+    ],
+    [
+      "Future goals",
+      "What is your ideal future job?"
+    ],
+    [
+      "Future goals",
+      "What are the three most important things you look for in a future job?"
+    ],
+    [
+      "Future goals",
+      "Who is your idol in the specialty you’re applying to?"
+    ],
+    [
+      "Future goals",
+      "Do you want to be involved in teaching during residency? And why?"
+    ],
+    [
+      "Future goals",
+      "Do you want to be involved in teaching during your future career? And why?"
+    ],
+    [
+      "Future goals",
+      "Do you want to be involved in research during residency? And why?"
+    ],
+    [
+      "Future goals",
+      "Do you want to be involved in research after residency? And why?"
+    ],
+    [
+      "Future goals",
+      "How do you think you will be contributing to our program?"
+    ],
+    [
+      "Future goals",
+      "How do you think you will be contributing to the specialty (you’re applying to)?"
+    ],
+    [
+      "Future goals",
+      "What impact would you like to have on our specialty?"
+    ],
+    [
+      "Future goals",
+      "Do you think you will have any impact on our specialty? And how?"
+    ],
+    [
+      "Future goals",
+      "Who is your idol in life?"
+    ],
+    [
+      "Future goals",
+      "Do you want to become a leader in your field?"
+    ],
+    [
+      "Future goals",
+      "What is your backup plan if you do not match this year?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "What do you like to do for fun?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "What does your ideal day off look like?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "What are your hobbies?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "Do you play any sports?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "Do you play a musical instrument? Which one and for how long have you been playing?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "Do you listen to music? What type is your favorite?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "What is your favorite song?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "What is your favorite book?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "What is the best book you have read? Tell me a little bit about it."
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "What’s your favorite movie? Tell me a little bit about it."
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "What is the last book you read? What did you learn from it?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "What’s your favorite meal? What do you like most about it?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "If we let you choose the songs/music in the operating room, what type of music would we be listening to?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "Do you like to study at home or in the library? And why?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "Do you like to hike? What’s your favorite place?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "If you had free plane tickets to go anywhere, where would you want to go?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "If you could travel freely without any COVID restrictions, where would your ideal vacation place be?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "What is your favorite social media platform and why?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "What do you think of social media influencers?"
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "Tell me a joke."
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "Tell me a fun fact about you."
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "Tell me about a funny incident that happened to you during medical school."
+    ],
+    [
+      "Hobbies and interests/ icebreakers",
+      "What’s your favorite football team? Who’s your favorite player?"
+    ],
+    [
+      "Behavioral Questions / Interactions",
+      "Tell me about a negative interaction with a resident/attending/medical student/nurse/physician assistant."
+    ],
+    [
+      "Behavioral Questions / Interactions",
+      "Tell me about a positive interaction with a resident/attending/medical student/nurse/physician assistant."
+    ],
+    [
+      "Behavioral Questions / Interactions",
+      "Tell me about a misunderstanding/miscommunication that happened during your clinical rotations"
+    ],
+    [
+      "Behavioral Questions / Interactions",
+      "Tell me about a misunderstanding/miscommunication that happened outside your medical school"
+    ],
+    [
+      "Behavioral Questions / Interactions",
+      "Tell me about a situation where you felt you were not treated fairly."
+    ],
+    [
+      "Behavioral Questions / Interactions",
+      "Tell me about a situation where you came to class unprepared and how you handled that."
+    ],
+    [
+      "Behavioral Questions / Interactions",
+      "Tell me about a situation where you had a conflict with a resident/attending/medical student/nurse/physician assistant and how you handled that."
+    ],
+    [
+      "Behavioral Questions / Interactions",
+      "Tell me about a clinical situation in which your ethics were challenged."
+    ],
+    [
+      "Behavioral Questions / Interactions",
+      "How do you deal with someone who disagrees with you?"
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Tell me about a stressful situation you went through and how you overcame it."
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Tell me about a situation where you worked under pressure and how you handled it."
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Burnout is common in medicine. What do you do to avoid burnout?"
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "What do you do when you feel disappointed?"
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "What do you do when you feel overwhelmed?"
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "What challenges do you expect to encounter during the first year of residency?"
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Tell me about a challenge you overcame during medical school."
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Tell me about a challenge you overcame during your journey to residency."
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Tell me about a situation that shows you can overcome challenges."
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Tell me about the biggest challenge you’ve faced on your journey to residency."
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Tell me about a failure of yours and how you reacted to it."
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Tell me about a time you felt disappointed and how you dealt with it."
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Tell me about a situation where you disappointed your mentor(s)."
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Tell me about a mistake you made in medical school and what you learned from it."
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Tell me about a mistake you made outside medical school and what you learned from it."
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "What would make you give up?"
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Tell me about the most impactful lesson you learned from your mentor(s) during medical school."
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "Tell me about your biggest success and what it meant to you."
+    ],
+    [
+      "Behavioral Questions / Challenges",
+      "What would you do if a co-worker or senior resident was abusing you?"
+    ],
+    [
+      "Behavioral Questions / Teamwork",
+      "Are you a team player? And why?"
+    ],
+    [
+      "Behavioral Questions / Teamwork",
+      "Tell me about a situation during medical school which demonstrates your team player skills."
+    ],
+    [
+      "Behavioral Questions / Teamwork",
+      "Tell me about a situation during medical school in which you did not feel like you were a part of the team."
+    ],
+    [
+      "Behavioral Questions / Teamwork",
+      "Tell me about a situation outside medical school which demonstrates your team player skills."
+    ],
+    [
+      "Behavioral Questions / Teamwork",
+      "Tell me about a time you dealt with a difficult or confrontational team member."
+    ],
+    [
+      "Behavioral Questions / Teamwork",
+      "Tell me about a patient encounter where teamwork was essential to success."
+    ],
+    [
+      "Behavioral Questions / Teamwork",
+      "What would you do if you had a team member not fairly sharing the work of a team?"
+    ],
+    [
+      "Behavioral Questions / Teamwork",
+      "How would you help a team member that was struggling to find success on the team?"
+    ],
+    [
+      "Behavioral Questions / Teamwork",
+      "How would you deal with a difficult or challenging senior team member or attending?"
+    ],
+    [
+      "Behavioral Questions / Teamwork",
+      "What do you think makes a good team member? Do you think you have those attributes?"
+    ],
+    [
+      "Behavioral Questions / Teamwork",
+      "How important are teams in your specialty?"
+    ],
+    [
+      "Behavioral Questions / Personal attributes",
+      "Are you a hard-working person? And why?"
+    ],
+    [
+      "Behavioral Questions / Personal attributes",
+      "Tell me about a situation outside medical school which demonstrates your leadership skills."
+    ],
+    [
+      "Behavioral Questions / Personal attributes",
+      "Tell me about a situation that demonstrates you’re a hard worker."
+    ],
+    [
+      "Behavioral Questions / Personal attributes",
+      "Tell me about a situation during medical school in which you went above and beyond."
+    ],
+    [
+      "Behavioral Questions / Personal attributes",
+      "Tell me about a situation outside medical school in which you went above and beyond."
+    ],
+    [
+      "Behavioral Questions / Personal attributes",
+      "Tell me about a situation in which you went the extra mile."
+    ],
+    [
+      "Behavioral Questions / Personal attributes",
+      "Would people say you are smart? And why?"
+    ],
+    [
+      "Behavioral Questions / Giving and Receiving Feedback",
+      "How do you think you receive criticism?"
+    ],
+    [
+      "Behavioral Questions / Giving and Receiving Feedback",
+      "How do you go about soliciting feedback from a senior or superior?"
+    ],
+    [
+      "Behavioral Questions / Giving and Receiving Feedback",
+      "Tell me about a time you saw someone take feedback poorly. How did that affect them?"
+    ],
+    [
+      "Behavioral Questions / Giving and Receiving Feedback",
+      "What do you think makes good feedback for a trainee?"
+    ],
+    [
+      "Behavioral Questions / Giving and Receiving Feedback",
+      "Tell me about a time you received negative feedback. How did you respond?"
+    ],
+    [
+      "Behavioral Questions / Giving and Receiving Feedback",
+      "What do you do when you receive feedback that you do not think is accurate?"
+    ],
+    [
+      "Behavioral Questions / Giving and Receiving Feedback",
+      "Tell me about a time you gave feedback to someone else."
+    ],
+    [
+      "Behavioral Questions / Giving and Receiving Feedback",
+      "How would you give feedback to a trainee that was struggling?"
+    ],
+    [
+      "Behavioral Questions / Giving and Receiving Feedback",
+      "Tell me how you would give feedback to a trainee that was doing well."
+    ],
+    [
+      "Behavioral Questions / Giving and Receiving Feedback",
+      "How would you help a trainee that was not incorporating feedback well?"
+    ],
+    [
+      "Behavioral Questions / Patient interactions",
+      "Tell me about a positive patient interaction."
+    ],
+    [
+      "Behavioral Questions / Patient interactions",
+      "Tell me about a negative patient interaction."
+    ],
+    [
+      "Behavioral Questions / Patient interactions",
+      "Tell me about a situation where you had to deal with an angry patient."
+    ],
+    [
+      "Behavioral Questions / Patient interactions",
+      "Tell me about a situation where you learned something from a patient."
+    ],
+    [
+      "Behavioral Questions / Patient interactions",
+      "Tell me about an impactful patient interaction."
+    ],
+    [
+      "Behavioral Questions / Patient interactions",
+      "Tell me about the most difficult clinical scenario you had to deal with."
+    ],
+    [
+      "Behavioral Questions / Patient interactions",
+      "Tell me about a patient interaction you handled well."
+    ],
+    [
+      "Behavioral Questions / Patient interactions",
+      "Tell me about a patient interaction you did not handle well."
+    ],
+    [
+      "Behavioral Questions / Patient interactions",
+      "Tell me about a mistake you made clinically and how you explained it to the patient."
+    ],
+    [
+      "Behavioral Questions / Patient interactions",
+      "Tell me about a time you had to give bad news to a patient."
+    ],
+    [
+      "Behavioral Questions / Patient interactions",
+      "Tell me about a time you dealt with a difficult patient family and how you navigated it."
+    ],
+    [
+      "Behavioral Questions / Patient interactions",
+      "Tell me about a time you helped navigate grieving with a patient and/or their family."
+    ],
+    [
+      "General",
+      "If you had to pick a superpower, what would it be?"
+    ],
+    [
+      "General",
+      "If you had the chance to be an animal, which animal would you pick?"
+    ],
+    [
+      "General",
+      "What’s your spirit animal?"
+    ],
+    [
+      "General",
+      "What’s your favorite tree?"
+    ],
+    [
+      "General",
+      "Which body cell type do you identify with? Which organ do you identify with?"
+    ],
+    [
+      "General",
+      "Which element of the periodic table do you like the most?"
+    ],
+    [
+      "General",
+      "Are you a hunter or a gatherer?"
+    ],
+    [
+      "General",
+      "What do you think about diversity and inclusion? And how can you contribute to that?"
+    ],
+    [
+      "General",
+      "What do you think about the US healthcare system? How is it different from where you trained?"
+    ],
+    [
+      "General",
+      "Why do you want to do residency in the US (for international medical graduates)?"
+    ],
+    [
+      "General",
+      "If you had the power to go back in time, which part of the history would you like to go back to?"
+    ],
+    [
+      "General",
+      "If you could invite any three living people to dinner and have a conversation with them, who would you pick?"
+    ],
+    [
+      "General",
+      "If you could invite any three people who are deceased to dinner and have a conversation with them, who would you pick?"
+    ],
+    [
+      "General",
+      "From living people you know, who is your idol?"
+    ],
+    [
+      "General",
+      "From deceased people you knew, who is your idol?"
+    ],
+    [
+      "General",
+      "What advice do you have for future applicants?"
+    ],
+    [
+      "General",
+      "What advice would you give to yourself now, if you were 18 years old?"
+    ],
+    [
+      "General",
+      "What advice would you give to an 18 year old version of yourself?"
+    ],
+    [
+      "General",
+      "What is a piece of advice that changed your career?"
+    ],
+    [
+      "General",
+      "What advice did you receive that impacted you the most?"
+    ],
+    [
+      "General",
+      "If you had one more day to live, how would you spend it?"
+    ],
+    [
+      "General",
+      "What do you think is more important, success or love?"
+    ],
+    [
+      "General",
+      "What do you think is more important, money without success or success without money?"
+    ],
+    [
+      "General",
+      "Do you think money is important for happiness?"
+    ],
+    [
+      "General",
+      "What do you think money cannot buy?"
+    ],
+    [
+      "General",
+      "If I write a biography about you, how would you like me to title it?"
+    ],
+    [
+      "General",
+      "How would you convince people to buy ice cream in Minnesota in winter?"
+    ],
+    [
+      "General",
+      "How would you explain an airplane to someone from the Middle Ages?"
+    ],
+    [
+      "General",
+      "What do you think is the most important event in human history?"
+    ],
+    [
+      "General",
+      "What do you think is the most important medical invention/discovery?"
+    ],
+    [
+      "General",
+      "Do you think humans are good or bad by nature? And why?"
+    ],
+    [
+      "General",
+      "When you were a kid, what did you want to be when you grew up?"
+    ],
+    [
+      "General",
+      "What characteristics can you not deal with in your coworkers?"
+    ],
+    [
+      "General",
+      "If you had to be on an island for one month, what three things would you bring and why?"
+    ],
+    [
+      "General",
+      "What would you do if you won $1 million?"
+    ],
+    [
+      "General",
+      "Would you like to have the ability to read minds?"
+    ],
+    [
+      "General",
+      "How would you describe light to someone who is blind?"
+    ],
+    [
+      "General",
+      "How many leaves fall from the trees each autumn around the world?"
+    ],
+    [
+      "General",
+      "How would you tell a patient that they have cancer?"
+    ],
+    [
+      "General",
+      "What do you like the most about life?"
+    ],
+    [
+      "General",
+      "What do you think the next big breakthrough in medicine will be?"
+    ],
+    [
+      "General",
+      "What do you think the next big breakthrough in your specialty will be?"
+    ],
+    [
+      "General",
+      "If you could attribute one medical breakthrough to yourself, which would it be?"
+    ],
+    [
+      "General",
+      "Do you think Einstein would have been a good intern and why?"
+    ],
+    [
+      "General",
+      "What do you think are the two most important characteristics of a leader?"
+    ],
+    [
+      "General",
+      "If you’re the President of the United States, how can you achieve peace around the world?"
+    ],
+    [
+      "General",
+      "If you’re the President of the United States, what can you do to solve the issue of world pollution?"
+    ],
+    [
+      "General",
+      "Do you think there is a solution for poverty around the world?"
+    ],
+    [
+      "General",
+      "What was your favorite birthday gift when you were young?"
+    ],
+    [
+      "General",
+      "What would you like your family and friends to say about you when you die?"
+    ],
+    [
+      "General",
+      "If you repeat your exams again, do you think you would get the same score?"
+    ],
+    [
+      "General",
+      "Are you an introvert or an extrovert?"
+    ],
+    [
+      "General",
+      "When you go out with friends, are you usually the person listening or talking?"
+    ],
+    [
+      "General",
+      "If you had to pick another specialty, which one would that be and why?"
+    ],
+    [
+      "General",
+      "If you had to pick a career other than medicine, which one would that be and why?"
+    ],
+    [
+      "General",
+      "What do you think is more important during residency, teamwork or clinical knowledge? And why?"
+    ],
+    [
+      "General",
+      "What was your favorite subject in high school?"
+    ],
+    [
+      "General",
+      "Which subject did you like the most in medical school?"
+    ],
+    [
+      "General",
+      "Which subject did you hate the most in medical school?"
+    ],
+    [
+      "General",
+      "Who was your favorite teacher in medical school and why?"
+    ],
+    [
+      "General",
+      "Which clinical rotation did you like the most in medical school? Why?"
+    ],
+    [
+      "General",
+      "Which clinical rotation did you dislike the most in medical school? Why?"
+    ],
+    [
+      "General",
+      "Do you feel jealous when somebody knows more than you?"
+    ],
+    [
+      "General",
+      "What keeps you going?"
+    ],
+    [
+      "General",
+      "What makes you a good teacher?"
+    ],
+    [
+      "General",
+      "Teach me something I did not know."
+    ],
+    [
+      "General",
+      "Rank in order of importance: family, research, clinical skills."
+    ],
+    [
+      "Curve balls",
+      "If you were an animal, what animal would you be?"
+    ],
+    [
+      "Curve balls",
+      "What car would you want to buy?"
+    ],
+    [
+      "Curve balls",
+      "Two truth and a lie."
+    ],
+    [
+      "Curve balls",
+      "Teach me something I don’t know."
+    ]
+  ]
+}
