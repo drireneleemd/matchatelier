@@ -1,4 +1,5 @@
 import {pathToFileURL} from "node:url";
+/** @param {Record<string,string|undefined>} env */
 export async function tickWorkers(env=process.env,send=fetch) {
  const origin=new URL(env.A2_WORKER_ORIGIN??"");
  if(origin.protocol!=="https:"||origin.username||origin.password||origin.pathname!=="/"||origin.search||origin.hash||!env.CRON_SECRET||!env.JOBS_WORKER_SECRET)throw Error("configuration_invalid");

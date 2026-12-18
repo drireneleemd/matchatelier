@@ -1,4 +1,5 @@
 import {pathToFileURL} from "node:url";
+/** @param {Record<string,string|undefined>} env */
 export async function recover(env=process.env,send=fetch) {
  const origin=new URL(env.SUPABASE_URL??"");
  const job=env.A2_RECOVERY_JOB,request=env.A2_RECOVERY_REQUEST,operator=env.A2_RECOVERY_OPERATOR,action=env.A2_RECOVERY_ACTION,reason=env.A2_RECOVERY_REASON;
