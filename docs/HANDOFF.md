@@ -1,3 +1,5 @@
+Profile SQL follow-up: real failure permission denied for profiles UPDATE. Add migration 000027 explicit authenticated profile select/insert/update, preserving owner-only RLS and context RPC denial; add foreign update/insert regression. Prior PR12/13 CI green; new PR14 head pending. No live changes.
+
 CI real-failure repair: preserve Settings values on action reset; await native devicechange React commit; separate SQL privilege-denial and immutable-trigger assertions. Exact-head CI pending. No live changes.
 
 Director follow-up: implemented optional bilingual USCE type/duration, self-reported ECFMG status and training stage; migration 000026 extends default-off context allowlist. PRs #12-14 rerun; failures still expose null steps and BlobNotFound logs, annotations endpoint unavailable. No green claim; no CI bypass or live changes.
