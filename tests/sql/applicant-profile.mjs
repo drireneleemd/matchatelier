@@ -5,7 +5,7 @@ const url=process.env.TEST_DATABASE_URL;if(!url)throw Error("test database requi
 const sql=s=>execFileSync("psql",[url,"-X","-qAt","-v","ON_ERROR_STOP=1","-c",s],{encoding:"utf8",stdio:["pipe","pipe","pipe"]}).trim();
 const owner=randomUUID(),other=randomUUID();
 const user=(id,s)=>"begin;set local role authenticated;set local request.jwt.claim.sub='"+id+"';"+s+";commit;";
-sql("insert into auth.users(id,email,email_confirmed_at) values('"+owner+"','profile-"+owner+"@example.test'),('"+other+"','profile-"+other+"@example.test');insert into public.profiles(id,specialty,contact_email,step2_ck) values('"+owner+"','Internal Medicine','contact@example.test',250)");
+sql("insert into auth.users(id,email,email_confirmed_at) values('"+owner+"','profile-"+owner+"@example.test',now()),('"+other+"','profile-"+other+"@example.test',now());insert into public.profiles(id,specialty,contact_email,step2_ck) values('"+owner+"','Internal Medicine','contact@example.test',250)");
 assert.equal(sql("select specialties[1] from public.profiles where id='"+owner+"'"),"Internal Medicine");
 assert.equal(sql("select public.applicant_feedback_context('"+owner+"')"),"{}");
 sql(user(owner,"update public.profiles set usce_type=\'mixed\',usce_months=3,ecfmg_status=\'in_progress\',training_stage=\'graduate\',use_profile_context=true where id='"+owner+"'"));
