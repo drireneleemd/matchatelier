@@ -39,7 +39,8 @@ describe.skipIf(!url)("PostgreSQL synthetic worker-to-report delivery",()=>{
    insert into public.sessions(id,owner_id) values('${session}','${owner}');
    insert into public.recording_sessions(session_id,owner_id,consent_version,consent_at,end_reason,used_ms) values('${session}','${owner}','fixture',now(),'${count===6?"question_cap":"time_cap"}',${count===6?180000:1440000});
    insert into public.grants(id,owner_id,plan_id,source,session_allowance) values('${grant}','${owner}','pilot_free','pilot',1);
-   insert into public.usage_reservations(owner_id,grant_id,session_id,idempotency_key) values('${owner}','${grant}','${session}','fixture');`);
+   insert into public.usage_reservations(owner_id,grant_id,session_id,idempotency_key,credit_version,reserved_credits) values('${owner}','${grant}','${session}','fixture',2,6);
+   insert into public.usage_ledger(owner_id,grant_id,reservation_id,entry_type,quantity,unit) select '${owner}','${grant}',id,'reserve',-6,'question_credit' from public.usage_reservations where session_id='${session}';`);
   for(let pos=1;pos<=6;pos++){
    const answer=randomUUID(),attempt=randomUUID(),transcript=randomUUID();
    sql(`insert into public.answers(id,owner_id,session_id,question_version_id,position) select '${answer}','${owner}','${session}',id,${pos} from public.question_versions order by id limit 1`);
@@ -69,6 +70,8 @@ describe.skipIf(!url)("PostgreSQL synthetic worker-to-report delivery",()=>{
   }
   expect(await runAnalysisOnce(db,provider,10000,1000)).toEqual({kind:"delivered"});
   expect(settled()).toBe(1);
+  expect(sql(`select settled_credits from public.usage_reservations where session_id='${session}'`)).toBe(String(count));
+  expect(sql(`select sum(quantity) from public.usage_ledger where reservation_id in(select id from public.usage_reservations where session_id='${session}')`)).toBe(String(-count));
   expect(sql(`select count(*) from public.ai_cost_holds where session_id='${session}'`)).toBe(String(count+(count===6?1:0)));
   expect(sql(`select count(*) from public.job_attempts where job_id='${job}' and status='succeeded'`)).toBe(String(count+(count===6?1:0)));
   const row=rows(`select * from public.reports where session_id='${session}'`)[0];
