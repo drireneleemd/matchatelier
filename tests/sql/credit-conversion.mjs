@@ -9,7 +9,7 @@ run(source,"create database "+db);
 try{
  const file=path=>execFileSync("psql",[url.href,"-X","-q","-v","ON_ERROR_STOP=1","-f",path],{stdio:["pipe","pipe","pipe"]});
  execFileSync("psql",[url.href,"-X","-q","-v","ON_ERROR_STOP=1"],{input:readFileSync("tests/sql/full-bootstrap.sql","utf8").replace(/^create role .*;$/gm,""),stdio:["pipe","pipe","pipe"]});
- for(const name of readdirSync("supabase/migrations").sort().filter(n=>n.endsWith(".sql")&&!n.includes("000021")))file("supabase/migrations/"+name);
+ for(const name of readdirSync("supabase/migrations").sort().filter(n=>n.endsWith(".sql")&&n < "20261218000021"))file("supabase/migrations/"+name);
  file("supabase/seed.sql");
  const sql=s=>run(url.href,s),owner="99999999-1111-4111-8111-111111111111";
  sql("insert into auth.users(id,email,email_confirmed_at) values('"+owner+"','conversion@example.test',now());insert into public.grants(owner_id,plan_id,source,session_allowance) values('"+owner+"','pilot_free','pilot',1),('"+owner+"','pilot_free','admin',100)");

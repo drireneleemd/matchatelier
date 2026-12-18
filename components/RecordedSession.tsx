@@ -24,7 +24,7 @@ export function RecordedSession({ sessionId, items, state }: {
   const saved = state.saved.find(answer => answer.answerId === item.id);
   const review=state.reviews?.find(t=>t.attemptId===saved?.id);
   return <section aria-label={t("Recorded interview questions")}>
-    <p>{state.saved.length} {t("of")} {items.length} {t("answers saved privately. Up to six questions or 24 recorded minutes. No per-answer limit.")}</p>
+    <p>{state.saved.length} {t("of")} {items.length} {t("answers saved privately. Up to six questions or 30 recorded minutes. No per-answer limit.")}</p>
     {state.ended ? <p role="status">{t("Recording has ended. Captured answers are saved below; unreached questions are not failures. Review and confirm each saved transcript before feedback. Unreached questions remain unscored.")}</p> : null}
     {state.active ? <p role="alert">{t("A recording attempt is active or interrupted. Keep its original tab open. Do not start another recording until it is recovered.")}</p> : null}
     <h2 lang="en">Q{item.position}. {item.prompt}</h2>

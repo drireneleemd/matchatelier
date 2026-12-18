@@ -11,9 +11,9 @@ describe("billing worst-case envelopes (synthetic rates, not vendor quotes)",()=
   expect(()=>assertRequestBound("a".repeat(64000))).not.toThrow();
  });
  it("requires independently reviewed primary and fallback duration bounds",()=>{
-  expect(transcriptionEnvelope(env,3000)).toBe(3000);
-  expect(()=>transcriptionEnvelope(env,2999)).toThrow();
-  expect(()=>transcriptionEnvelope({...env,A2_OPENAI_MICROUSD_PER_BILLED_SECOND:undefined},3000)).toThrow();
+  expect(transcriptionEnvelope(env,3724)).toBe(3724);
+  expect(()=>transcriptionEnvelope(env,3723)).toThrow();
+  expect(()=>transcriptionEnvelope({...env,A2_OPENAI_MICROUSD_PER_BILLED_SECOND:undefined},3724)).toThrow();
   expect(()=>analysisEnvelope({},"fixture",1400,100000)).toThrow();
  });
 });

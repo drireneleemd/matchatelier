@@ -50,7 +50,7 @@ try {
   window.fetch=async (_url,init) => {
    const body=JSON.parse(init.body); window.ops.push(body);
    if(body.op==="finalize" && window.failFinalize) return new Response(JSON.stringify({error:"offline"}),{status:503});
-   return new Response(JSON.stringify(body.op==="begin" ? {attemptId:"ui-attempt",remainingMs:150} : body.op==="upload" ? {path:"p",token:"t"} : {usedMs:1440000,ended:true}));
+   return new Response(JSON.stringify(body.op==="begin" ? {attemptId:"ui-attempt",remainingMs:150} : body.op==="upload" ? {path:"p",token:"t"} : {usedMs:1800000,ended:true}));
   };
   const track={readyState:"live",stop(){this.readyState="ended";},onended:null};
   Object.defineProperty(navigator,"mediaDevices",{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[track],getAudioTracks:()=>[track]})}});
@@ -60,7 +60,7 @@ try {
    start(){this.state="recording";}
    stop(){this.state="inactive";this.ondataavailable({data:new Blob(["final-partial"])});this.onstop();}
   };
-  window.mount({sessionId:"ui",answerId:"q6",usedMs:1439850});
+  window.mount({sessionId:"ui",answerId:"q6",usedMs:1799850});
  });
  await ui.getByRole("checkbox").check(); await ui.getByRole("button",{name:"Check microphone",exact:true}).click();
  await ui.getByRole("button",{name:"Record answer",exact:true}).click();
@@ -71,8 +71,8 @@ try {
  assert.equal(await ui.getByRole("button",{name:"Record answer",exact:true}).count(),0);
  await ui.reload(); await ui.waitForFunction(() => window.capture);
  await ui.evaluate(() => {
-  window.ops=[];window.fetch=async (_url,init)=>{const b=JSON.parse(init.body);window.ops.push(b);return new Response(JSON.stringify(b.op==="upload"?{path:"p",token:"t"}:{usedMs:1440000,ended:true}));};
-  window.mount({sessionId:"ui",answerId:"q1",usedMs:1440000,ended:true,onRecover:id=>{window.recoveredAnswer=id;}});
+  window.ops=[];window.fetch=async (_url,init)=>{const b=JSON.parse(init.body);window.ops.push(b);return new Response(JSON.stringify(b.op==="upload"?{path:"p",token:"t"}:{usedMs:1800000,ended:true}));};
+  window.mount({sessionId:"ui",answerId:"q1",usedMs:1800000,ended:true,onRecover:id=>{window.recoveredAnswer=id;}});
  });
  await ui.getByRole("button",{name:"Recover interrupted answer",exact:true}).click();
  await ui.getByRole("status").filter({hasText:"Interrupted answer recovered"}).waitFor();
