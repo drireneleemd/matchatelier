@@ -1,3 +1,4 @@
+"use client";
 import { setPublicLocale } from "@/lib/i18n/public-actions";
 import type { Locale } from "@/lib/i18n/messages";
 export default function PublicLanguageSwitch({locale}:{locale:Locale}) {
