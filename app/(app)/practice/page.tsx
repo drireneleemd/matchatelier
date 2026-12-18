@@ -1,3 +1,4 @@
+import { recordingEnabledForUser } from "@/lib/audio/recording-gate";
 import { getLocale } from "@/lib/i18n/server";
 import { coachingNotice, coachingText } from "@/lib/i18n/coaching";
 import { CoachingCopy } from "@/components/CoachingCopy";
@@ -8,7 +9,6 @@ import { RecordingPreflight } from "@/components/RecordingPreflight";
 import { requireUser } from "@/lib/auth/require-user";
 import {
   PILOT_FULL_SESSION_QUESTION_COUNT,
-  PILOT_RECORDING_READY,
   PILOT_RECORDING_UNAVAILABLE_TEXT,
   PILOT_SESSION_SCOPE_TEXT,
   UPGRADE_BLOCK_TEXT,
@@ -25,9 +25,10 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireUser("/practice");
+  const { user } = await requireUser("/practice");
   const params = await searchParams;
   const locale = await getLocale();
+  const recordingReady = Boolean(user.email_confirmed_at) && recordingEnabledForUser(user.id);
   const error = typeof params.error === "string" ? coachingNotice("en", params.error) : null;
   const finished = params.finished === "1";
   const abandoned = params.abandoned === "1";
@@ -73,9 +74,9 @@ export default async function Page({
         <div className="card">
           <h2><CoachingCopy text="Your free pilot session" /></h2>
           <p>
-            <CoachingCopy text={PILOT_RECORDING_UNAVAILABLE_TEXT} />
+            {!recordingReady ? <CoachingCopy text={PILOT_RECORDING_UNAVAILABLE_TEXT} /> : null}
           </p>
-          <RecordingPreflight idempotencyKey={randomUUID()} enabled={PILOT_RECORDING_READY} startSession={startSession} />
+          <RecordingPreflight idempotencyKey={randomUUID()} enabled={recordingReady} startSession={startSession} />
         </div>
       ) : null}
 

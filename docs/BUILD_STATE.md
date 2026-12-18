@@ -1,3 +1,5 @@
+Director recording gate checkpoint: server-only exact-account opt-in implemented at practice UI/start/complete, feedback retry and audio begin. Public PILOT_RECORDING_READY remains false. Missing/invalid config fails closed. Existing consent, ownership, allowance, recovery and budget checks retained. No activation performed. Session-length/question-credit implementation is NOT included; director one-question smoke remains blocked on that work. Exact-head CI pending.
+
 Localization audit follow-up: baseline 60f74cd push/PR CI green (50352147970 / 50352156550). Fixed unlocalized feedback empty state, dashboard lede/scope/errors/accessibility, report metrics/accessibility and English original-answer markup; practice notices preserve allowlisted actionable errors. Added regression coverage. This new head requires CI; authenticated browser settings persistence remains open. No session-credit or gate activation claim; no live changes.
 
 PR #8 repair: merged main 258f99b with pinned LGPL ffprobe packaging retained; fixed locale action mocks and validation expectations. Exact-head CI pending; no activation.

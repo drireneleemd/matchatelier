@@ -1,10 +1,12 @@
 "use server";
 
+import { requireUser } from "@/lib/auth/require-user";
+import { recordingEnabledForUser } from "@/lib/audio/recording-gate";
 import { RECORDING_CONSENT_VERSION } from "@/lib/audio/contract";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { InsufficientAllowanceError } from "@/lib/entitlements/errors";
-import { UPGRADE_BLOCK_TEXT, PILOT_RECORDING_READY, PILOT_RECORDING_UNAVAILABLE_TEXT } from "@/lib/pilot";
+import { UPGRADE_BLOCK_TEXT, PILOT_RECORDING_UNAVAILABLE_TEXT } from "@/lib/pilot";
 import type { AutosaveResult } from "@/lib/autosave";
 import { requestAnalysisForUser } from "@/lib/analysis/request";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
@@ -27,7 +29,8 @@ function friendlyError(err: unknown): string {
 
 /** Start (or resume) the pilot session. Idempotent per form key. */
 export async function startSession(formData: FormData) {
-  if (!PILOT_RECORDING_READY) practiceError(PILOT_RECORDING_UNAVAILABLE_TEXT);
+  const { user } = await requireUser("/practice");
+  if (!user.email_confirmed_at || !recordingEnabledForUser(user.id)) practiceError(PILOT_RECORDING_UNAVAILABLE_TEXT);
   if (formData.get("recordingConsent") !== "yes" || formData.get("consentVersion") !== RECORDING_CONSENT_VERSION || formData.get("micPreflight") !== "passed") {
     practiceError("Agree to recording and complete the microphone recording/replay test before starting. Your allowance is unchanged.");
   }
@@ -115,7 +118,8 @@ export async function autosaveAnswer(
 
 /** Queue confirmed recording snapshots. Settlement occurs only on atomic delivery. */
 export async function completeSession(formData: FormData) {
-  if (!PILOT_RECORDING_READY) practiceError(PILOT_RECORDING_UNAVAILABLE_TEXT);
+  const { user } = await requireUser("/practice");
+  if (!user.email_confirmed_at || !recordingEnabledForUser(user.id)) practiceError(PILOT_RECORDING_UNAVAILABLE_TEXT);
   const sessionId = String(formData.get("sessionId") ?? "");
   try { await requestAnalysisForUser(sessionId); }
   catch { sessionError(sessionId, "Confirm every recorded transcript before requesting feedback. Your allowance has not been settled."); }
