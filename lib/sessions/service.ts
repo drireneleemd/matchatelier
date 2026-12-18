@@ -1,3 +1,4 @@
+import { parseQuestionCount } from "./length";
 import type { EntitlementService } from "@/lib/entitlements/service";
 import { PILOT_QUESTION_SLUGS, resolvePilotQuestions } from "./questions";
 import {
@@ -60,12 +61,15 @@ export class SessionService {
     ownerId: string,
     idempotencyKey: string,
     now: Date = new Date(),
+    questionCount = 6,
   ): Promise<{ detail: SessionDetail; created: boolean }> {
+    parseQuestionCount(questionCount);
     const key = idempotencyKey.trim();
     if (!key) throw new Error("An idempotency key is required.");
 
     const existing = await this.repo.findSessionByIdempotencyKey(ownerId, key);
     if (existing && existing.status !== "abandoned") {
+      if (existing.questionCount !== questionCount) throw new Error("Session length changed. Resume the existing session.");
       return { detail: await this.getSessionDetail(ownerId, existing.id), created: false };
     }
     const active = await this.repo.findActiveSession(ownerId);
@@ -86,7 +90,7 @@ export class SessionService {
         // An abandoned session keeps its key; a retry after abandon
         // with a stale form key gets a derived key, never a trap.
         idempotencyKey: existing ? `${key}:after-abandon:${existing.id}` : key,
-        questionVersionIds: questions.map((q) => q.id),
+        questionVersionIds: questions.slice(0, questionCount).map((q) => q.id),
         now,
       });
     } catch (err) {
@@ -102,6 +106,7 @@ export class SessionService {
       throw err;
     }
 
+    if (this.repo.atomicCreditLifecycle) return { detail: await this.getSessionDetail(ownerId, session.id), created: true };
     try {
       await this.entitlements.reserveFullSession(
         ownerId,
@@ -205,6 +210,7 @@ export class SessionService {
         sessionId, session.status, "abandoned",
       );
     }
+    if (this.repo.atomicCreditLifecycle) return this.repo.updateSessionStatus(ownerId, sessionId, "abandoned", now);
     const reservation = await this.findReservation(ownerId, sessionId);
     if (reservation && reservation.status === "reserved") {
       await this.entitlements.release(

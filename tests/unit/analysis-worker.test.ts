@@ -12,7 +12,7 @@ describe("durable analysis synthetic worker",()=>{
    const rpc=vi.fn(async(name:string,args:Record<string,unknown>)=>{
     if(name==="a2_claim_analysis")return {data:[{id:"job",owner_id:"owner",lease_token:"lease",payload:{language}}],error:null};
     if(name==="a2_checkpoint_analysis")saved.push({step:String(args.p_step),result:args.p_result});
-    if(name==="a2_publish_analysis") {published=true;expect(saved).toHaveLength(2);}
+    if(name==="a2_publish_analysis") {published=true;expect(saved).toHaveLength(1);expect((args.p_report as {summary:unknown}).summary).toBeNull();}
     return {data:true,error:null};
    });
    const from=vi.fn((table:string)=>{
@@ -26,12 +26,11 @@ describe("durable analysis synthetic worker",()=>{
     return {data:feedback,usage:{inputTokens:1,outputTokens:1,estimatedCostUsd:0}};
    }),summarizeSession:vi.fn(async()=>({data:{overallSummary:language==="en"?"Clear answer":"回答清楚",keyStrengths:["Clarity"],nextSteps:["Practice"],scores},usage:{inputTokens:1,outputTokens:1,estimatedCostUsd:0}}))};
    const db={rpc,from} as unknown as SupabaseClient;
-   expect(await runAnalysisOnce(db,provider,10000,1000)).toEqual({kind:"checkpointed"});
    expect(published).toBe(false);
    expect(await runAnalysisOnce(db,provider,10000,1000)).toEqual({kind:"delivered"});
    expect(provider.analyzeAnswer).toHaveBeenCalledTimes(1);
-   expect(provider.summarizeSession).toHaveBeenCalledTimes(1);
-   expect(rpc.mock.calls.filter(([name])=>name==="a2_reserve_analysis_cost")).toHaveLength(2);
+   expect(provider.summarizeSession).not.toHaveBeenCalled();
+   expect(rpc.mock.calls.filter(([name])=>name==="a2_reserve_analysis_cost")).toHaveLength(1);
   });
  }
  it("does not call provider when atomic reserve is rejected",async()=>{

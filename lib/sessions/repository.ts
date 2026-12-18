@@ -19,6 +19,7 @@ import type {
  * must scope to it; ids from the client are never trusted alone.
  */
 export interface SessionRepository {
+  readonly atomicCreditLifecycle?: boolean;
   /** Active question_versions rows for the given slugs. */
   listActiveQuestions(slugs: readonly string[]): Promise<QuestionVersion[]>;
   getSession(ownerId: string, sessionId: string): Promise<Session | null>;

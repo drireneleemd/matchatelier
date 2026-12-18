@@ -1,5 +1,6 @@
 "use server";
 
+import { parseQuestionCount } from "@/lib/sessions/length";
 import { requireUser } from "@/lib/auth/require-user";
 import { recordingEnabledForUser } from "@/lib/audio/recording-gate";
 import { RECORDING_CONSENT_VERSION } from "@/lib/audio/contract";
@@ -39,7 +40,7 @@ export async function startSession(formData: FormData) {
   const key = String(formData.get("idempotencyKey") ?? "");
   let sessionId: string;
   try {
-    const { detail } = await ctx.service.createPilotSession(ctx.userId, key);
+    const { detail } = await ctx.service.createPilotSession(ctx.userId, key, new Date(), parseQuestionCount(formData.get("questionCount")));
     sessionId = detail.session.id;
   } catch (err) {
     practiceError(friendlyError(err));

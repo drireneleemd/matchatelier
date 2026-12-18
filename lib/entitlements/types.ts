@@ -41,6 +41,8 @@ export interface UsageReservation {
   ownerId: string;
   grantId: string;
   sessionId: string | null;
+  reservedCredits?: number;
+  settledCredits?: number | null;
   operation: UsageOperation;
   status: ReservationStatus;
   idempotencyKey: string;

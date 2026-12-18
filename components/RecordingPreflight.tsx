@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { AUDIO_MIMES, RECORDING_CONSENT_COPY, RECORDING_CONSENT_LABEL, RECORDING_CONSENT_VERSION } from "@/lib/audio/contract";
 
 /** Local-only mic test: no upload or allowance reservation until explicit Start. */
-export function RecordingPreflight({ idempotencyKey, enabled, startSession }: {
-  idempotencyKey: string; enabled: boolean; startSession: (data: FormData) => Promise<void>;
+export function RecordingPreflight({ idempotencyKey, enabled, startSession, availableCredits = 6 }: {
+  availableCredits?: number; idempotencyKey: string; enabled: boolean; startSession: (data: FormData) => Promise<void>;
 }) {
   const t = useCoachingText();
   const [consent, setConsent] = useState(false);
@@ -67,6 +67,8 @@ export function RecordingPreflight({ idempotencyKey, enabled, startSession }: {
     } finally { setBusy(false); }
   }
   return <form action={startSession}>
+    <label>{t("Session length")}<select name="questionCount" defaultValue={String(Math.max(1, Math.min(6, availableCredits)))} disabled={!enabled}>{[1,2,3,4,5,6].map(n => <option key={n} value={n} disabled={n > availableCredits}>{n} {t("questions")}</option>)}</select></label>
+    <p>{t("6 question credits = 1 session. Credits are reserved at start, charged on feedback delivery, and unused credits are released. Summary requires 6 completed answers.")}</p>
     <p id="preflight-consent">{RECORDING_CONSENT_COPY}</p>
     <label><input type="checkbox" name="recordingConsent" value="yes" checked={consent}
       disabled={busy} aria-describedby="preflight-consent"

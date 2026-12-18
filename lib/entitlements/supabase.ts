@@ -47,6 +47,8 @@ function toReservation(r: Row): UsageReservation {
     ownerId: String(r.owner_id),
     grantId: String(r.grant_id),
     sessionId: r.session_id ? String(r.session_id) : null,
+    reservedCredits: Number(r.reserved_credits ?? 6),
+    settledCredits: r.settled_credits == null ? null : Number(r.settled_credits),
     operation: r.operation as UsageReservation["operation"],
     status: r.status as UsageReservation["status"],
     idempotencyKey: String(r.idempotency_key),

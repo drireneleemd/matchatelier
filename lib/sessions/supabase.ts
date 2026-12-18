@@ -1,6 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  DuplicateSessionKeyError,
   type SessionRepository,
 } from "./repository";
 import {
@@ -51,6 +50,7 @@ function toQuestion(r: Row): QuestionVersion {
 }
 
 export class SupabaseSessionRepository implements SessionRepository {
+  readonly atomicCreditLifecycle = true;
   constructor(private readonly supabase: SupabaseClient) {}
 
   async listActiveQuestions(
@@ -115,40 +115,9 @@ export class SupabaseSessionRepository implements SessionRepository {
     questionVersionIds: string[];
     now: Date;
   }): Promise<Session> {
-    const { data, error } = await this.supabase
-      .from("sessions")
-      .insert({
-        owner_id: input.ownerId,
-        status: "in_progress",
-        question_count: input.questionVersionIds.length,
-        idempotency_key: input.idempotencyKey,
-        started_at: input.now.toISOString(),
-      })
-      .select(SESSION_COLUMNS).single();
-    if (error) {
-      if (error.code === "23505") {
-        throw new DuplicateSessionKeyError(input.idempotencyKey);
-      }
-      throw new Error(error.message);
-    }
-    const session = toSession(data as Row);
-    const { error: answersError } = await this.supabase
-      .from("answers")
-      .insert(
-        input.questionVersionIds.map((questionVersionId, i) => ({
-          owner_id: input.ownerId,
-          session_id: session.id,
-          question_version_id: questionVersionId,
-          position: i + 1,
-        })),
-      );
-    if (answersError) {
-      // Roll back the session row; the caller must not see a session
-      // without its full question snapshot.
-      await this.deleteSession(input.ownerId, session.id).catch(() => {});
-      throw new Error(answersError.message);
-    }
-    return session;
+    const { data, error } = await this.supabase.rpc("start_credit_session", { p_key: input.idempotencyKey, p_questions: input.questionVersionIds });
+    if (error) throw new Error(error.message);
+    return toSession(data as Row);
   }
 
   async deleteSession(ownerId: string, sessionId: string): Promise<void> {
@@ -164,6 +133,11 @@ export class SupabaseSessionRepository implements SessionRepository {
     status: SessionStatus,
     now: Date,
   ): Promise<Session> {
+    if (status === "abandoned") {
+      const { data, error } = await this.supabase.rpc("abandon_credit_session", { p_session: sessionId });
+      if (error) throw new Error(error.message);
+      return toSession(data as Row);
+    }
     if (status === "submitted" || status === "completed") throw new Error("Legacy completion retired; use confirmed-input A2 delivery.");
     const patch: Row = { status };
     patch.updated_at = now.toISOString();
