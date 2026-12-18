@@ -1,5 +1,11 @@
 import type { Locale } from "./messages";
 export const coachingZh: Readonly<Record<string, string>> = {
+"Session length":"面試題數",
+"questions":"題",
+"Choose between 1 and 6 questions.":"請選擇 1 至 6 題。",
+"Session length changed. Resume the existing session.":"面試題數已變更。請繼續原本的面試。",
+"6 question credits = 1 session. Credits are reserved at start, charged on feedback delivery, and unused credits are released. Summary requires 6 completed answers.":"6 題額度等於 1 場面試。開始時預留額度，回饋送達後扣除，未使用額度將退回。完成 6 題才提供整體摘要。",
+"Summary is available only after 6 completed answers. Your per-question feedback is below.":"完成 6 題才提供整體摘要。下方為各題回饋。",
 "View Interview Transcript": "查看面試逐字稿",
 "Complete your pilot session to see feedback here. Nothing below is your data yet — it shows the layout your feedback will use.": "完成試用面試後，即可在此查看回饋。下方尚非您的資料，僅展示回饋版面。",
 "Your overall summary will appear here after your session, with the main points to strengthen next.": "面試結束後，這裡將顯示整體摘要與下一步改進重點。",

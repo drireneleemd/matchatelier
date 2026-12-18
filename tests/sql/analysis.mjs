@@ -56,7 +56,7 @@ fails(`select public.a2_checkpoint_analysis('${job}','${old}','summary','{}','sy
 assert.equal(sql(user(u,"select count(*) from public.analysis_checkpoints")),"0");
 
 const scores={contentRelevance:5,structureClarity:5,useOfExamples:5,selfAwarenessReflection:5,communication:5};
-const report={language:"en",provider:"synthetic",model:"fixture",summary:{overallSummary:"Synthetic summary",keyStrengths:["Clear"],nextSteps:["Practice"],scores},answers:[{answerId:answer,feedback:{whatWorked:"Clear",whatToImprove:"Specificity",suggestedReplacementEn:"confirmed synthetic answer",followUpQuestions:["Why?"],scores}}]};
+const report={language:"en",provider:"synthetic",model:"fixture",summary:null,answers:[{answerId:answer,feedback:{whatWorked:"Clear",whatToImprove:"Specificity",suggestedReplacementEn:"confirmed synthetic answer",followUpQuestions:["Why?"],scores}}]};
 const publish=(token=claim.lease_token,payload=report)=>`select public.a2_publish_analysis('${job}','${token}','${JSON.stringify(payload).replaceAll("'","''")}'::jsonb)`;
 fails(publish(old),/job_stale_lease/);
 fails(publish(claim.lease_token,{...report,answers:[]}),/analysis_invalid_report/);

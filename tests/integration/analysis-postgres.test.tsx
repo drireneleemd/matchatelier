@@ -62,25 +62,26 @@ describe.skipIf(!url)("PostgreSQL synthetic worker-to-report delivery",()=>{
    return {data:{overallSummary:language==="en"?"Synthetic summary":"綜合回饋",keyStrengths:[language==="en"?"Clarity":"清楚"],nextSteps:[language==="en"?"Practice":"練習"],scores},usage:{inputTokens:1,outputTokens:1,estimatedCostUsd:0}};
   })};
   const db=workerDb();
-  for(let step=0;step<count;step++){
+  for(let step=0;step<count-(count===6?0:1);step++){
    expect(await runAnalysisOnce(db,provider,10000,1000)).toEqual({kind:"checkpointed"});
    expect(settled()).toBe(0);
    expect(sql(`select count(*) from public.reports where session_id='${session}'`)).toBe("0");
   }
   expect(await runAnalysisOnce(db,provider,10000,1000)).toEqual({kind:"delivered"});
   expect(settled()).toBe(1);
-  expect(sql(`select count(*) from public.ai_cost_holds where session_id='${session}'`)).toBe(String(count+1));
-  expect(sql(`select count(*) from public.job_attempts where job_id='${job}' and status='succeeded'`)).toBe(String(count+1));
+  expect(sql(`select count(*) from public.ai_cost_holds where session_id='${session}'`)).toBe(String(count+(count===6?1:0)));
+  expect(sql(`select count(*) from public.job_attempts where job_id='${job}' and status='succeeded'`)).toBe(String(count+(count===6?1:0)));
   const row=rows(`select * from public.reports where session_id='${session}'`)[0];
   const report=assembleAnalysisReport(row,rows(`select * from public.analysis_inputs where job_id='${job}' order by position`),rows(`select * from public.answer_feedback where report_id='${row.id}'`),rows(`select * from public.answer_revisions where owner_id='${owner}'`));
   expect(report.answers).toHaveLength(count);
   const html=renderToStaticMarkup(<FeedbackReport report={report}/>);
-  expect(html).toContain(language==="en"?"Synthetic summary":"綜合回饋");
+  expect(html).toContain(count===6?"Synthetic summary":"Summary is available only after 6 completed answers.");
+  expect(report.summary === null).toBe(count<6);
   expect(html).toContain("Recorded delivery metrics");
   expect(html).not.toContain("Um raw source");
   expect(await runAnalysisOnce(db,provider,10000,1000)).toEqual({kind:"idle"});
   expect(provider.analyzeAnswer).toHaveBeenCalledTimes(count);
-  expect(provider.summarizeSession).toHaveBeenCalledTimes(1);
+  expect(provider.summarizeSession).toHaveBeenCalledTimes(count===6?1:0);
   expect(settled()).toBe(1);
  },60000);
 });
