@@ -1,3 +1,5 @@
+CI correction: a307432 run 50190444878 passed all existing checks but browser installation failed because ubuntu-latest is now 26.04, unsupported by pinned Playwright 1.58.2. Pin runner ubuntu-24.04; no assertions removed. Native browser checkpoint remains pending; same remaining race/SQL/scheduler/live items.
+
 A1 native-browser/DOM test checkpoint: previous 545ede0 CI 50190133091 green. Native Chromium IndexedDB reload, cross-tab Web Lock, cap/retry and actual recorder DOM synthetic-media recovery now execute in CI; this head pending. Ended sessions retain recovery access even if finalization succeeded but local cleanup/response failed. Remaining: orphan/token + cleanup/finalization races; executable SQL concurrency; scheduler configuration/runbook; live Supabase/browser/deployment media validation. A0 closed, PR #3 draft.
 
 ## A1 recorder integration checkpoint
