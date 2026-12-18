@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import {randomUUID} from "node:crypto";
+import {execFile} from "node:child_process";
+import {promisify} from "node:util";
+const exec=promisify(execFile),url=process.env.TEST_DATABASE_URL;
+if(!url || !/^postgres(ql)?:\/\/[^/]+@(localhost|127\.0\.0\.1):/.test(url)) throw new Error("Require isolated loopback database");
+async function q(sql){const {stdout}=await exec("psql",[url,"-X","-q","-t","-A","-v","ON_ERROR_STOP=1","-c",sql]);return stdout.trim();}
+const owner=randomUUID(),other=randomUUID(),sid=randomUUID(),answer=randomUUID(),attempt=randomUUID();
+await q(`insert into sessions values('${sid}','${owner}','in_progress');
+insert into answers values('${answer}','${owner}','${sid}',1);
+insert into recording_sessions(session_id,owner_id,consent_version) values('${sid}','${owner}','synthetic');
+insert into audio_attempts(id,owner_id,session_id,answer_id,object_path,mime,status,selected,duration_ms) values('${attempt}','${owner}','${sid}','${answer}','${attempt}','audio/webm','uploaded',true,60000);`);
+const request=who=>q(`set role authenticated;set request.jwt.claim.sub='${who}';select a2_request_transcription('${sid}','${attempt}');`);
+await assert.rejects(request(other));
+await assert.rejects(q(`set role anon;select a2_request_transcription('${sid}','${attempt}');`));
+assert.equal(new Set(await Promise.all(Array.from({length:8},()=>request(owner)))).size,1);
+assert.equal(await q(`select count(*) from jobs where session_id='${sid}';`),"1");
+await q(`update audio_attempts set selected=false where id='${attempt}';`);
+await assert.rejects(request(owner));
+await q(`update audio_attempts set selected=true,expires_at=clock_timestamp()-interval '1 second' where id='${attempt}';`);
+await assert.rejects(request(owner));
+console.log("PASS owner-only enqueue, anonymous denial, 8-way idempotent requests, deselected/expired guards");
