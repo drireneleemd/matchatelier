@@ -41,7 +41,7 @@ export async function issuePilotGrant(
   const email = user.email;
   const service = createServiceClient();
   if (!service)
-    return { ok: false, error: "Pilot grant service is not configured (missing SUPABASE_SERVICE_ROLE_KEY)." };
+    return { ok: false, error: "We could not prepare your pilot access. Please try again later." };
   const repo: PilotGrantRepository = {
     async findPilotGrant(id) {
       const { data, error } = await service.from("grants")
@@ -108,7 +108,7 @@ export async function completeOnboarding(
   if (errors.length) return { error: errors[0] };
 
   const supabase = await createClient();
-  if (!supabase) return { error: "Accounts are not configured yet on this deployment." };
+  if (!supabase) return { error: "Sign-in is temporarily unavailable. Please try again later." };
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/onboarding");
 
@@ -150,7 +150,7 @@ export async function updateSettings(
   if (errors.length) return { error: errors[0] };
 
   const supabase = await createClient();
-  if (!supabase) return { error: "Accounts are not configured yet on this deployment." };
+  if (!supabase) return { error: "Sign-in is temporarily unavailable. Please try again later." };
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/settings");
 

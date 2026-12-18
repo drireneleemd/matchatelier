@@ -54,12 +54,12 @@ export function AudioRecorder({ sessionId, answerId, usedMs, onSaved, onActivity
     try {
       if (!consent) throw new Error("Consent is required before microphone access.");
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined")
-        throw new Error("Use a supported desktop browser. Your session allowance is unchanged; Story Bank remains available.");
+        throw new Error("Please use a supported desktop browser and try again.");
       await call("consent", { granted: true, version: RECORDING_CONSENT_VERSION });
       stream.current?.getTracks().forEach(t => t.stop());
       stream.current = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
       setReady(true); setMessage("Microphone connected. Record a short answer and replay it to check your sound.");
-    } catch { setReady(false); setMessage("Microphone unavailable. Enable microphone access or switch browsers and retry. No text fallback; your allowance is unchanged by this check."); }
+    } catch { setReady(false); setMessage("Microphone unavailable. Enable microphone access or switch browsers and retry."); }
     finally { setBusy(false); }
   }
   async function start() {
