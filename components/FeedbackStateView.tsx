@@ -25,8 +25,7 @@ export default function FeedbackStateView({
           <>
             <h2>Preparing your feedback…</h2>
             <p>
-              This usually takes under a minute. Refresh this page to
-              check again.
+              Your confirmed answers are queued for analysis. Processing may take several minutes. Refresh this page to check again.
             </p>
             <p>
               <Link href={`/feedback/${sessionId}`}>Refresh →</Link>

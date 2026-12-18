@@ -1,0 +1,34 @@
+"use client";
+import { useState } from "react";
+import type { TranscriptReview as Review } from "@/lib/transcription/review";
+import { transcriptMetrics } from "@/lib/transcription/metrics";
+export function TranscriptReview({review,onConfirm,onChanged,disabled=false}:{
+ review:Review;onConfirm:(id:string,revision:number,text:string)=>Promise<{ok:boolean;message:string}>;
+ onChanged?:()=>void;disabled?:boolean;
+}) {
+ const [text,setText]=useState(review.confirmedText??review.rawText);
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState("");
+ const [confirmed,setConfirmed]=useState(false);
+ const metrics=transcriptMetrics(text,review.durationMs);
+ return <section aria-label="Transcript review">
+  <h3>Check your transcript before feedback</h3>
+  <p>Correct transcription mistakes without polishing your answer. Keep audible um, uh and erm. Transcription can omit fillers.</p>
+  <details><summary>Original machine transcript</summary><p>{review.rawText||"No speech detected."}</p></details>
+  <label htmlFor={`transcript-${review.id}`}>Transcript for feedback</label>
+  <textarea id={`transcript-${review.id}`} maxLength={20000} value={text} disabled={busy||disabled||confirmed}
+   onChange={e=>setText(e.target.value)} />
+  <p>{metrics.paceLabel}: {metrics.paceWordsPerMinute.toFixed(1)}</p>
+  <p>{metrics.fillerLabel}: {metrics.fillerCount} ({metrics.fillersPerMinute.toFixed(1)} per minute)</p>
+  <p>{metrics.limitation}</p>
+  <button type="button" disabled={busy||disabled||confirmed||text.length>20000} onClick={async()=>{
+   setBusy(true);setMessage("");
+   try {
+    const result=await onConfirm(review.id,review.revision,text);setMessage(result.message);
+    if(result.ok){setConfirmed(true);onChanged?.();}
+   } catch {setMessage("Confirmation failed. Your edits are still shown. Refresh if another tab changed this transcript.");}
+   finally{setBusy(false);}
+  }}>{busy?"Confirming…":confirmed?"Transcript confirmed":"Confirm transcript"}</button>
+  {review.confirmedText!==null?<p>Previously confirmed. Changes require confirmation again.</p>:null}
+  <p role="status">{message}</p>
+ </section>;
+}

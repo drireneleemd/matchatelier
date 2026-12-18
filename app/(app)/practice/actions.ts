@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { InsufficientAllowanceError } from "@/lib/entitlements/errors";
 import { UPGRADE_BLOCK_TEXT, PILOT_RECORDING_READY, PILOT_RECORDING_UNAVAILABLE_TEXT } from "@/lib/pilot";
 import type { AutosaveResult } from "@/lib/autosave";
-import { createFeedbackServiceForUser } from "@/lib/feedback/factory";
+import { requestAnalysisForUser } from "@/lib/analysis/request";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
 import { AnswerConflictError } from "@/lib/sessions/types";
 
@@ -113,28 +113,12 @@ export async function autosaveAnswer(
   }
 }
 
-/**
- * Finish: requires all answers; settles the pilot allowance, then
- * generates feedback inline (B07/B08 MVP execution model) and lands
- * on the feedback page, which shows ready/processing/failed/
- * not-configured state honestly.
- */
+/** Queue confirmed recording snapshots. Settlement occurs only on atomic delivery. */
 export async function completeSession(formData: FormData) {
   if (!PILOT_RECORDING_READY) practiceError(PILOT_RECORDING_UNAVAILABLE_TEXT);
   const sessionId = String(formData.get("sessionId") ?? "");
-  const ctx = await createSessionServiceForUser();
-  if (!ctx) sessionError(sessionId, "Sessions are not configured yet.");
-  try {
-    await ctx.service.completeSession(ctx.userId, sessionId);
-  } catch (err) {
-    sessionError(sessionId, friendlyError(err));
-  }
-  const feedbackCtx = await createFeedbackServiceForUser();
-  if (feedbackCtx) {
-    await feedbackCtx.service
-      .generateFeedback(feedbackCtx.userId, sessionId)
-      .catch(() => {});
-  }
+  try { await requestAnalysisForUser(sessionId); }
+  catch { sessionError(sessionId, "Confirm every recorded transcript before requesting feedback. Your allowance has not been settled."); }
   revalidatePath("/practice");
   revalidatePath("/dashboard");
   revalidatePath("/feedback");

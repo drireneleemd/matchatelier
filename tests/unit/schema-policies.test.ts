@@ -13,16 +13,16 @@ const seed = readFileSync(path.join(root, "supabase/seed.sql"), "utf8");
 const PRIVATE_TABLES = [
   "sessions", "answers", "answer_revisions", "jobs", "job_attempts",
   "reports", "answer_feedback", "stories", "story_revisions", "grants",
-  "usage_reservations", "usage_ledger", "consents", "audit_events", "recording_sessions", "audio_attempts",
+  "usage_reservations", "usage_ledger", "consents", "audit_events", "recording_sessions", "audio_attempts", "audio_transcripts", "analysis_inputs",
 ];
 // pilot_invites (migration 000006): service-role only, RLS on, no
 // client policies — deliberately not a private/owner table.
-const ALL_TABLES = ["profiles", "question_versions", "plans", "pilot_invites", ...PRIVATE_TABLES];
+const ALL_TABLES = ["profiles", "question_versions", "plans", "pilot_invites", "ai_cost_holds", "analysis_checkpoints", ...PRIVATE_TABLES];
 const CRUD_OWN = ["profiles", "sessions", "answers", "stories"];
 const INSERT_SELECT_OWN = ["answer_revisions", "story_revisions", "consents"];
 const SELECT_ONLY_OWN = [
   "jobs", "job_attempts", "reports", "answer_feedback", "grants",
-  "usage_reservations", "usage_ledger", "audit_events", "recording_sessions", "audio_attempts",
+  "usage_reservations", "usage_ledger", "audit_events", "recording_sessions", "audio_attempts", "audio_transcripts", "analysis_inputs",
 ];
 
 function policiesFor(table: string) {

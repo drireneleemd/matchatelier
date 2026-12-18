@@ -5,9 +5,11 @@ import { chromium } from "./node_modules/playwright/index.mjs";
 const bundle = await build({ stdin: { contents: `
 import React from "react";
 import { createRoot } from "react-dom/client";
+import { TranscriptReview } from "./components/TranscriptReview";
 import { AudioRecorder } from "./components/AudioRecorder";
 import { CaptureRecovery } from "./lib/audio/capture-recovery";
 import * as storage from "./lib/audio/local-capture";
+window.mountReview = props => createRoot(document.getElementById("root")).render(React.createElement(TranscriptReview, props));
 window.capture = { CaptureRecovery, ...storage };
 window.mount = props => createRoot(document.getElementById("root")).render(React.createElement(AudioRecorder, props));
 `, resolveDir: process.cwd(), loader: "tsx" }, bundle: true, write: false, jsx: "automatic",
@@ -78,4 +80,24 @@ try {
  assert.equal(await ui.evaluate(async()=> (await window.capture.loadCaptures("ui")).length),0);
  assert.ok(await ui.getByRole("button",{name:"Record answer",exact:true}).isDisabled());
  console.log("PASS recorder DOM auto-cap -> failed save -> reload -> recover original answer -> save at ended cap");
+ const review=await page();
+ await review.evaluate(()=>{
+  window.reviewCalls=[];
+  window.mountReview({review:{id:"review",attemptId:"take",answerId:"q",rawText:"um raw",confirmedText:null,revision:2,durationMs:60000},
+   onConfirm:async(id,revision,text)=>{window.reviewCalls.push({id,revision,text});return {ok:false,message:"Transcript changed. Refresh before confirming again."};}});
+ });
+ await review.getByLabel("Transcript for feedback",{exact:true}).fill("uh corrected um erm");
+ await review.getByRole("button",{name:"Confirm transcript",exact:true}).click();
+ await review.getByRole("status").filter({hasText:"Transcript changed"}).waitFor();
+ assert.equal(await review.getByLabel("Transcript for feedback",{exact:true}).inputValue(),"uh corrected um erm");
+ assert.deepEqual(await review.evaluate(()=>window.reviewCalls),[{id:"review",revision:2,text:"uh corrected um erm"}]);
+ await review.getByText("Fillers detected in transcript (um / uh / erm): 3",{exact:false}).waitFor();
+ await review.getByText("including pauses",{exact:false}).waitFor();
+ const success=await page();
+ await success.evaluate(()=>window.mountReview({review:{id:"confirmed",attemptId:"take",answerId:"q",rawText:"um original",confirmedText:null,revision:0,durationMs:60000},
+  onConfirm:async()=>({ok:true,message:"Transcript confirmed."})}));
+ await success.getByRole("button",{name:"Confirm transcript",exact:true}).click();
+ await success.getByRole("button",{name:"Transcript confirmed",exact:true}).waitFor();
+ assert.ok(await success.getByLabel("Transcript for feedback",{exact:true}).isDisabled());
+ console.log("PASS transcript DOM edit + metric labels + stale rejection retains edits + confirmed state");
 } finally { await context.close(); await browser.close(); await new Promise(resolve=>server.close(resolve)); }
