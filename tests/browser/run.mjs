@@ -91,7 +91,7 @@ try {
  await review.getByRole("status").filter({hasText:"Transcript changed"}).waitFor();
  assert.equal(await review.getByLabel("Transcript for feedback",{exact:true}).inputValue(),"uh corrected um erm");
  assert.deepEqual(await review.evaluate(()=>window.reviewCalls),[{id:"review",revision:2,text:"uh corrected um erm"}]);
- await review.getByText("Fillers detected in transcript: 3",{exact:false}).waitFor();
+ await review.getByText("Fillers detected in transcript (um / uh / erm): 3",{exact:false}).waitFor();
  await review.getByText("including pauses",{exact:false}).waitFor();
  const success=await page();
  await success.evaluate(()=>window.mountReview({review:{id:"confirmed",attemptId:"take",answerId:"q",rawText:"um original",confirmedText:null,revision:0,durationMs:60000},
