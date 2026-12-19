@@ -42,3 +42,23 @@ describe("durable analysis synthetic worker",()=>{
   expect(rpc).toHaveBeenCalledWith("a2_fail_analysis",{p_job:"j",p_token:"t"});
  });
 });
+
+it.each([false,true])("v3 seven answers: paid=%s controls summary provider calls",async paid=>{
+ const feedback={whatWorked:"Clear",whatToImprove:"Add detail",suggestedReplacementEn:"I helped.",followUpQuestions:["How?"],scores};
+ const inputs=Array.from({length:7},(_,i)=>({answer_id:"a"+i,question_en:"Why?",confirmed_text:"I helped."}));
+ const saved=inputs.map(i=>({step:i.answer_id,result:feedback}));
+ const rpc=vi.fn(async(name:string,args:Record<string,unknown>)=>{
+  if(name==="a2_claim_analysis") return {data:[{id:"j",owner_id:"o",lease_token:"t",payload:{policyVersion:3,paidReview:paid}}],error:null};
+  if(name==="a2_checkpoint_analysis") saved.push({step:String(args.p_step),result:args.p_result as typeof feedback});
+  if(name==="a2_publish_analysis") expect((args.p_report as {summary:unknown}).summary===null).toBe(!paid);
+  return {data:true,error:null};
+ });
+ const from=(table:string)=>{
+  const data=table==="analysis_inputs"?inputs:saved;
+  const q={select:()=>q,eq:()=>q,order:async()=>({data,error:null}),then:(resolve:(v:unknown)=>unknown)=>Promise.resolve({data,error:null}).then(resolve)};return q;
+ };
+ const provider:AiProvider={name:"synthetic",model:"fixture",analyzeAnswer:vi.fn(),summarizeSession:vi.fn(async()=>({data:{overallSummary:"Summary",keyStrengths:["Clarity"],nextSteps:["Practice"],scores},usage:{inputTokens:1,outputTokens:1,estimatedCostUsd:0}}))};
+ expect(await runAnalysisOnce({rpc,from} as unknown as SupabaseClient,provider,10000,1000)).toEqual({kind:"delivered"});
+ expect(provider.summarizeSession).toHaveBeenCalledTimes(paid?1:0);
+ expect(provider.analyzeAnswer).not.toHaveBeenCalled();
+});

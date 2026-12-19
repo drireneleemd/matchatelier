@@ -75,8 +75,8 @@ describe("shell components render accessibly", () => {
     const html = renderToString(<WorkspacePlaceholder workspace={WORKSPACES[0]} />);
     expect(html).not.toMatch(/\bM[0-9]+\b|Coming in/);
     expect(html).toMatch(/Your practice sessions will appear here/);
-    expect(html).toMatch(/one full interview session/);
-    expect(html).toMatch(/comprehensive summary feedback/);
+    expect(html).toMatch(/1 session with per-question feedback only/);
+    expect(html).toMatch(/upgrade to unlock/);
   });
   it("footer states no Match guarantee and makes no bilingual claim", () => {
     const html = renderToString(<SiteFooter />);

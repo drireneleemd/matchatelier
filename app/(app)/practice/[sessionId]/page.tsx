@@ -86,7 +86,7 @@ export default async function Page({
       {editable && !recordingReady ? (
         <p role="status">{!recordingReady ? <CoachingCopy text={PILOT_RECORDING_UNAVAILABLE_TEXT} /> : null} <CoachingCopy text="Existing drafts are preserved." /></p>
       ) : editable ? (
-        <RecordedSession sessionId={session.id} state={audio!}
+        <RecordedSession unlimited={session.questionCount===null} sessionId={session.id} state={audio!}
           items={answers.map((answer, i) => ({
             id: answer.id, position: answer.position, prompt: questions[i].promptEn,
           }))} />

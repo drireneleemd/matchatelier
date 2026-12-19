@@ -1,5 +1,22 @@
-## Director landing copy refresh — 2026-12-18
-Exact approved English headline/subhead; five concise bilingual cards. Removed duplicate value section and landing question-credit/1-6 promises. Claims remain qualified: CV/profile discovery and custom-question practice are planned; only English/Traditional Chinese supported; paid pricing unannounced; no fabricated thousands-dollar comparison. Paid comprehensive review requires >=5 confirmed completed answers in copy; enforcement remains PR19 work, not implemented here. Preview explicitly illustrative and performance question remains English in both locales. Browser acceptance captures desktop/mobile EN/zh-Hant and asserts five cards, planned labels, no obsolete prices/counts and no horizontal overflow. Exact-head CI pending; no deployment claim.
+## Runtime acceptance checkpoint
+V3 runtime now wired: atomic Start/resume/free claim, dynamic append beyond six, stop controls, paid-aware worker and DB publication/checkpoint locks, bilingual setup/report copy. Added SQL concurrency/seven-question/stop tests and real PostgreSQL paid/free 1/4/5/7 worker-report matrix. Exact-head CI pending; not ready to merge until green. Legacy balances unchanged; $1/session and $50/month unchanged. Local clone still DNS-blocked. No live operations.
+
+## Main synchronization
+Incorporated PM-merged PR20 (eccbb55); session runtime implementation continues. Not yet acceptance-complete.
+
+## Runtime implementation in progress
+Additive v3 atomic Start/resume/free claim, dynamic append, stop and publication locks added in migration 000030. Runtime wiring and acceptance tests follow; not complete or green yet. No live operations or legacy balance conversion.
+
+Analysis reconciliation SQL concurrency/authorization/cap regression added to full CI. Credit conversion options recorded in ADR-0014; none selected or applied. Session runtime still incomplete; exact-head CI pending.
+
+## Actual analysis usage checkpoint (runtime session model still incomplete)
+Added explicit OpenAI token receipts, reviewed integer-microUSD reconciliation and additive migration 000029. Receipt and hold settlement are atomic, lease/owner/job-bound, idempotent and immutable. Unknown/mismatched usage retains its full hold; no guessed zero costs. Existing transcription duration reconciliation remains active. $1/session and $50/month caps unchanged. No user-credit balances rewritten. Full v3 lifecycle/UI/paid-report locks are still NOT implemented; do not merge as completed session model. Exact-head CI required; local clone blocked by DNS.
+
+## Resume checkpoint: reconciliation approved
+Director approved actual-usage reconciliation with the existing $1/session and $50/month caps unchanged. Unknown dispatched usage retains its hold; only validated usage can release the unused portion. No legacy balance conversion authorized. PR20 exact head 748ecb773846dd22a946b06c98fd383e5a2a6899 PR CI 50418134877 SUCCESS; screenshot artifact 17279688084 present. PR19 original CI failure was the schema inventory missing its three new tables; inventory corrected in this checkpoint. Runtime session model remains incomplete. No live operations performed.
+
+## Session model v3 checkpoint (ADR-0014) — INCOMPLETE
+Director approved unlimited questions within 30 recorded minutes, stop anytime, >=5 confirmed completed answers for sufficient data, and paid-only comprehensive review/assessment. Foundation only: policy/counting, bilingual copy, additive private entitlement/snapshot/free-claim schema and regressions. Legacy UI/runtime remains active; dynamic questions, Start/stop/settlement, paid report enforcement and credit conversion are NOT implemented. Cost blocker: retained per-call ceilings cannot fund unlimited analysis under the existing $1/session cap; no budget increase authorized. Exact-head CI pending. Do not deploy as completed feature.
 
 Landing page now positions MatchAtelier immediately as residency interview practice, not a generic AI tool. Hero differentiators: bilingual coaching / English performance, recorded answer feedback including pace and transcript-based filler estimates, selectable 1-6 question sessions, story bank, IMG-focused positioning, and flexible question-credit practice. No competitor claims, fake trust metrics, guaranteed outcomes, or unverified comparative prices. Bright white/light-blue/teal, navy typography; not dark serif. Public language selector changes cookie for anonymous visitors and persists profiles.feedback_language for authenticated users. Historical performance language rule remains: questions, spoken answers, suggested answers and Story content English; coaching copy follows chosen locale. CI captures landing English/zh-Hant, dashboard, practice, feedback, and Settings EN/zh-Hant screenshots in matchatelier-ui-screenshots artifact.
 

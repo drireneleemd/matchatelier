@@ -26,7 +26,8 @@ export async function POST(request: Request) {
       if (!consent?.granted || consent.policy_version !== RECORDING_CONSENT_VERSION) return fail();
       const { data: session } = await db.from("sessions").select("id").eq("id", body.sessionId).eq("owner_id", userId).in("status", ["draft", "in_progress"]).single();
       const { data: grant } = await db.from("usage_reservations").select("id").eq("owner_id", userId).eq("session_id", body.sessionId).eq("status", "reserved").limit(1).maybeSingle();
-      if (!session || !grant) return fail();
+      const {data:policy}=await db.from("session_policy_snapshots").select("session_id").eq("session_id",body.sessionId).eq("owner_id",userId).maybeSingle();
+      if (!session || (!grant && !policy)) return fail();
       const { error: initError } = await db.from("recording_sessions").upsert({ session_id: body.sessionId, owner_id: userId, consent_version: RECORDING_CONSENT_VERSION }, { onConflict: "session_id", ignoreDuplicates: true });
       if (initError) return fail();
       const { data, error } = await db.rpc("audio_begin", { p_owner: userId, p_session: body.sessionId, p_answer: body.answerId, p_mime: body.mime });

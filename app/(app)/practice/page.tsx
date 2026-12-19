@@ -1,6 +1,7 @@
 import { recordingEnabledForUser } from "@/lib/audio/recording-gate";
 import { getLocale } from "@/lib/i18n/server";
-import { coachingNotice, coachingText } from "@/lib/i18n/coaching";
+import { sessionPolicyCopy } from "@/lib/sessions/policy-copy";
+import { coachingNotice } from "@/lib/i18n/coaching";
 import { CoachingCopy } from "@/components/CoachingCopy";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,12 +9,11 @@ import { randomUUID } from "crypto";
 import { RecordingPreflight } from "@/components/RecordingPreflight";
 import { requireUser } from "@/lib/auth/require-user";
 import {
-  PILOT_FULL_SESSION_QUESTION_COUNT,
   UPGRADE_BLOCK_TEXT,
 } from "@/lib/pilot";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
 import type { PilotState } from "@/lib/sessions/types";
-import { abandonSession, startSession } from "./actions";
+import { stopSession, startSession } from "./actions";
 import { issuePilotGrant } from "@/app/auth/actions";
 
 export const metadata: Metadata = { title: "Mock Interview — MatchAtelier" };
@@ -53,52 +53,35 @@ export default async function Page({
         <p className="form-notice" role="status"><CoachingCopy text="Session finished. Your feedback will appear under Feedback History." /></p>
       ) : null}
       {abandoned ? (
-        <p className="form-notice" role="status"><CoachingCopy text="Session abandoned. Your free pilot session is available again." /></p>
+        <p className="form-notice" role="status"><CoachingCopy text="Session finished. Your feedback will appear under Feedback History." /></p>
       ) : null}
 
       {state?.kind === "available" ? (
         <div className="card practice-setup">
-          <RecordingPreflight idempotencyKey={randomUUID()} enabled={recordingReady} availableCredits={Math.round(state.remaining * 6)} startSession={startSession} />
+          <RecordingPreflight idempotencyKey={randomUUID()} enabled={recordingReady} startSession={startSession} />
         </div>
       ) : null}
 
       {state === null ? (
         <div className="card practice-setup">
           <p className="practice-unavailable" role="status"><CoachingCopy text="Interview practice is temporarily unavailable. Please try again later." /></p>
-          <RecordingPreflight idempotencyKey={randomUUID()} enabled={false} availableCredits={6} startSession={startSession} />
+          <RecordingPreflight idempotencyKey={randomUUID()} enabled={false} startSession={startSession} />
         </div>
       ) : null}
 
       {state?.kind === "in_progress" ? (
         <div className="card">
           <h2><CoachingCopy text="Session in progress" /></h2>
-          <p>
-            {state.answeredCount} <CoachingCopy text="of" /> {state.session.questionCount ?? PILOT_FULL_SESSION_QUESTION_COUNT}{" "}
-            <CoachingCopy text="questions answered." />
-          </p>
-          <div
-            className="progress"
-            role="progressbar"
-            aria-label={coachingText(locale, "Questions answered")}
-            aria-valuemin={0}
-            aria-valuemax={state.session.questionCount ?? PILOT_FULL_SESSION_QUESTION_COUNT}
-            aria-valuenow={state.answeredCount}
-          >
-            <span
-              style={{
-                width: `${(state.answeredCount / (state.session.questionCount || PILOT_FULL_SESSION_QUESTION_COUNT)) * 100}%`,
-              }}
-            />
-          </div>
+          <p>{sessionPolicyCopy[locale].scope}</p>
           <p className="action-row">
             <Link
               href={`/practice/${state.session.id}`}
               className="button-link button-cta"
             ><CoachingCopy text="Resume session →" /></Link>
           </p>
-          <form action={abandonSession}>
+          <form action={stopSession}>
             <input type="hidden" name="sessionId" value={state.session.id} />
-            <button type="submit" className="button-secondary"><CoachingCopy text="Abandon session" /></button>
+            <button type="submit" className="button-secondary">{locale==="zh-Hant"?"結束練習":"Stop session"}</button>
           </form>
         </div>
       ) : null}

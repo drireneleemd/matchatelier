@@ -1,4 +1,6 @@
 "use client";
+import { useLocale } from "@/components/LocaleProvider";
+import { sessionPolicyCopy } from "@/lib/sessions/policy-copy";
 import { useCoachingText } from "@/components/CoachingText";
 import Link from "next/link";
 import { overallScore } from "@/lib/ai/schema";
@@ -10,7 +12,8 @@ const TABS = ["Overall", "Question-by-Question", "Audio", "Environment"];
 /** Real feedback report in the CEO-approved mockup layout (B08). */
 export default function FeedbackReport({ report }: { report: Report }) {
   const t = useCoachingText();
-  const summary = report.answers.length >= 5 ? report.summary : null;
+  const copy=sessionPolicyCopy[useLocale()];
+  const summary = !report.comprehensiveLocked && report.answers.length >= 5 ? report.summary : null;
   const overall = summary ? overallScore(summary.scores) : 0;
   return (
     <>
@@ -22,6 +25,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
         </div>
       </div>
 
+      {report.comprehensiveLocked ? <p role="status"><strong>{copy.upgrade}</strong> — {copy.locked}</p> : null}
       {summary ? <section className="card summary-card report-summary" aria-labelledby="summary-heading">
         <div>
           <h2 id="summary-heading">{t("◎ Overall Summary")}</h2>
@@ -35,7 +39,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
             ))}
           </ul>
         </div>
-      </section> : <p role="status">{t("Summary is available only after 5 completed answers. Your per-question feedback is below.")}</p>}
+      </section> : report.answers.length<5 ? <p role="status">{copy.insufficient}</p> : null}
 
       <div className="tabs" role="tablist" aria-label={t("Feedback views")}>
         {TABS.map((tab, i) => (

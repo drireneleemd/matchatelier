@@ -53,6 +53,16 @@ export class SupabaseSessionRepository implements SessionRepository {
   readonly atomicCreditLifecycle = true;
   constructor(private readonly supabase: SupabaseClient) {}
 
+  async v3Access(): Promise<{available:boolean;paid:boolean}> {
+    const {data,error}=await this.supabase.rpc("session_v3_access");
+    if(error) throw new Error(error.message);
+    return data;
+  }
+  async startV3Session(key:string): Promise<Session> {
+    const {data,error}=await this.supabase.rpc("start_session_v3",{p_key:key});
+    if(error) throw new Error(error.message);
+    return toSession(data as Row);
+  }
   async startBankSession(key: string, count: number): Promise<Session> {
     const { data, error } = await this.supabase.rpc("start_bank_session", { p_key: key, p_count: count });
     if (error) throw new Error(error.message);

@@ -152,6 +152,7 @@ export class OpenAiProvider implements AiProvider {
       usage: {
         inputTokens,
         outputTokens,
+        ...(typeof payload.id === "string" && payload.id.length > 0 && payload.id.length <= 200 && payload.model === this.model && Number.isSafeInteger(usage?.prompt_tokens) && Number.isSafeInteger(usage?.completion_tokens) && inputTokens >= 0 && outputTokens >= 0 ? { receipt: { requestId: payload.id, model: this.model, inputTokens, outputTokens } } : {}),
         estimatedCostUsd: estimateCostUsd(
           this.model,
           inputTokens,

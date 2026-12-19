@@ -48,6 +48,8 @@ export interface SessionSummary {
 }
 
 export interface TokenUsage {
+  /** Present only for explicit provider-reported token usage, never estimates. */
+  receipt?: { requestId: string; model: string; inputTokens: number; outputTokens: number };
   inputTokens: number;
   outputTokens: number;
   /** Estimated USD cost of this call (provider price table). */
