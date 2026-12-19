@@ -1,3 +1,6 @@
+## Runtime implementation in progress
+Additive v3 atomic Start/resume/free claim, dynamic append, stop and publication locks added in migration 000030. Runtime wiring and acceptance tests follow; not complete or green yet. No live operations or legacy balance conversion.
+
 Analysis reconciliation SQL concurrency/authorization/cap regression added to full CI. Credit conversion options recorded in ADR-0014; none selected or applied. Session runtime still incomplete; exact-head CI pending.
 
 ## Actual analysis usage checkpoint (runtime session model still incomplete)
