@@ -46,12 +46,38 @@ try{
  await page.goto("http://127.0.0.1:3101/");
  assert.equal(await page.locator("#public-locale").inputValue(),"en");
  await page.locator("#public-locale").selectOption("zh-Hant");
- await page.getByRole("heading",{name:"練習美國住院醫師面試，以您熟悉的語言獲得指導。",exact:true}).waitFor();
+ await page.getByRole("heading",{name:"在住院醫師面試中脫穎而出。",exact:true}).waitFor();
  assert.equal(await page.locator("#public-locale").inputValue(),"zh-Hant");
+
+ assert.equal(await page.locator(".landing-feature").count(),5);
+ assert.equal(await page.locator(".landing-value").count(),0);
+ assert.equal(await page.locator(".landing-visual-question p").innerText(),"Tell me about a challenging clinical experience and what you learned.");
+ assert.equal(await page.locator(".landing-visual-question p").getAttribute("lang"),"en");
+ assert.doesNotMatch(await page.locator(".landing-page").innerText(),/\$1,500|1–6|question credits/);
+
+ await page.getByText("根據履歷／個人資料發掘故事與優勢的功能仍在規劃中", {exact:false}).waitFor();
  await page.screenshot({path:screenshotDir+"/landing-zh-Hant.png",fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+ await page.screenshot({path:screenshotDir+"/landing-zh-Hant-mobile.png",fullPage:true});
+ await page.setViewportSize({width:1280,height:720});
  await page.locator("#public-locale").selectOption("en");
- await page.getByRole("heading",{name:"Practice your residency interview. Get coached in your language.",exact:true}).waitFor();
+ await page.getByRole("heading",{name:"Crush your residency interview.",exact:true}).waitFor();
+
+ assert.equal(await page.locator(".landing-feature").count(),5);
+ assert.equal(await page.locator(".landing-value").count(),0);
+ assert.equal(await page.locator(".landing-visual-question p").innerText(),"Tell me about a challenging clinical experience and what you learned.");
+ assert.equal(await page.locator(".landing-visual-question p").getAttribute("lang"),"en");
+ assert.doesNotMatch(await page.locator(".landing-page").innerText(),/\$1,500|1–6|question credits/);
+
+ await page.getByText("Get personalized feedback, answer strategy, and story development.",{exact:true}).waitFor();
+ await page.getByText("CV/profile-based story and strength discovery is planned", {exact:false}).waitFor();
+ await page.getByText("Paid pricing has not been announced.", {exact:false}).waitFor();
  await page.screenshot({path:screenshotDir+"/landing.png",fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+ await page.screenshot({path:screenshotDir+"/landing-mobile.png",fullPage:true});
+ await page.setViewportSize({width:1280,height:720});
  await page.goto("http://127.0.0.1:3101/dashboard");
  await page.screenshot({path:screenshotDir+"/dashboard.png",fullPage:true});
  await page.goto("http://127.0.0.1:3101/practice");
