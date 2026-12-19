@@ -1,4 +1,6 @@
 "use client";
+import {useLocale} from "./LocaleProvider";
+import {sessionPolicyCopy} from "@/lib/sessions/policy-copy";
 import ApplicantProfileFields from "./ApplicantProfileFields";
 import type { ApplicantProfile } from "@/lib/profile/validation";
 import { CoachingCopy } from "@/components/CoachingCopy";
@@ -8,12 +10,13 @@ import { useActionState } from "react";
 import { completeOnboarding, type OnboardingState } from "@/app/auth/actions";
 
 export default function OnboardingForm({profile,accountEmail=""}:{profile?:Partial<ApplicantProfile>;accountEmail?:string}) {
+  const copy=sessionPolicyCopy[useLocale()];
   const [state, action, pending] = useActionState<OnboardingState, FormData>(
     completeOnboarding, {});
   return (
     <form action={action} className="auth-form profile-form">
       <header className="page-heading"><p className="eyebrow"><CoachingCopy text="Your next chapter" /></p><h1><CoachingCopy text="Welcome to MatchAtelier" /></h1></header>
-      <p><CoachingCopy text="Set up your profile. Your free pilot includes one full 6-question interview session with the entire feature set." /></p>
+      <p>{copy.free}</p><p>{copy.scope}</p><p>{copy.locked}</p>
       <label htmlFor="displayName"><CoachingCopy text="Display name" /></label>
       <input id="displayName" name="displayName" type="text" required maxLength={80}
         autoComplete="name" />

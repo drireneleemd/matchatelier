@@ -1,3 +1,8 @@
+## Runtime implementation supersedes foundation-only checkpoints below
+Migrations 000030/31 and runtime now implement Start/resume, dynamic questions, stop and paid lock. Free claim is lifetime and not released on abandon/zero answers; historical started legacy sessions count as used for new free access. Existing active legacy sessions resume unchanged; existing reports/jobs retain historical contract. Legacy balances are preserved separately and never converted. Payment truth is service-managed paid_review_entitlements; pilot/admin grants permit invitation access only, not payment. New paid v3 sessions require an active verified entitlement. Checkout integration remains separate work.
+
+No question-count ceiling; bank exhaustion cycles least-used eligible questions. Thirty-minute cumulative recording and unchanged $1/session/$50 monthly provider caps remain authoritative. Budget exhaustion pauses processing without losing checkpoints or fabricating a completed report. Exact-head CI acceptance pending.
+
 ## Director reconciliation approval (supersedes cost-approval blocker below)
 Actual-usage reconciliation approved; $1/session and $50/month remain unchanged. Explicit token receipts settle at reviewed tariffs rounded up to integer microUSD; unknown dispatched charges retain holds. Migration 000029 and worker implement analysis receipt settlement; existing transcription explicit-duration settlement remains. Vendor invoices remain final billing truth; no cached-input discount assumed. SQL regression covers concurrent/idempotent settlement, conflicts, stale lease, authorization, immutable receipts, unknown hold retention and cap enforcement.
 

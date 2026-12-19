@@ -1,3 +1,4 @@
+/** Legacy session/grant constants retained for historical jobs. V3 runtime authority: policy-v3.ts and immutable DB snapshots. */
 /**
  * Pilot (test-user) configuration.
  *

@@ -1,3 +1,4 @@
+import {sessionPolicyCopy} from "./sessions/policy-copy";
 /** Site shell configuration. Single source for nav + workspaces.
  * User-facing copy only — no internal roadmap/milestone labels (CEO
  * feedback 2026-12-17). App nav mirrors the CEO-approved mockup:
@@ -25,12 +26,12 @@ export const APP_NAV_ITEMS: NavItem[] = [
 export const WORKSPACES: Workspace[] = [
   {
     href: "/practice", label: "Mock Interview",
-    tagline: "Record up to 6 answers or 30 recorded minutes, whichever comes first; no per-answer time limit.",
+    tagline: sessionPolicyCopy.en.scope,
     emptyState: "Your practice sessions will appear here.",
   },
   {
     href: "/feedback", label: "Feedback History",
-    tagline: "Per-answer feedback plus a comprehensive summary of your session.",
+    tagline: sessionPolicyCopy.en.locked,
     emptyState: "Feedback from your sessions will appear here.",
   },
   {
