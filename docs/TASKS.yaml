@@ -130,3 +130,8 @@ tasks:
     title: Husky pre-push and identical API-transport verification before PR creation
     depends_on: [B00]
     status: in_progress  # implementation complete; exact-head CI pending
+
+  - id: LANDING-DIRECTOR-COPY
+    title: Concise bilingual five-card landing copy and desktop/mobile screenshots
+    depends_on: [B01]
+    status: in_progress  # implemented; exact-head CI pending; no deployment claim
