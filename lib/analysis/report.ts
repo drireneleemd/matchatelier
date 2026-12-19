@@ -28,7 +28,10 @@ export async function getAnalysisFeedbackState(db: SupabaseClient, ownerId: stri
   if(!session) throw new SessionNotFoundError(sessionId);
   const {data:report,error:re}=await db.from("reports").select("id,owner_id,session_id,version,summary,language,provider,model,created_at,job_id,publication_token").eq("session_id",sessionId).eq("owner_id",ownerId).eq("status","delivered").order("version",{ascending:false}).limit(1).maybeSingle();
   if(re) throw new Error("analysis_report_unavailable");
+  const {data:policy,error:pe}=await db.from("session_policy_snapshots").select("paid_review").eq("session_id",sessionId).eq("owner_id",ownerId).maybeSingle();
+  if(pe) throw new Error("analysis_policy_unavailable");
   if(report) {
+    if(policy && !policy.paid_review) report.summary=null;
     if(!report.publication_token) {
       const legacy=await new SupabaseFeedbackRepository(db).findReportBySession(ownerId,sessionId);
       if(!legacy) throw new Error("analysis_report_unavailable");
@@ -40,7 +43,7 @@ export async function getAnalysisFeedbackState(db: SupabaseClient, ownerId: stri
     if(ie||fe||!ids.length) throw new Error("analysis_report_unavailable");
     const {data:revisions,error:ve}=await db.from("answer_revisions").select("id,answer_id,body").in("id",ids).eq("owner_id",ownerId);
     if(ve) throw new Error("analysis_report_unavailable");
-    try{return {kind:"ready",report:assembleAnalysisReport(report,inputs??[],feedback??[],revisions??[])};}
+    try{return {kind:"ready",report:{...assembleAnalysisReport(report,inputs??[],feedback??[],revisions??[]),comprehensiveLocked:policy?.paid_review===false}};}
     catch{return {kind:"not_configured",message:"The delivered report could not be verified. Contact support; do not request another analysis."};}
   }
   const {data:job,error:je}=await db.from("jobs").select("status").eq("session_id",sessionId).eq("owner_id",ownerId).eq("kind","analyze_session").eq("payload->>version","a2").order("created_at",{ascending:false}).limit(1).maybeSingle();

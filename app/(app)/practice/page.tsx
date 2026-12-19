@@ -13,7 +13,7 @@ import {
 } from "@/lib/pilot";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
 import type { PilotState } from "@/lib/sessions/types";
-import { abandonSession, startSession } from "./actions";
+import { stopSession, startSession } from "./actions";
 import { issuePilotGrant } from "@/app/auth/actions";
 
 export const metadata: Metadata = { title: "Mock Interview — MatchAtelier" };
@@ -53,19 +53,19 @@ export default async function Page({
         <p className="form-notice" role="status"><CoachingCopy text="Session finished. Your feedback will appear under Feedback History." /></p>
       ) : null}
       {abandoned ? (
-        <p className="form-notice" role="status"><CoachingCopy text="Session abandoned. Your free pilot session is available again." /></p>
+        <p className="form-notice" role="status"><CoachingCopy text="Session finished. Your feedback will appear under Feedback History." /></p>
       ) : null}
 
       {state?.kind === "available" ? (
         <div className="card practice-setup">
-          <RecordingPreflight idempotencyKey={randomUUID()} enabled={recordingReady} availableCredits={Math.round(state.remaining * 6)} startSession={startSession} />
+          <RecordingPreflight idempotencyKey={randomUUID()} enabled={recordingReady} startSession={startSession} />
         </div>
       ) : null}
 
       {state === null ? (
         <div className="card practice-setup">
           <p className="practice-unavailable" role="status"><CoachingCopy text="Interview practice is temporarily unavailable. Please try again later." /></p>
-          <RecordingPreflight idempotencyKey={randomUUID()} enabled={false} availableCredits={6} startSession={startSession} />
+          <RecordingPreflight idempotencyKey={randomUUID()} enabled={false} startSession={startSession} />
         </div>
       ) : null}
 
@@ -96,9 +96,9 @@ export default async function Page({
               className="button-link button-cta"
             ><CoachingCopy text="Resume session →" /></Link>
           </p>
-          <form action={abandonSession}>
+          <form action={stopSession}>
             <input type="hidden" name="sessionId" value={state.session.id} />
-            <button type="submit" className="button-secondary"><CoachingCopy text="Abandon session" /></button>
+            <button type="submit" className="button-secondary">{locale==="zh-Hant"?"結束練習":"Stop session"}</button>
           </form>
         </div>
       ) : null}

@@ -41,6 +41,7 @@ export interface StoredAnswerFeedback {
 }
 
 export interface FeedbackReport {
+  comprehensiveLocked?: boolean;
   id: string;
   ownerId: string;
   sessionId: string;

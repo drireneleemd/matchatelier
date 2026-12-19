@@ -134,7 +134,7 @@ export function RecordingPreflight({ idempotencyKey, enabled, startSession }: {
     <button type="button" disabled={!enabled} onClick={open}>{t("Continue")}</button>
     <dialog ref={dialog} onCancel={reset} aria-labelledby="interview-setup-heading">
       <h2 id="interview-setup-heading">{t("Interview setup")}</h2>
-      <p><strong>{copy.minimum}</strong></p><p>{copy.free}</p>
+      <p><strong>{copy.minimum}</strong></p><p>{copy.free}</p><p>{copy.locked}</p>
       <p id="preflight-consent">{t(RECORDING_CONSENT_COPY)}</p>
       <label><input type="checkbox" name="recordingConsent" value="yes" checked={consent} aria-describedby="preflight-consent"
         onChange={event => { reset(); setConsent(event.target.checked); }} /> {t(RECORDING_CONSENT_LABEL)}</label>
