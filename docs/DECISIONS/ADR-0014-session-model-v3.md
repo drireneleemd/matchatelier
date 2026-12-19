@@ -1,3 +1,8 @@
+## Director reconciliation approval (supersedes cost-approval blocker below)
+Actual-usage reconciliation approved; $1/session and $50/month remain unchanged. Explicit token receipts settle at reviewed tariffs rounded up to integer microUSD; unknown dispatched charges retain holds. Migration 000029 and worker implement analysis receipt settlement; existing transcription explicit-duration settlement remains. Vendor invoices remain final billing truth; no cached-input discount assumed. SQL regression covers concurrent/idempotent settlement, conflicts, stale lease, authorization, immutable receipts, unknown hold retention and cap enforcement.
+
+Credit conversion OPTIONS ONLY, no balance mutation: (A) preserve legacy question credits for legacy sessions and issue separately approved future session entitlements; (B) audited 6:1 conversion with residual credits preserved separately; (C) audited monetary-value conversion after pricing/refund terms approval. None selected. Positive/admin/campaign balances never establish payment. Full v3 lifecycle/UI/report locks remain incomplete.
+
 # ADR-0014: time-capped sessions and paid comprehensive assessment
 Status: Director product decision accepted; implementation IN PROGRESS, not activated.
 Supersedes question-count selection and free comprehensive access in ADR-0010 and older pilot wording for future v3 sessions. Existing sessions/jobs/reports retain their historical contract.

@@ -1,3 +1,5 @@
+Analysis reconciliation SQL concurrency/authorization/cap regression added to full CI. Credit conversion options recorded in ADR-0014; none selected or applied. Session runtime still incomplete; exact-head CI pending.
+
 ## Actual analysis usage checkpoint (runtime session model still incomplete)
 Added explicit OpenAI token receipts, reviewed integer-microUSD reconciliation and additive migration 000029. Receipt and hold settlement are atomic, lease/owner/job-bound, idempotent and immutable. Unknown/mismatched usage retains its full hold; no guessed zero costs. Existing transcription duration reconciliation remains active. $1/session and $50/month caps unchanged. No user-credit balances rewritten. Full v3 lifecycle/UI/paid-report locks are still NOT implemented; do not merge as completed session model. Exact-head CI required; local clone blocked by DNS.
 
