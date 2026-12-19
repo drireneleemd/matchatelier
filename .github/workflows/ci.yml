@@ -105,6 +105,7 @@ jobs:
       - name: Apply actual application migrations in order
         run: |
           for migration in supabase/migrations/*.sql; do
+            case "$migration" in *000032*|*000033*|*000034*|*000035*) continue ;; esac
             psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
           done
           psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/seed.sql
@@ -117,6 +118,18 @@ jobs:
       - run: node tests/sql/session-policy-v3.mjs
       - run: node tests/sql/session-v3-runtime.mjs
       - run: node tests/sql/analysis-reconciliation.mjs
+      - name: DISTINCT NULL repair before retirement (disposable CI database only)
+        run: |
+          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000032_legacy_null_comparison.sql
+          node tests/sql/legacy-null.mjs
+      - name: Final hardening migration chain (disposable CI database only)
+        run: |
+          for migration in supabase/migrations/*00003[345]_*.sql; do
+            psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
+          done
+          node tests/sql/hardening.mjs
+          node tests/sql/session-v3-runtime.mjs
+          node tests/sql/reconciliation-hardening.mjs
       - run: npm ci
       - name: Synthetic worker to PostgreSQL publication and rendered report (en + zh-Hant)
         run: npx vitest run --no-file-parallelism tests/integration/analysis-postgres.test.tsx tests/integration/session-v3-postgres.test.tsx

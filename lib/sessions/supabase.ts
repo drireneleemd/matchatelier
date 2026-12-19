@@ -137,10 +137,8 @@ export class SupabaseSessionRepository implements SessionRepository {
   }
 
   async deleteSession(ownerId: string, sessionId: string): Promise<void> {
-    const { error } = await this.supabase
-      .from("sessions").delete()
-      .eq("id", sessionId).eq("owner_id", ownerId);
-    if (error) throw new Error(error.message);
+    void ownerId; void sessionId;
+    throw new Error("Session deletion retired; use the audited retention workflow.");
   }
 
   async updateSessionStatus(
@@ -155,15 +153,8 @@ export class SupabaseSessionRepository implements SessionRepository {
       return toSession(data as Row);
     }
     if (status === "submitted" || status === "completed") throw new Error("Legacy completion retired; use confirmed-input A2 delivery.");
-    const patch: Row = { status };
-    patch.updated_at = now.toISOString();
-
-    const { data, error } = await this.supabase
-      .from("sessions").update(patch)
-      .eq("id", sessionId).eq("owner_id", ownerId)
-      .select(SESSION_COLUMNS).single();
-    if (error) throw new Error(error.message);
-    return toSession(data as Row);
+    void ownerId; void now;
+    throw new Error("Direct session status mutation retired; use a lifecycle RPC.");
   }
 
   async listAnswers(

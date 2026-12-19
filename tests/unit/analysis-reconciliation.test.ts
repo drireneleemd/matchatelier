@@ -13,3 +13,8 @@ describe("actual usage reconciliation",()=>{
  });
  it.each([-1,NaN,Infinity,0.5])("rejects malformed token count %s",n=>expect(analysisReceipt({...usage,receipt:{...usage.receipt,inputTokens:n}},"openai","gpt-5.4-mini",env)).toBeNull());
 });
+
+it("server allowlist rejects environment tariff/model overrides",()=>{
+ expect(analysisReceipt(usage,"openai","gpt-5.4-mini",{...env,A2_INPUT_MICROUSD_PER_MILLION:"1"})).toBeNull();
+ expect(analysisReceipt({...usage,receipt:{...usage.receipt,model:"other"}},"openai","other",{...env,A2_BILLING_REVIEWED_MODEL:"other"})).toBeNull();
+});

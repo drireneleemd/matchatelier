@@ -1,1 +1,9 @@
-{ "crons": [{ "path": "/api/cron/audio-retention", "schedule": "0 6 * * *" }] }
+{
+  "ignoreCommand": "node scripts/vercel-ignore.mjs",
+  "crons": [
+    {
+      "path": "/api/cron/audio-retention",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}
