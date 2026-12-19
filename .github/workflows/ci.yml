@@ -115,6 +115,7 @@ jobs:
       - run: node tests/sql/director-questions.mjs
       - run: node tests/sql/applicant-profile.mjs
       - run: node tests/sql/session-policy-v3.mjs
+      - run: node tests/sql/session-v3-runtime.mjs
       - run: node tests/sql/analysis-reconciliation.mjs
       - run: npm ci
       - name: Synthetic worker to PostgreSQL publication and rendered report (en + zh-Hant)

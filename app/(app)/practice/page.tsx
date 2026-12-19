@@ -1,6 +1,7 @@
 import { recordingEnabledForUser } from "@/lib/audio/recording-gate";
 import { getLocale } from "@/lib/i18n/server";
-import { coachingNotice, coachingText } from "@/lib/i18n/coaching";
+import { sessionPolicyCopy } from "@/lib/sessions/policy-copy";
+import { coachingNotice } from "@/lib/i18n/coaching";
 import { CoachingCopy } from "@/components/CoachingCopy";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,7 +9,6 @@ import { randomUUID } from "crypto";
 import { RecordingPreflight } from "@/components/RecordingPreflight";
 import { requireUser } from "@/lib/auth/require-user";
 import {
-  PILOT_FULL_SESSION_QUESTION_COUNT,
   UPGRADE_BLOCK_TEXT,
 } from "@/lib/pilot";
 import { createSessionServiceForUser } from "@/lib/sessions/factory";
@@ -72,24 +72,7 @@ export default async function Page({
       {state?.kind === "in_progress" ? (
         <div className="card">
           <h2><CoachingCopy text="Session in progress" /></h2>
-          <p>
-            {state.answeredCount} <CoachingCopy text="of" /> {state.session.questionCount ?? PILOT_FULL_SESSION_QUESTION_COUNT}{" "}
-            <CoachingCopy text="questions answered." />
-          </p>
-          <div
-            className="progress"
-            role="progressbar"
-            aria-label={coachingText(locale, "Questions answered")}
-            aria-valuemin={0}
-            aria-valuemax={state.session.questionCount ?? PILOT_FULL_SESSION_QUESTION_COUNT}
-            aria-valuenow={state.answeredCount}
-          >
-            <span
-              style={{
-                width: `${(state.answeredCount / (state.session.questionCount || PILOT_FULL_SESSION_QUESTION_COUNT)) * 100}%`,
-              }}
-            />
-          </div>
+          <p>{sessionPolicyCopy[locale].scope}</p>
           <p className="action-row">
             <Link
               href={`/practice/${state.session.id}`}

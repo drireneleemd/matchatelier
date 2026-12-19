@@ -10,7 +10,7 @@ begin
  select exists(select 1 from public.paid_review_entitlements where owner_id=owner and revoked_at is null and starts_at<=now() and expires_at>now()) into paid;
  select exists(select 1 from public.free_session_claims where owner_id=owner)
  or exists(select 1 from public.sessions where owner_id=owner and started_at is not null and not exists(select 1 from public.session_policy_snapshots where session_id=sessions.id)) into used;
- return jsonb_build_object('paid',paid,'available',paid or not used,'freeUsed',used);
+ return jsonb_build_object('paid',paid,'available',paid or (not used and exists(select 1 from public.grants where owner_id=owner and status='active' and starts_at<=now() and (expires_at is null or expires_at>now()))),'freeUsed',used);
 end $$;
 revoke all on function public.session_v3_access() from public,anon;
 grant execute on function public.session_v3_access() to authenticated;
