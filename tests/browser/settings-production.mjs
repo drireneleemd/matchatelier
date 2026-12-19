@@ -44,6 +44,13 @@ try{
  const a=await context(ids[0]),b=await context(ids[1]),page=await a.newPage(),other=await b.newPage();
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  await page.goto("http://127.0.0.1:3101/");
+ assert.equal(await page.locator("#public-locale").inputValue(),"en");
+ await page.locator("#public-locale").selectOption("zh-Hant");
+ await page.getByRole("heading",{name:"練習美國住院醫師面試，以您熟悉的語言獲得指導。",exact:true}).waitFor();
+ assert.equal(await page.locator("#public-locale").inputValue(),"zh-Hant");
+ await page.screenshot({path:screenshotDir+"/landing-zh-Hant.png",fullPage:true});
+ await page.locator("#public-locale").selectOption("en");
+ await page.getByRole("heading",{name:"Practice your residency interview. Get coached in your language.",exact:true}).waitFor();
  await page.screenshot({path:screenshotDir+"/landing.png",fullPage:true});
  await page.goto("http://127.0.0.1:3101/dashboard");
  await page.screenshot({path:screenshotDir+"/dashboard.png",fullPage:true});
@@ -80,7 +87,7 @@ try{
  await page.reload();assert.equal(await page.locator("#feedbackLanguage").inputValue(),"en");
  assert.equal(await page.locator("#feedbackLanguage option:checked").innerText(),"English");
 
- assert.equal(writes.length,2);
+ assert.equal(writes.length,4); // public locale preference plus two Settings saves
  // Expanded profile: search, three interests, custom slot, optional scores, save/reload.
  assert.equal(await page.locator("#contactEmail").inputValue(),ids[0]+"@example.test");
  await page.locator("#specialtySearch0").fill("radiology");
