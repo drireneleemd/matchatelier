@@ -13,3 +13,5 @@ Vercel ignoreCommand: exit 0 skips docs/migrations-only changes and non-main wip
 
 ## Evidence plan
 Staged PostgreSQL migration-chain tests: historical suites through 31; NULL-specific test after 32; full hardening/security suite after 33-35; v3 runtime and worker/report matrices on final schema. Deployment ignore tests exercise actual script decisions. Existing lint/typecheck/build/browser/auth checks retained. CI-only disposable PostgreSQL is not live migration application.
+
+Legacy pilot issuance remains an invitation-marker compatibility path (not a spendable credit path); explicit paid-equivalent grants are operator-only with supplied validity dates, not silently auto-issued to every signup/invite. No tester duration or unlimited new financial allowance is invented. Historical question-credit constants and ledger read models remain for old reports/jobs; all new credit starts/reservations fail closed.

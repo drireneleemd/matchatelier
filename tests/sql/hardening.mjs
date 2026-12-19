@@ -43,3 +43,18 @@ assert.equal(JSON.parse(sql(user(owner,"select public.session_v3_access()"))).av
 sql("update public.paid_review_entitlements set revoked_at=null,expires_at=now()-interval '1 second',starts_at=now()-interval '1 day' where owner_id='"+owner+"'");
 assert.equal(JSON.parse(sql(user(owner,"select public.session_v3_access()"))).paid,false);
 console.log("PASS F2 table/column ACL, own reads, RPC resume/stop, retired credits, legacy lockout, explicit paid grants/idempotency/revocation/expiry");
+
+const noGrant=randomUUID();
+sql("insert into auth.users(id,email) values('"+noGrant+"','"+noGrant+"@example.test')");
+assert.equal(JSON.parse(sql(user(noGrant,"select public.session_v3_access()"))).available,false);
+sql("begin;set local role service_role;select public.grant_paid_v3('"+noGrant+"','synthetic-pilot','2026-01-01','2099-01-01');commit;");
+const direct=sql(user(noGrant,"select (public.start_session_v3('no-legacy-grant')).id"));
+assert.equal(sql("select paid_review from public.session_policy_snapshots where session_id='"+direct+"'"),"t");
+assert.equal(sql("select count(*) from public.grants where owner_id='"+noGrant+"'"),"0");
+const missing=randomUUID();
+sql("insert into public.sessions(id,owner_id,status) values('"+missing+"','"+noGrant+"','in_progress');insert into public.session_policy_snapshots(session_id,owner_id,paid_review) values('"+missing+"','"+noGrant+"',true)");
+denied(user(noGrant,"select public.stop_session_v3('"+missing+"')"),/recording_unavailable/);
+assert.equal(sql("select status from public.sessions where id='"+missing+"'"),"in_progress");
+sql(user(noGrant,"select public.stop_session_v3('"+direct+"')"));
+sql("update public.sessions set status='abandoned' where id='"+missing+"'");
+console.log("PASS direct paid v3 without legacy grant; stop missing-recording fail closed");
