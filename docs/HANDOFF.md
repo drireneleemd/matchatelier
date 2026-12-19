@@ -1,3 +1,6 @@
+## Resume checkpoint: reconciliation approved
+Director approved actual-usage reconciliation with the existing $1/session and $50/month caps unchanged. Unknown dispatched usage retains its hold; only validated usage can release the unused portion. No legacy balance conversion authorized. PR20 exact head 748ecb773846dd22a946b06c98fd383e5a2a6899 PR CI 50418134877 SUCCESS; screenshot artifact 17279688084 present. PR19 original CI failure was the schema inventory missing its three new tables; inventory corrected in this checkpoint. Runtime session model remains incomplete. No live operations performed.
+
 ## Session model v3 checkpoint (ADR-0014) — INCOMPLETE
 Director approved unlimited questions within 30 recorded minutes, stop anytime, >=5 confirmed completed answers for sufficient data, and paid-only comprehensive review/assessment. Foundation only: policy/counting, bilingual copy, additive private entitlement/snapshot/free-claim schema and regressions. Legacy UI/runtime remains active; dynamic questions, Start/stop/settlement, paid report enforcement and credit conversion are NOT implemented. Cost blocker: retained per-call ceilings cannot fund unlimited analysis under the existing $1/session cap; no budget increase authorized. Exact-head CI pending. Do not deploy as completed feature.
 
