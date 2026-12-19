@@ -1,3 +1,6 @@
+## Audit hardening checkpoint (supersedes stale runtime pending text below)
+Baseline main 32515f15 (PR19 merged). ADR-0015 records director orders and audit discrepancies. Additive 32 NULL repair, 33 ACL/credit retirement/direct paid v3 grants, 34 summary/stop, 35 cost reconciliation. No live operations; no actual grants issued. Tests and exact-head CI pending; draft only. Local clone DNS unavailable; API commits require full push CI.
+
 ## Runtime acceptance checkpoint
 V3 runtime now wired: atomic Start/resume/free claim, dynamic append beyond six, stop controls, paid-aware worker and DB publication/checkpoint locks, bilingual setup/report copy. Added SQL concurrency/seven-question/stop tests and real PostgreSQL paid/free 1/4/5/7 worker-report matrix. Exact-head CI pending; not ready to merge until green. Legacy balances unchanged; $1/session and $50/month unchanged. Local clone still DNS-blocked. No live operations.
 

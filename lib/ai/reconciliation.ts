@@ -12,6 +12,7 @@ export function analysisReceipt(usage: TokenUsage, provider: string, model: stri
    !Number.isSafeInteger(r.inputTokens) || r.inputTokens<0 ||
    !Number.isSafeInteger(r.outputTokens) || r.outputTokens<0 ||
    env.A2_BILLING_ENVELOPE_APPROVED!=="true" || env.A2_BILLING_REVIEWED_MODEL!==model) return null;
+ if(model!=="gpt-5.4-mini" || env.A2_INPUT_MICROUSD_PER_MILLION!=="750000" || env.A2_OUTPUT_MICROUSD_PER_MILLION!=="4500000") return null;
  const inputRate=integer(env.A2_INPUT_MICROUSD_PER_MILLION);
  const outputRate=integer(env.A2_OUTPUT_MICROUSD_PER_MILLION);
  const amount=(BigInt(r.inputTokens)*BigInt(inputRate)+BigInt(r.outputTokens)*BigInt(outputRate)+999999n)/1000000n;

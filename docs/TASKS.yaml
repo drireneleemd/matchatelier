@@ -137,3 +137,8 @@ tasks:
     title: Unlimited questions in 30 recorded minutes; one free session; paid >=5 review
     depends_on: [B04, B05, B09]
     status: in_progress  # runtime implemented; actual reconciliation and paid/free SQL-worker-report matrix added; exact-head acceptance CI pending
+
+  - id: AUDIT-HARDENING
+    title: Director six-item audit hardening (ADR-0015)
+    depends_on: [SESSION-MODEL-V3]
+    status: in_progress  # implementation checkpoint; security tests and exact-head CI required
