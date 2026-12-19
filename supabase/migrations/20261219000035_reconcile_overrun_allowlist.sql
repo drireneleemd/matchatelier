@@ -60,7 +60,7 @@ begin
  m:=date_trunc('month',clock_timestamp() at time zone 'UTC')::date;
  if (select coalesce(sum(charged_microusd),0) from public.ai_cost_holds where session_id=h.session_id)>1000000
  or (select coalesce(sum(charged_microusd),0) from public.ai_cost_holds where month_start=m)
- +case when m<>h.month_start then h.charged_microusd else 0 end>50000000 then
+ + (case when m<>h.month_start then h.charged_microusd else 0 end)>50000000 then
  update public.ai_cost_holds set state='released',charged_microusd=0 where id=p_id;
  return false;
  end if;
