@@ -39,7 +39,7 @@ export default function FeedbackReport({ report }: { report: Report }) {
             ))}
           </ul>
         </div>
-      </section> : <p role="status">{t("Summary is available only after 5 completed answers. Your per-question feedback is below.")}</p>}
+      </section> : report.answers.length<5 ? <p role="status">{copy.insufficient}</p> : null}
 
       <div className="tabs" role="tablist" aria-label={t("Feedback views")}>
         {TABS.map((tab, i) => (

@@ -22,7 +22,7 @@ export function RecordedSession({ sessionId, items, state, unlimited = false }: 
   const [locked, setLocked] = useState(false);
   const activity = useCallback((value: boolean) => setLocked(value), []);
   const [transcriptMessage,setTranscriptMessage]=useState("");
-  const item = items[index];
+  const item = items[Math.min(index,items.length-1)];
   if (!item) return <p role="alert">{t("No recording questions are available.")}</p>;
   const saved = state.saved.find(answer => answer.answerId === item.id);
   const review=state.reviews?.find(t=>t.attemptId===saved?.id);
@@ -47,7 +47,7 @@ export function RecordedSession({ sessionId, items, state, unlimited = false }: 
         onClick={async () => {
           if(index<items.length-1) {setIndex(index+1);return;}
           const result=await appendQuestion(sessionId,item.position);
-          if(result.ok) {router.refresh();} else setTranscriptMessage(t("Something went wrong."));
+          if(result.ok) {setIndex(index+1);router.refresh();} else setTranscriptMessage(t("Something went wrong."));
         }}>{t("Next question")}</button>
     </nav>
     {unlimited && !state.ended ? <form action={stopSession}>

@@ -121,19 +121,14 @@ try {
  for(const locale of ["en","zh-Hant"]) {
   const setup=await page();
   await setup.evaluate(locale=>window.mountPreflight(locale),locale);
-  const select=setup.locator('select[name="questionCount"]');
-  await select.waitFor();
-  assert.equal(await setup.getByRole("dialog").count(),0);
-  for(const count of ["4","5","6","1"]) {
-   await select.selectOption(count);
-   const modal=setup.getByRole("dialog");
-   await modal.waitFor();
-   assert.match(await modal.innerText(),locale==="en"?(Number(count)<5?/Per-answer feedback only/:/Per-question feedback plus/):(Number(count)<5?/僅提供逐題回饋/:/另提供綜合評估/));
-   assert.match(await modal.innerText(),/30/);
-   assert.ok(await modal.locator('button[type="submit"]').isDisabled());
-   assert.equal(await setup.evaluate(()=>window.starts||0),0);
-   await modal.getByRole("button",{name:locale==="en"?"Cancel":"取消",exact:true}).click();
-  }
+  assert.equal(await setup.locator('select[name="questionCount"]').count(),0);
+  await setup.getByRole("button",{name:locale==="en"?"Continue":"繼續",exact:true}).click();
+  const modal=setup.getByRole("dialog");await modal.waitFor();
+  assert.match(await modal.innerText(),/5/);
+  assert.match(await modal.innerText(),locale==="en"?/upgrade to unlock/:/升級即可解鎖/);
+  assert.ok(await modal.locator('button[type="submit"]').isDisabled());
+  assert.equal(await setup.evaluate(()=>window.starts||0),0);
+  await modal.getByRole("button",{name:locale==="en"?"Cancel":"取消",exact:true}).click();
   await setup.getByRole("button",{name:locale==="en"?"Continue":"繼續",exact:true}).click();
   await setup.getByRole("dialog").waitFor();
   await setup.keyboard.press("Escape");

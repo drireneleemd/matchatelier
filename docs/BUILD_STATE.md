@@ -1,3 +1,6 @@
+## Main synchronization
+Incorporated PM-merged PR20 (eccbb55); session runtime implementation continues. Not yet acceptance-complete.
+
 ## Runtime implementation in progress
 Additive v3 atomic Start/resume/free claim, dynamic append, stop and publication locks added in migration 000030. Runtime wiring and acceptance tests follow; not complete or green yet. No live operations or legacy balance conversion.
 
