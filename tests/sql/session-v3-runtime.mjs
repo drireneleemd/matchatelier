@@ -7,7 +7,7 @@ const sql=s=>execFileSync("psql",[url,"-X","-qAt","-v","ON_ERROR_STOP=1","-c",s]
 const user=(id,s)=>"begin;set local role authenticated;set local request.jwt.claim.sub='"+id+"';"+s+";commit;";
 const run=promisify(execFile);
 const owner=randomUUID(),other=randomUUID();
-sql("insert into auth.users(id,email) values('"+owner+"','runtime-"+owner+"@example.test'),('"+other+"','runtime-"+other+"@example.test');insert into public.grants(owner_id,plan_id,source,session_allowance) values('"+owner+"','pilot','admin',100)");
+sql("insert into auth.users(id,email) values('"+owner+"','runtime-"+owner+"@example.test'),('"+other+"','runtime-"+other+"@example.test');insert into public.grants(owner_id,plan_id,source,session_allowance) values('"+owner+"','pilot_free','admin',100)");
 const starts=await Promise.all(Array.from({length:8},(_,i)=>run("psql",[url,"-X","-qAt","-v","ON_ERROR_STOP=1","-c",user(owner,"select (public.start_session_v3('concurrent-"+i+"')).id")]).then(r=>r.stdout.trim())));
 assert.equal(new Set(starts).size,1);const session=starts[0];
 assert.equal(sql("select count(*) from public.free_session_claims where owner_id='"+owner+"'"),"1");

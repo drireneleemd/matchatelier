@@ -78,7 +78,7 @@ describe.skipIf(!url)("PostgreSQL synthetic worker-to-report delivery",()=>{
   const report=assembleAnalysisReport(row,rows(`select * from public.analysis_inputs where job_id='${job}' order by position`),rows(`select * from public.answer_feedback where report_id='${row.id}'`),rows(`select * from public.answer_revisions where owner_id='${owner}'`));
   expect(report.answers).toHaveLength(count);
   const html=renderToStaticMarkup(<FeedbackReport report={report}/>);
-  expect(html).toContain(count>=5?(language==="en"?"Synthetic summary":"綜合回饋"):"Summary is available only after 5 completed answers.");
+  expect(html).toContain(count>=5?(language==="en"?"Synthetic summary":"綜合回饋"):"Not enough data.");
   expect(report.summary === null).toBe(count<5);
   expect(html).toContain("Recorded delivery metrics");
   expect(html).not.toContain("Um raw source");

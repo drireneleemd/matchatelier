@@ -47,7 +47,7 @@ export function RecordedSession({ sessionId, items, state, unlimited = false }: 
         onClick={async () => {
           if(index<items.length-1) {setIndex(index+1);return;}
           const result=await appendQuestion(sessionId,item.position);
-          if(result.ok) {setIndex(index+1);router.refresh();} else setTranscriptMessage(t("Something went wrong."));
+          if(result.ok) {setIndex(index+1);router.refresh();} else setTranscriptMessage(t("Something went wrong. Keep this tab open and retry."));
         }}>{t("Next question")}</button>
     </nav>
     {unlimited && !state.ended ? <form action={stopSession}>

@@ -119,7 +119,7 @@ jobs:
       - run: node tests/sql/analysis-reconciliation.mjs
       - run: npm ci
       - name: Synthetic worker to PostgreSQL publication and rendered report (en + zh-Hant)
-        run: npx vitest run tests/integration/analysis-postgres.test.tsx
+        run: npx vitest run tests/integration/analysis-postgres.test.tsx tests/integration/session-v3-postgres.test.tsx
 
   auth-production:
     runs-on: ubuntu-24.04
