@@ -54,12 +54,6 @@ describe.skipIf(!url)("PostgreSQL synthetic worker-to-report delivery",()=>{
   const canSummary=paid && count>=5;
   const summaryInsert=()=>sql(`insert into public.analysis_checkpoints(job_id,step,result,provider,model) values('${job}','summary','{}','synthetic','fixture')`);
   if(!canSummary) expect(summaryInsert).toThrow();
-  const checkpoint=rows(`select answer_id from public.analysis_inputs where job_id='${job}' order by position`)[0].answer_id;
-  sql(`insert into public.analysis_checkpoints(job_id,step,result,provider,model) values('${job}','probe','{}','synthetic','fixture')`);
-  expect(()=>sql(`update public.analysis_checkpoints set step='summary' where job_id='${job}' and step='probe'`)).toThrow();
-  expect(()=>sql(`update public.analysis_checkpoints set result='{"changed":true}' where job_id='${job}' and step='probe'`)).toThrow();
-  expect(()=>sql(`delete from public.analysis_checkpoints where job_id='${job}' and step='probe'`)).toThrow();
-  expect(checkpoint).toBeTruthy();
   const settled=()=>Number(sql(`select count(*) from public.usage_ledger where reservation_id in (select id from public.usage_reservations where session_id='${session}') and entry_type='settle'`));
   expect(settled()).toBe(0);
   const feedback={whatWorked:language==="en"?"Clear":"表達清楚",whatToImprove:language==="en"?"Add examples":"增加實例",suggestedReplacementEn:"[Add your own specific example here]",followUpQuestions:["What did you learn?"],scores};
@@ -82,6 +76,12 @@ describe.skipIf(!url)("PostgreSQL synthetic worker-to-report delivery",()=>{
   expect(sql(`select count(*) from public.job_attempts where job_id='${job}' and status='succeeded'`)).toBe(String(count+(count>=5 && paid?1:0)));
   const row=rows(`select * from public.reports where session_id='${session}'`)[0];
   const report=assembleAnalysisReport(row,rows(`select * from public.analysis_inputs where job_id='${job}' order by position`),rows(`select * from public.answer_feedback where report_id='${row.id}'`),rows(`select * from public.answer_revisions where owner_id='${owner}'`));
+  const checkpoint=rows(`select answer_id from public.analysis_inputs where job_id='${job}' order by position`)[0].answer_id;
+  sql(`insert into public.analysis_checkpoints(job_id,step,result,provider,model) values('${job}','probe','{}','synthetic','fixture')`);
+  expect(()=>sql(`update public.analysis_checkpoints set step='summary' where job_id='${job}' and step='probe'`)).toThrow();
+  expect(()=>sql(`update public.analysis_checkpoints set result='{"changed":true}' where job_id='${job}' and step='probe'`)).toThrow();
+  expect(()=>sql(`delete from public.analysis_checkpoints where job_id='${job}' and step='probe'`)).toThrow();
+  expect(checkpoint).toBeTruthy();
   report.comprehensiveLocked=!paid;
   if(!canSummary) expect(()=>sql(`update public.reports set summary='{}' where id='${row.id}'`)).toThrow();
   if(canSummary) expect(sql(`select public.v3_summary_allowed('${session}','${job}','${owner}')`)).toBe("t");
