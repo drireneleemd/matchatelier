@@ -1,3 +1,6 @@
+## Runtime acceptance checkpoint
+V3 runtime now wired: atomic Start/resume/free claim, dynamic append beyond six, stop controls, paid-aware worker and DB publication/checkpoint locks, bilingual setup/report copy. Added SQL concurrency/seven-question/stop tests and real PostgreSQL paid/free 1/4/5/7 worker-report matrix. Exact-head CI pending; not ready to merge until green. Legacy balances unchanged; $1/session and $50/month unchanged. Local clone still DNS-blocked. No live operations.
+
 ## Main synchronization
 Incorporated PM-merged PR20 (eccbb55); session runtime implementation continues. Not yet acceptance-complete.
 

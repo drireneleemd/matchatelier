@@ -37,3 +37,17 @@ sql(user(owner,"select public.stop_session_v3('"+paid+"')"));
 assert.equal(sql("select status from public.sessions where id='"+paid+"'"),"abandoned");
 assert.equal(sql("select count(*) from public.jobs where session_id='"+paid+"'"),"0");
 console.log("PASS v3 concurrent Start/resume, one free, admin not paid, seven questions, stop, zero-answer no job, paid snapshot, no credit mutation");
+
+for(const count of [0,1,4,5,7]){
+ const id=randomUUID();sql("insert into auth.users(id,email) values('"+id+"','stop-"+id+"@example.test');insert into public.grants(owner_id,plan_id,source,session_allowance) values('"+id+"','pilot_free','pilot',1)");
+ const sid=sql(user(id,"select (public.start_session_v3('stop-matrix')).id"));
+ for(let pos=1;pos<=count;pos++){
+  const aid=sql("select id from public.answers where session_id='"+sid+"' and position="+pos);
+  sql("insert into public.audio_attempts(owner_id,session_id,answer_id,object_path,mime,status,selected,duration_ms) values('"+id+"','"+sid+"','"+aid+"','stop/"+randomUUID()+"','audio/webm','uploaded',true,1000)");
+  if(pos<count)sql(user(id,"select public.append_session_question('"+sid+"',"+pos+")"));
+ }
+ sql(user(id,"select public.stop_session_v3('"+sid+"')"));
+ assert.equal(sql("select count(*) from public.audio_attempts where session_id='"+sid+"' and selected"),String(count));
+ assert.equal(sql("select count(*) from public.free_session_claims where owner_id='"+id+"'"),"1");
+}
+console.log("PASS stop 0/1/4/5/7 preserves captured answers and lifetime claim");
