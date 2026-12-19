@@ -57,12 +57,12 @@ describe("shell components render accessibly", () => {
     for (const href of ["/dashboard", "/practice", "/feedback", "/story", "/settings"])
       expect(html).not.toContain(`href="${href}"`);
   });
-  it("landing has no pilot/free-account card (invite-only via survey)", () => {
+  it("landing preserves honest availability and no unrestricted free-account promise", () => {
     const html = renderToString(<HomePage />);
-    expect(html).toMatch(/Practice your residency interview/);
-    expect(html).toMatch(/Bilingual coaching/);
-    expect(html).toMatch(/Build a stronger story bank/);
-    expect(html).not.toMatch(/pilot/i);
+    expect(html).toMatch(/Crush your residency interview/);
+    expect(html).toMatch(/Choose English or Traditional Chinese coaching/);
+    expect(html).toMatch(/Discover your stories and strengths/);
+    expect(html).toMatch(/Current pilot access is invitation-only/);
     expect(html).not.toMatch(/Create free account/i);
   });
   it("human feedback card is locked and disabled", () => {
