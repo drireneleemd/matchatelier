@@ -17,7 +17,7 @@ const PRIVATE_TABLES = [
 ];
 // pilot_invites (migration 000006): service-role only, RLS on, no
 // client policies — deliberately not a private/owner table.
-const ALL_TABLES = ["profiles", "question_versions", "plans", "pilot_invites", "ai_cost_holds", "analysis_checkpoints", "paid_review_entitlements", "session_policy_snapshots", "free_session_claims", ...PRIVATE_TABLES];
+const ALL_TABLES = ["profiles", "question_versions", "plans", "pilot_invites", "ai_cost_holds", "analysis_checkpoints", "analysis_usage_receipts", "paid_review_entitlements", "session_policy_snapshots", "free_session_claims", ...PRIVATE_TABLES];
 const CRUD_OWN = ["profiles", "sessions", "answers", "stories"];
 const INSERT_SELECT_OWN = ["answer_revisions", "story_revisions", "consents"];
 const SELECT_ONLY_OWN = [

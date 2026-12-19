@@ -1,3 +1,6 @@
+## Actual analysis usage checkpoint (runtime session model still incomplete)
+Added explicit OpenAI token receipts, reviewed integer-microUSD reconciliation and additive migration 000029. Receipt and hold settlement are atomic, lease/owner/job-bound, idempotent and immutable. Unknown/mismatched usage retains its full hold; no guessed zero costs. Existing transcription duration reconciliation remains active. $1/session and $50/month caps unchanged. No user-credit balances rewritten. Full v3 lifecycle/UI/paid-report locks are still NOT implemented; do not merge as completed session model. Exact-head CI required; local clone blocked by DNS.
+
 ## Resume checkpoint: reconciliation approved
 Director approved actual-usage reconciliation with the existing $1/session and $50/month caps unchanged. Unknown dispatched usage retains its hold; only validated usage can release the unused portion. No legacy balance conversion authorized. PR20 exact head 748ecb773846dd22a946b06c98fd383e5a2a6899 PR CI 50418134877 SUCCESS; screenshot artifact 17279688084 present. PR19 original CI failure was the schema inventory missing its three new tables; inventory corrected in this checkpoint. Runtime session model remains incomplete. No live operations performed.
 

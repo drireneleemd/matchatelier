@@ -1,3 +1,4 @@
+import { analysisReceipt } from "@/lib/ai/reconciliation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AiProvider, AnswerFeedback, FeedbackLanguage } from "@/lib/ai/types";
 import { parseAnswerFeedback, parseSessionSummary } from "@/lib/ai/schema";
@@ -31,7 +32,14 @@ export async function runAnalysisOnce(db: SupabaseClient, provider: AiProvider, 
         ? await provider.analyzeAnswer({ questionEn: missing.question_en, answerBody: missing.confirmed_text, language, maxOutputTokens, applicantContext: inputs[0].applicant_context ?? {} })
         : await provider.summarizeSession({ items: inputs.map(row => ({ questionEn: row.question_en, answerBody: row.confirmed_text, feedback: parseAnswerFeedback(done.get(String(row.answer_id))) })), language, maxOutputTokens, applicantContext: inputs[0].applicant_context ?? {} });
       const validated = missing ? parseAnswerFeedback(result.data) : parseSessionSummary(result.data);
-      // Retain full hold: legacy provider estimates are not billing receipts.
+      // Settle only explicit provider usage. Estimates and missing usage retain the hold.
+      const receipt=analysisReceipt(result.usage,provider.name,provider.model);
+      if(receipt) {
+        const settled=await rpc("a2_reconcile_analysis_cost", { ...fence, p_hold:hold,
+          p_request:receipt.requestId,p_model:provider.model,p_input:receipt.inputTokens,
+          p_output:receipt.outputTokens,p_input_rate:receipt.inputRate,p_output_rate:receipt.outputRate });
+        if(settled!==true) throw Error("analysis_usage_unreconciled");
+      }
       await rpc("a2_checkpoint_analysis", { ...fence, p_step: step, p_result: validated, p_provider: provider.name, p_model: provider.model });
       done.set(step, validated);
     }

@@ -134,4 +134,4 @@ tasks:
   - id: SESSION-MODEL-V3
     title: Unlimited questions in 30 recorded minutes; one free session; paid >=5 review
     depends_on: [B04, B05, B09]
-    status: in_progress  # foundation only; reconciliation approved at unchanged caps; schema inventory fixed; runtime gates remain
+    status: in_progress  # foundation only; reconciliation approved at unchanged caps; analysis token receipt settlement implemented; full lifecycle/UI/report gates remain
