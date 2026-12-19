@@ -84,6 +84,6 @@ describe.skipIf(!url)("PostgreSQL synthetic worker-to-report delivery",()=>{
   expect(await runAnalysisOnce(db,provider,10000,1000)).toEqual({kind:"idle"});
   expect(provider.analyzeAnswer).toHaveBeenCalledTimes(count);
   expect(provider.summarizeSession).toHaveBeenCalledTimes(count>=5 && paid?1:0);
-  expect(settled()).toBe(1);
+  expect(settled()).toBe(0);
  },60000);
 });

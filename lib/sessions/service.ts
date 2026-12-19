@@ -48,6 +48,8 @@ export class SessionService {
     if(this.repo.v3Access) {
       const access=await this.repo.v3Access();
       if(access.available) return {kind:"available",remaining:1};
+      const effective=await this.entitlements.getEffective(ownerId);
+      if(effective.totalAllowance===0 && !access.paid) return {kind:"no_grant"};
       const recent=await this.repo.listSessions(ownerId,1);
       return {kind:"used",session:recent[0]??null};
     }
