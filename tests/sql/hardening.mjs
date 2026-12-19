@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {randomUUID} from "node:crypto";
+const url=process.env.TEST_DATABASE_URL;if(!url)throw Error("test database required");
+const sql=s=>execFileSync("psql",[url,"-X","-qAt","-v","ON_ERROR_STOP=1","-c",s],{encoding:"utf8",stdio:["pipe","pipe","pipe"]}).trim();
+const user=(id,s)=>"begin;set local role authenticated;set local request.jwt.claim.sub='"+id+"';"+s+";commit;";
+const denied=(s,pattern)=>{try{sql(s);assert.fail("expected denial");}catch(e){assert.match(String(e.stderr??e.message),pattern);}};
+
+const owner=randomUUID(),other=randomUUID(),legacy=randomUUID();
+sql("insert into auth.users(id,email) values('"+owner+"','"+owner+"@example.test'),('"+other+"','"+other+"@example.test');insert into public.grants(owner_id,plan_id,source,session_allowance) values('"+owner+"','pilot_free','admin',100);insert into public.sessions(id,owner_id,status,started_at) values('"+legacy+"','"+owner+"','completed',now())");
+assert.equal(JSON.parse(sql(user(owner,"select public.session_v3_access()"))).available,true);
+const sid=sql(user(owner,"select (public.start_session_v3('hardening-free')).id"));
+assert.equal(sql(user(owner,"select (public.start_session_v3('resume')).id")),sid);
+assert.equal(sql(user(owner,"select count(*) from public.sessions where id='"+sid+"'")),"1");
+assert.equal(sql(user(other,"select count(*) from public.sessions where id='"+sid+"'")),"0");
+assert.equal(sql(user(other,"select count(*) from public.answers where session_id='"+sid+"'")),"0");
+for(const table of ["sessions","answers"]){
+ for(const op of ["INSERT","UPDATE","DELETE","TRUNCATE","REFERENCES","TRIGGER"])assert.equal(sql("select has_table_privilege('authenticated','public."+table+"','"+op+"')"),"f");
+ assert.equal(sql("select has_any_column_privilege('authenticated','public."+table+"','UPDATE')"),"f");
+ denied(user(owner,"delete from public."+table+" where owner_id='"+owner+"'"),/permission denied/);
+ denied(user(owner,"update public."+table+" set owner_id='"+other+"' where owner_id='"+owner+"'"),/permission denied/);
+}
+denied(user(owner,"insert into public.sessions(owner_id) values('"+owner+"')"),/permission denied/);
+denied(user(owner,"insert into public.answers(owner_id,session_id,question_version_id,position) select '"+owner+"','"+sid+"',id,2 from public.question_versions limit 1"),/permission denied/);
+denied(user(owner,"select public.start_credit_session('retired',null)"),/legacy_question_credits_retired/);
+denied(user(owner,"select public.start_bank_session('retired',1)"),/legacy_question_credits_retired/);
+denied("select public.reserve_full_session('"+owner+"','retired',null)",/legacy_question_credits_retired/);
+denied(user(owner,"select public.stop_session_v3('"+legacy+"')"),/session_unavailable/);
+denied(user(other,"select public.stop_session_v3('"+sid+"')"),/session_unavailable/);
+sql(user(owner,"select public.stop_session_v3('"+sid+"')"));
+denied(user(owner,"select public.start_session_v3('second-free')"),/free_session_used/);
+const grant="select public.grant_paid_v3('"+owner+"','synthetic-director','2026-01-01','2099-01-01')";
+denied(user(owner,grant),/permission denied/);
+sql("begin;set local role service_role;"+grant+";"+grant+";commit;");
+assert.equal(sql("select count(*) from public.audit_events where owner_id='"+owner+"' and event_type='direct_paid_v3_grant'"),"1");
+const paid=sql(user(owner,"select (public.start_session_v3('direct-paid')).id"));
+assert.equal(sql("select paid_review from public.session_policy_snapshots where session_id='"+paid+"'"),"t");
+assert.equal(sql("select count(*) from public.usage_ledger where owner_id='"+owner+"'"),"0");
+assert.equal(sql("select session_allowance from public.grants where owner_id='"+owner+"'"),"100");
+sql(user(owner,"select public.stop_session_v3('"+paid+"')"));
+sql("update public.paid_review_entitlements set revoked_at=now() where owner_id='"+owner+"'");
+assert.equal(JSON.parse(sql(user(owner,"select public.session_v3_access()"))).available,false);
+sql("update public.paid_review_entitlements set revoked_at=null,expires_at=now()-interval '1 second',starts_at=now()-interval '1 day' where owner_id='"+owner+"'");
+assert.equal(JSON.parse(sql(user(owner,"select public.session_v3_access()"))).paid,false);
+console.log("PASS F2 table/column ACL, own reads, RPC resume/stop, retired credits, legacy lockout, explicit paid grants/idempotency/revocation/expiry");
