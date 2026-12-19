@@ -20,6 +20,8 @@ import type {
  */
 export interface SessionRepository {
   readonly atomicCreditLifecycle?: boolean;
+  startV3Session?(key: string): Promise<Session>;
+  v3Access?(): Promise<{available:boolean;paid:boolean}>;
   startBankSession?(key: string, count: number): Promise<Session>;
   /** Active question_versions rows for the given slugs. */
   listActiveQuestions(slugs: readonly string[]): Promise<QuestionVersion[]>;

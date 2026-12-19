@@ -16,14 +16,15 @@ export async function runAnalysisOnce(db: SupabaseClient, provider: AiProvider, 
   const fence = { p_job: job.id, p_token: job.lease_token };
   try {
     const { data: inputs, error } = await db.from("analysis_inputs").select("*").eq("job_id", job.id).eq("owner_id", job.owner_id).order("position");
-    if (error || !inputs?.length || inputs.length > 6) throw new Error("analysis_inputs_unavailable");
+    if (error || !inputs?.length || (job.payload.policyVersion !== 3 && inputs.length > 6)) throw new Error("analysis_inputs_unavailable");
     const { data: saved, error: savedError } = await db.from("analysis_checkpoints").select("step,result").eq("job_id", job.id);
     if (savedError) throw new Error("analysis_checkpoint_unavailable");
     const done = new Map((saved ?? []).map(row => [String(row.step), row.result]));
     const language: FeedbackLanguage = job.payload.language === "zh-Hant" ? "zh-Hant" : "en";
+    const summaryAllowed=inputs.length>=5 && (job.payload.policyVersion!==3 || job.payload.paidReview===true);
     const missing = inputs.find(row => !done.has(String(row.answer_id)));
     const step = missing ? String(missing.answer_id) : "summary";
-    if ((missing || inputs.length >= 5) && !done.has(step)) {
+    if ((missing || summaryAllowed) && !done.has(step)) {
       const hold = crypto.randomUUID();
       await rpc("a2_reserve_analysis_cost", { ...fence, p_hold: hold, p_ceiling: ceiling });
       if (!await rpc("a2_dispatch_job_cost", { ...fence, p_hold: hold })) throw new Error("job_stale_lease");
@@ -43,12 +44,12 @@ export async function runAnalysisOnce(db: SupabaseClient, provider: AiProvider, 
       await rpc("a2_checkpoint_analysis", { ...fence, p_step: step, p_result: validated, p_provider: provider.name, p_model: provider.model });
       done.set(step, validated);
     }
-    if (inputs.some(row => !done.has(String(row.answer_id))) || (inputs.length >= 5 && !done.has("summary"))) {
+    if (inputs.some(row => !done.has(String(row.answer_id))) || (summaryAllowed && !done.has("summary"))) {
       await rpc("a2_yield_analysis", fence);
       return { kind: "checkpointed" };
     }
     const answers = inputs.map(row => ({ answerId: row.answer_id, feedback: done.get(String(row.answer_id)) as AnswerFeedback }));
-    await rpc("a2_publish_analysis", { ...fence, p_report: { language, provider: provider.name, model: provider.model, summary: inputs.length >= 5 ? done.get("summary") : null, answers } });
+    await rpc("a2_publish_analysis", { ...fence, p_report: { language, provider: provider.name, model: provider.model, summary: summaryAllowed ? done.get("summary") : null, answers } });
     return { kind: "delivered" };
   } catch {
     // Never leak transcript/provider response text to logs or HTTP.

@@ -45,6 +45,12 @@ export class SessionService {
         answeredCount: answers.filter((a) => a.body.trim()).length,
       };
     }
+    if(this.repo.v3Access) {
+      const access=await this.repo.v3Access();
+      if(access.available) return {kind:"available",remaining:1};
+      const recent=await this.repo.listSessions(ownerId,1);
+      return {kind:"used",session:recent[0]??null};
+    }
     const effective = await this.entitlements.getEffective(ownerId);
     if (effective.remaining > 0) {
       return { kind: "available", remaining: effective.remaining };
@@ -63,6 +69,10 @@ export class SessionService {
     now: Date = new Date(),
     questionCount = 6,
   ): Promise<{ detail: SessionDetail; created: boolean }> {
+    if(this.repo.startV3Session) {
+      const session=await this.repo.startV3Session(idempotencyKey.trim());
+      return {detail:await this.getSessionDetail(ownerId,session.id),created:true};
+    }
     parseQuestionCount(questionCount);
     const key = idempotencyKey.trim();
     if (!key) throw new Error("An idempotency key is required.");

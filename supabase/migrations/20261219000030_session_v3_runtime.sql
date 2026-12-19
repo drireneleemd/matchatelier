@@ -134,7 +134,7 @@ begin
  if count_answers>=target then
  update public.recording_sessions set end_reason=coalesce(end_reason,'question_cap'),captured_at=coalesce(captured_at,clock_timestamp()) where session_id=a.session_id;
  end if;
- return jsonb_build_object('usedMs',r.used_ms,'ended',r.end_reason is not null or count_answers>=target);
+ return jsonb_build_object('usedMs',r.used_ms,'ended',r.end_reason is not null or coalesce(count_answers>=target,false));
 end $$;
 
 create or replace function public.a2_request_analysis(p_session uuid)
@@ -161,7 +161,8 @@ begin
  if not v3 and not exists(select 1 from public.usage_reservations where session_id=p_session and owner_id=auth.uid() and status='reserved') then raise exception 'analysis_reservation_required'; end if;
  select feedback_language into lang from public.profiles where id=auth.uid();
  j:=public.a2_enqueue_job(p_session,'analyze_session','analyze-session:'||p_session::text||':a2',
- jsonb_build_object('version','a2','language',coalesce(lang,'en')));
+ jsonb_build_object('version','a2','language',coalesce(lang,'en')) ||
+ case when v3 then jsonb_build_object('policyVersion',3,'paidReview',(select paid_review from public.session_policy_snapshots where session_id=s.id)) else '{}'::jsonb end);
  insert into public.analysis_inputs(job_id,owner_id,session_id,answer_id,transcript_id,transcript_revision,position,question_en,confirmed_text,raw_text,duration_ms)
  select j,s.owner_id,p_session,a.answer_id,t.id,t.revision,ans.position,q.prompt_en,t.confirmed_text,t.raw_text,a.duration_ms
  from public.audio_attempts a join public.audio_transcripts t on t.attempt_id=a.id
@@ -248,12 +249,3 @@ begin
 end $$;
 create trigger v3_report_summary before insert or update on public.reports for each row execute function public.guard_v3_report_summary();
 
--- Old start endpoints cannot create additional legacy sessions after a v3 claim.
--- Existing sessions remain resumable and old jobs retain their contract.
-create function public.guard_v3_legacy_start() returns trigger language plpgsql security definer set search_path='' as $$
-begin
- if exists(select 1 from public.free_session_claims where owner_id=new.owner_id) then raise exception 'use_session_v3_start'; end if;
- return new;
-end $$;
--- Applied to legacy RPC via explicit guard in the next compatibility checkpoint, not session insert:
--- session insert is also used by the authorized paid v3 Start.

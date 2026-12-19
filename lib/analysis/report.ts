@@ -8,7 +8,7 @@ type Row = Record<string, unknown>;
 
 /** Build only from publication rows and the exact immutable revisions it created. */
 export function assembleAnalysisReport(row: Row, inputs: Row[], feedback: Row[], revisions: Row[]): FeedbackReport {
-  if (!row.job_id || !inputs.length || inputs.length > 6 || feedback.length !== inputs.length) throw new Error("analysis_report_incomplete");
+  if (!row.job_id || !inputs.length || feedback.length !== inputs.length) throw new Error("analysis_report_incomplete");
   const answers = inputs.map(input => {
     const saved = feedback.filter(item => item.answer_id === input.answer_id);
     if (saved.length !== 1) throw new Error("analysis_report_answer_mismatch");

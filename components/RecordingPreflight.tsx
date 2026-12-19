@@ -1,4 +1,6 @@
 "use client";
+import { useLocale } from "@/components/LocaleProvider";
+import { sessionPolicyCopy } from "@/lib/sessions/policy-copy";
 import { useCoachingText } from "@/components/CoachingText";
 import { useEffect, useRef, useState } from "react";
 import { AUDIO_MIMES, RECORDING_CONSENT_COPY, RECORDING_CONSENT_LABEL, RECORDING_CONSENT_VERSION } from "@/lib/audio/contract";
@@ -22,12 +24,12 @@ async function checkStorage() {
   });
 }
 /** Local-only checks. No upload, credits or provider calls before explicit Start. */
-export function RecordingPreflight({ idempotencyKey, enabled, startSession, availableCredits = 6 }: {
+export function RecordingPreflight({ idempotencyKey, enabled, startSession }: {
   availableCredits?: number; idempotencyKey: string; enabled: boolean; startSession: (data: FormData) => Promise<void>;
 }) {
   const t = useCoachingText();
   const dialog = useRef<HTMLDialogElement | null>(null);
-  const [questionCount, setQuestionCount] = useState(Math.max(1, Math.min(6, availableCredits)));
+  const copy = sessionPolicyCopy[useLocale()];
   const [consent, setConsent] = useState(false);
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -128,11 +130,11 @@ export function RecordingPreflight({ idempotencyKey, enabled, startSession, avai
     try { if (fingerprint.current) localStorage.setItem(ENV_KEY, fingerprint.current); } catch {}
     await startSession(data);
   }}>
-    <label>{t("Session length")}<select name="questionCount" value={questionCount} onChange={event => { setQuestionCount(Number(event.target.value)); open(); }} >{[1,2,3,4,5,6].map(n => <option key={n} value={n}>{n} {t("questions")}</option>)}</select></label>
+    <p>{copy.scope}</p>
     <button type="button" disabled={!enabled} onClick={open}>{t("Continue")}</button>
     <dialog ref={dialog} onCancel={reset} aria-labelledby="interview-setup-heading">
       <h2 id="interview-setup-heading">{t("Interview setup")}</h2>
-      <p>{t(questionCount < 5 ? "Per-answer feedback only. Complete at least 5 answers for a comprehensive assessment. Session limit: 30 recorded minutes." : "Per-question feedback plus a comprehensive assessment after at least 5 completed answers. Session limit: 30 recorded minutes.")}</p>
+      <p><strong>{copy.minimum}</strong></p><p>{copy.free}</p>
       <p id="preflight-consent">{t(RECORDING_CONSENT_COPY)}</p>
       <label><input type="checkbox" name="recordingConsent" value="yes" checked={consent} aria-describedby="preflight-consent"
         onChange={event => { reset(); setConsent(event.target.checked); }} /> {t(RECORDING_CONSENT_LABEL)}</label>

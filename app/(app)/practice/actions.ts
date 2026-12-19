@@ -1,6 +1,5 @@
 "use server";
 
-import { parseQuestionCount } from "@/lib/sessions/length";
 import { requireUser } from "@/lib/auth/require-user";
 import { recordingEnabledForUser } from "@/lib/audio/recording-gate";
 import { RECORDING_CONSENT_VERSION } from "@/lib/audio/contract";
@@ -40,7 +39,7 @@ export async function startSession(formData: FormData) {
   const key = String(formData.get("idempotencyKey") ?? "");
   let sessionId: string;
   try {
-    const { detail } = await ctx.service.createPilotSession(ctx.userId, key, new Date(), parseQuestionCount(formData.get("questionCount")));
+    const { detail } = await ctx.service.createPilotSession(ctx.userId, key, new Date(), 6);
     sessionId = detail.session.id;
   } catch (err) {
     practiceError(friendlyError(err));
@@ -143,4 +142,22 @@ export async function abandonSession(formData: FormData) {
   revalidatePath("/practice");
   revalidatePath("/dashboard");
   redirect("/practice?abandoned=1");
+}
+
+/** Mutations use the signed-in client; RPC ownership is authoritative. */
+export async function appendQuestion(sessionId:string,after:number) {
+ const {createClient}=await import("@/lib/supabase/server");
+ const db=await createClient(); if(!db) throw Error("Sessions unavailable");
+ const {error}=await db.rpc("append_session_question",{p_session:sessionId,p_after:after});
+ if(error) return {ok:false};
+ revalidatePath(`/practice/${sessionId}`); return {ok:true};
+}
+export async function stopSession(formData:FormData) {
+ const sessionId=String(formData.get("sessionId")??"");
+ const {createClient}=await import("@/lib/supabase/server");
+ const db=await createClient(); if(!db) practiceError("Sessions unavailable");
+ const {error}=await db.rpc("stop_session_v3",{p_session:sessionId});
+ if(error) sessionError(sessionId,"Stop and save the captured answer before changing questions. Keep this tab open.");
+ revalidatePath("/practice");revalidatePath("/dashboard");
+ redirect(`/practice/${sessionId}`);
 }
